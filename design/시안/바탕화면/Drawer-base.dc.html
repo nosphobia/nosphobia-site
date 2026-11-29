@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>업무 알림 서랍 1 — 5-5 다듬기 (링크 · 날짜 묶음)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&amp;family=Nanum+Gothic+Coding:wght@400;700&amp;family=Noto+Serif+KR:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a2722}a:hover{color:#a3302a}
+@keyframes apmbRec{0%,64%{opacity:1}65%,100%{opacity:.18}} .apmb-rec{animation:apmbRec 1.8s steps(1,end) infinite} @media (prefers-reduced-motion: reduce){.apmb-rec{animation:none}}
+@keyframes apmbMsg{0%,49%{opacity:1}50%,100%{opacity:.25}} .apmb-msg{animation:apmbMsg 1s steps(1,end) infinite} @keyframes apmbUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}} .apmb-up{animation:apmbUp .25s steps(4,end) both} @media (prefers-reduced-motion: reduce){.apmb-msg,.apmb-up{animation:none}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; position: relative; overflow: hidden; background: #e6dfcf; font-family: 'Nanum Gothic', sans-serif; font-size: 13px; color: #2a2722">
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; bottom: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
+    <svg width="240" height="240" viewBox="0 0 96 96" fill="none" stroke="#2a2722" stroke-width="0.8" style="opacity: 0.09"><circle cx="48" cy="48" r="44"/><circle cx="48" cy="48" r="36"/><path d="M48 18 L74 48 L48 78 L22 48 Z"/><path d="M48 30 L62 48 L48 66 L34 48 Z"/><line x1="48" y1="4" x2="48" y2="12"/><line x1="48" y1="84" x2="48" y2="92"/><line x1="4" y1="48" x2="12" y2="48"/><line x1="84" y1="48" x2="92" y2="48"/></svg>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; color: #857c68">
+      <span style="font: 700 15px 'Noto Serif KR', serif; letter-spacing: 8px">초상현상관리국</span>
+      <span style="font-size: 12px; letter-spacing: 2px">격리 단말</span>
+    </div>
+  </div>
+  <section aria-label="단말 정보" style="position: absolute; right: 400px; bottom: 54px; display: grid; grid-template-columns: repeat(5, auto); column-gap: 7px; row-gap: 2px; font-size: 11px; line-height: 1.55; color: #5c5546">
+    <span style="font-family: 'Nanum Gothic Coding', monospace">APMB-WS-0417</span><span aria-hidden="true">·</span><span>[이용자 이름]</span><span aria-hidden="true">·</span><span>특수 인가자</span>
+    <span>접속 <span style="font-family: 'Nanum Gothic Coding', monospace">2026-11-26 03:42</span></span><span aria-hidden="true">·</span><span>격리 정책 적용</span><span aria-hidden="true">·</span><span>외부 통신 차단</span>
+    <span style="grid-column: 1 / span 5">열람 기록 중</span>
+  </section>
+  <nav aria-label="바탕화면 아이콘" style="position: absolute; left: 16px; top: 20px; width: 96px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center">
+    <button type="button" style="background: none; border: 0; padding: 0; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; font: inherit; color: inherit; cursor: default"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#fbf8f1" stroke="#2a2722" stroke-width="1.5"><path d="M3 12 L17 4 L31 12 Z"/><rect x="5" y="12" width="24" height="16"/><line x1="10" y1="15" x2="10" y2="26"/><line x1="17" y1="15" x2="17" y2="26"/><line x1="24" y1="15" x2="24" y2="26"/><rect x="3" y="28" width="28" height="3"/></svg><span>인트라넷</span></button>
+    <button type="button" style="background: none; border: 0; padding: 0; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; font: inherit; color: inherit; cursor: default"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#fbf8f1" stroke="#2a2722" stroke-width="1.5"><rect x="4" y="5" width="26" height="18"/><rect x="7" y="8" width="20" height="12" fill="#d6cfbf"/><path d="M12 23 L10 29 L24 29 L22 23"/></svg><span>내 단말</span></button>
+    <button type="button" style="background: none; border: 0; padding: 0; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; font: inherit; color: inherit; cursor: default"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#d9c58c" stroke="#2a2722" stroke-width="1.5"><path d="M3 9 L13 9 L16 12 L31 12 L31 28 L3 28 Z"/></svg><span>문서함</span></button>
+    <button type="button" style="background: none; border: 0; padding: 0; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; font: inherit; color: inherit; cursor: default"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#fbf8f1" stroke="#2a2722" stroke-width="1.5"><path d="M8 9 L26 9 L24 31 L10 31 Z"/><line x1="5" y1="9" x2="29" y2="9"/><rect x="13" y="5" width="8" height="4"/></svg><span>휴지통</span></button>
+    <button type="button"  style="background: none; border: 0; padding: 0; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; font: inherit; color: inherit; cursor: default"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#fbf8f1" stroke="#2a2722" stroke-width="1.5"><rect x="6" y="3" width="22" height="28"/><line x1="6" y1="8" x2="28" y2="8"/><line x1="10" y1="14" x2="24" y2="14"/><line x1="10" y1="19" x2="24" y2="19"/><line x1="10" y1="24" x2="19" y2="24"/><path d="M22 27 L30 19 L32 21 L24 29 L21 30 Z" fill="#d9c58c"/></svg><span>메모장</span></button>
+    <button type="button"  style="background: none; border: 0; padding: 0; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; font: inherit; color: inherit; cursor: default"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#fbf8f1" stroke="#2a2722" stroke-width="1.5"><path d="M8 3 L22 3 L27 8 L27 31 L8 31 Z"/><path d="M22 3 L22 8 L27 8" fill="#e6dfcf"/><line x1="12" y1="13" x2="23" y2="13"/><line x1="12" y1="17" x2="23" y2="17"/><line x1="12" y1="21" x2="23" y2="21"/><line x1="12" y1="25" x2="19" y2="25"/></svg><span style="line-height: 1.35">단말 이용<br>수칙.txt</span></button>
+  </nav>
+  <section aria-label="업무 알림" class="apmb-up" style="position: absolute; right: 0; top: 0; bottom: 40px; width: 380px; box-sizing: border-box; padding: 3px; display: flex; flex-direction: column; background: #d6cfbf; border: 1px solid #2a2722; box-shadow: inset 1px 1px 0 #f1ebdd, inset -1px -1px 0 #857c68, 3px 3px 0 rgba(42,39,34,0.18)">
+    <header style="height: 26px; flex-shrink: 0; background: #2b2925; color: #f3eee2; display: flex; align-items: center; gap: 8px; padding: 0 8px; font-weight: 700"><svg aria-hidden="true" width="16" height="16" style="flex-shrink: 0" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1.5" y="8.5" width="13" height="5" fill="#d6cfbf" stroke="#2a2722"/><rect x="3.5" y="2.5" width="9" height="8" fill="#fbf8f1" stroke="#2a2722"/><rect x="5" y="5" width="6" height="1" fill="#857c68"/><rect x="5" y="7" width="4" height="1" fill="#857c68"/><rect x="5.5" y="10.5" width="5" height="1" fill="#2a2722"/></svg><span style="flex-grow: 1">업무 알림</span><span style="font: 11px 'Nanum Gothic Coding', monospace">안 읽음 2</span></header>
+    <div style="flex-grow: 1; padding: 12px 10px; display: flex; flex-direction: column; gap: 10px; min-height: 0">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #5c5546"><span>읽지 않음</span><span style="flex-grow: 1; border-top: 1px solid #857c68"></span><span style="font-weight: 400">2건</span></div><div style="background: #fbf8f1; border: 1px solid #2a2722; box-shadow: inset 3px 0 0 #2a2722; padding: 10px 12px 10px 15px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: baseline; gap: 8px"><b>[공지]</b><span style="font: 11px 'Nanum Gothic Coding', monospace; color: #5c5546">통보 제0414호</span><span style="flex-grow: 1"></span><span style="font: 11px 'Nanum Gothic Coding', monospace">04:06</span></div>
+        <span style="font-size: 14px; line-height: 1.6">새 공지가 등록되었습니다.</span>
+        <div style="display: flex; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid #e6dfcf"><span style="color: #5c5546; font-size: 12px">공지 ›</span><a href="#" style="color: #2a2722; text-decoration: underline; text-underline-offset: 3px; font-size: 13px">[공지 제목]</a><span style="flex-grow: 1"></span><button type="button" style="height: 26px; min-width: 76px; padding: 0 12px; border: 1px solid #2a2722; font: 13px 'Nanum Gothic'; background: #fbf8f1; color: #2a2722; height: 22px; min-width: 0; font-size: 12px">수신 확인</button></div>
+      </div><div style="background: #fbf8f1; border: 1px solid #2a2722; box-shadow: inset 3px 0 0 #2a2722; padding: 10px 12px 10px 15px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: baseline; gap: 8px"><b>[열람]</b><span style="font: 11px 'Nanum Gothic Coding', monospace; color: #5c5546">통보 제0413호</span><span style="flex-grow: 1"></span><span style="font: 11px 'Nanum Gothic Coding', monospace">04:02</span></div>
+        <span style="font-size: 14px; line-height: 1.6">열람 권한이 갱신되었습니다.</span>
+        <div style="display: flex; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid #e6dfcf"><span style="color: #5c5546; font-size: 12px">통합자료실 ›</span><a href="#" style="color: #2a2722; text-decoration: underline; text-underline-offset: 3px; font-size: 13px">[기록 이름]</a><span style="flex-grow: 1"></span><button type="button" style="height: 26px; min-width: 76px; padding: 0 12px; border: 1px solid #2a2722; font: 13px 'Nanum Gothic'; background: #fbf8f1; color: #2a2722; height: 22px; min-width: 0; font-size: 12px">수신 확인</button></div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #5c5546"><span>지난 알림</span><span style="flex-grow: 1; border-top: 1px solid #857c68"></span><span style="font-weight: 400"></span></div><div style="background: #fbf8f1; border: 1px solid #857c68; box-shadow: inset 1px 1px 0 #b3aa95"><div style="padding: 3px 10px; background: #ece6d8; border-bottom: 1px solid #d6cfbf; font-size: 11px; color: #5c5546">오늘 · 11월 26일</div><div style="display: flex; gap: 8px; align-items: baseline; padding: 7px 10px; border-bottom: 1px solid #e6dfcf; color: #5c5546"><span>[기록]</span><span style="flex-grow: 1">열람 기록이 동기화되었습니다.</span><span style="font: 11px 'Nanum Gothic Coding', monospace">03:51</span></div><div style="padding: 3px 10px; background: #ece6d8; border-bottom: 1px solid #d6cfbf; font-size: 11px; color: #5c5546">어제 · 11월 25일</div><div style="display: flex; gap: 8px; align-items: baseline; padding: 7px 10px; border-bottom: 1px solid #e6dfcf; color: #5c5546"><span>[점검]</span><span style="flex-grow: 1">단말 정기 점검이 예정되어 있습니다.</span><span style="font: 11px 'Nanum Gothic Coding', monospace">09:00</span></div><div style="display: flex; gap: 8px; align-items: baseline; padding: 7px 10px; border-bottom: 1px solid #e6dfcf; color: #5c5546"><span>[공지]</span><span style="flex-grow: 1">단말 이용 수칙을 확인하십시오.</span><span style="font: 11px 'Nanum Gothic Coding', monospace">03:42</span></div></div>
+      <span style="flex-grow: 1"></span><span style="font-size: 11px; color: #5c5546">알림은 30일 동안 보관됩니다.</span>
+    </div>
+    <div style="display: flex; gap: 6px; justify-content: flex-end; padding: 8px 6px 5px; flex-shrink: 0"><button type="button" style="height: 26px; min-width: 76px; padding: 0 12px; border: 1px solid #2a2722; font: 13px 'Nanum Gothic'; background: #fbf8f1; color: #2a2722">모두 수신 확인</button><button type="button" style="height: 26px; min-width: 76px; padding: 0 12px; border: 1px solid #2a2722; font: 13px 'Nanum Gothic'; background: #2b2925; color: #f3eee2">알림함 열기</button></div>
+  </section>
+  <footer style="position: absolute; left: 0; right: 0; bottom: 0; height: 40px; box-sizing: border-box; background: #d6cfbf; border-top: 1px solid #2a2722; box-shadow: inset 0 1px 0 #f1ebdd; display: flex; align-items: center; gap: 6px; padding: 0 5px">
+    <button type="button" aria-label="업무" title="업무"  style="height: 30px; width: 46px; padding: 0; display: flex; align-items: center; justify-content: center; background: #d6cfbf; border: 1px solid #2a2722; box-shadow: inset 1px 1px 0 #f1ebdd, inset -1px -1px 0 #857c68"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 96 96" fill="none" stroke="#2a2722" stroke-width="6"><circle cx="48" cy="48" r="42"/><path d="M48 16 L76 48 L48 80 L20 48 Z"/><path d="M48 32 L62 48 L48 64 L34 48 Z"/></svg></button>
+    <span aria-hidden="true" style="width: 0; height: 26px; border-left: 1px solid #857c68; border-right: 1px solid #f1ebdd; margin: 0 2px"></span>
+    
+    <span style="flex-grow: 1"></span>
+    <div style="height: 30px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 1px solid #857c68">
+      <button type="button" aria-label="업무 알림 2건" title="업무 알림" style="position: relative; background: none; border: 0; padding: 0; display: flex"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1.5" y="8.5" width="13" height="5" fill="#d6cfbf" stroke="#2a2722"/><rect x="3.5" y="2.5" width="9" height="8" fill="#fbf8f1" stroke="#2a2722"/><rect x="5" y="5" width="6" height="1" fill="#857c68"/><rect x="5" y="7" width="4" height="1" fill="#857c68"/><rect x="5.5" y="10.5" width="5" height="1" fill="#2a2722"/></svg><span aria-hidden="true" style="position: absolute; right: -6px; top: -5px; min-width: 13px; height: 13px; padding: 0 2px; box-sizing: border-box; border-radius: 7px; background: #2b2925; color: #f3eee2; font: 700 9px/13px 'Nanum Gothic'; text-align: center">2</span></button>
+      <button type="button" aria-label="메신저 — 새 쪽지 0통" title="메신저" class="" style="position: relative; background: none; border: 0; padding: 0; display: flex"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1.5" y="3.5" width="13" height="9" fill="#fbf8f1" stroke="#2a2722"/><path d="M2 4 L8 9 L14 4" fill="none" stroke="#2a2722"/></svg></button>
+      <span aria-hidden="true" style="height: 16px; border-left: 1px solid #857c68; border-right: 1px solid #f1ebdd"></span>
+      <div role="status" aria-label="열람 기록 중" title="열람 기록 중 — 이 단말의 모든 열람은 기록됩니다" style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="position: relative; width: 10px; height: 10px; display: flex; align-items: center; justify-content: center"><span style="position: absolute; inset: 0; border-radius: 50%; border: 1px solid #a3302a; opacity: 0.45"></span><span class="apmb-rec" style="width: 6px; height: 6px; border-radius: 50%; background: #a3302a"></span></span><span style="font-size: 12px; letter-spacing: 1px">기록 중</span></div>
+      <span aria-hidden="true" style="height: 16px; border-left: 1px solid #857c68; border-right: 1px solid #f1ebdd"></span>
+      <span>04:07</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

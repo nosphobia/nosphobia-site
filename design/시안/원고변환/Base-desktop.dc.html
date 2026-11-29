@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기준안 바탕화면 — 정상 상태</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&amp;family=Noto+Serif+KR:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2b2925}a:hover{color:#a3302a}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; position: relative; overflow: hidden; background: #e6dfcf; font-family: 'Nanum Gothic', sans-serif; font-size: 13px; color: #2a2722">
+  <svg aria-hidden="true" width="360" height="360" viewBox="0 0 96 96" fill="none" stroke="#2a2722" stroke-width="1" style="position: absolute; left: 620px; top: 180px; opacity: 0.06"><circle cx="48" cy="48" r="44"/><circle cx="48" cy="48" r="36"/><path d="M48 18 L74 48 L48 78 L22 48 Z"/><path d="M48 30 L62 48 L48 66 L34 48 Z"/><line x1="48" y1="4" x2="48" y2="12"/><line x1="48" y1="84" x2="48" y2="92"/><line x1="4" y1="48" x2="12" y2="48"/><line x1="84" y1="48" x2="92" y2="48"/></svg>
+
+  <nav aria-label="바탕화면 아이콘" style="position: absolute; left: 16px; top: 20px; width: 92px; display: flex; flex-direction: column; gap: 20px; align-items: center; text-align: center">
+    <button type="button" style="background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font: inherit; color: inherit"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#f7f2e6" stroke="#2a2722" stroke-width="1.5"><path d="M3 12 L17 4 L31 12 Z"/><rect x="5" y="12" width="24" height="16"/><line x1="10" y1="15" x2="10" y2="26"/><line x1="17" y1="15" x2="17" y2="26"/><line x1="24" y1="15" x2="24" y2="26"/><rect x="3" y="28" width="28" height="3"/></svg><span style="background: #2b2925; color: #f3eee2; padding: 1px 4px">관리국 인트라넷</span></button>
+    <button type="button" style="background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font: inherit; color: inherit"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#f7f2e6" stroke="#2a2722" stroke-width="1.5"><rect x="4" y="5" width="26" height="18"/><rect x="7" y="8" width="20" height="12" fill="#c9bf9f"/><path d="M12 23 L10 29 L24 29 L22 23"/></svg><span>내 단말</span></button>
+    <button type="button" style="background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font: inherit; color: inherit"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#d9c58c" stroke="#2a2722" stroke-width="1.5"><path d="M3 9 L13 9 L16 12 L31 12 L31 28 L3 28 Z"/></svg><span>문서함</span></button>
+    <button type="button" style="background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font: inherit; color: #665e4e"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#f7f2e6" stroke="#665e4e" stroke-width="1.5"><path d="M7 3 L23 3 L28 8 L28 31 L7 31 Z"/><line x1="11" y1="12" x2="24" y2="12"/><line x1="11" y1="17" x2="24" y2="17"/><rect x="19" y="21" width="12" height="10" fill="#d6cfbf"/><path d="M21.5 21 L21.5 18.5 A3.5 3.5 0 0 1 28.5 18.5 L28.5 21" fill="none"/></svg><span>메모장 (제한)</span></button>
+    <button type="button" style="background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font: inherit; color: inherit"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#f7f2e6" stroke="#2a2722" stroke-width="1.5"><path d="M8 9 L26 9 L24 31 L10 31 Z"/><line x1="5" y1="9" x2="29" y2="9"/><rect x="13" y="5" width="8" height="4"/></svg><span>휴지통</span></button>
+  </nav>
+
+  <section aria-label="관리국 인트라넷 창" style="position: absolute; left: 132px; top: 20px; width: 1000px; height: 712px; box-sizing: border-box; background: #d6cfbf; border: 1px solid #2a2722; box-shadow: inset 1px 1px 0 #f1ebdd, inset -1px -1px 0 #857c68, 3px 3px 0 rgba(42,39,34,0.18); padding: 3px; display: flex; flex-direction: column">
+    <header style="height: 26px; background: #2b2925; color: #f3eee2; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 6px">
+      <span aria-hidden="true" style="width: 12px; height: 12px; background: #a3302a"></span>
+      <span style="flex-grow: 1; font-weight: 700">관리국 인트라넷 — 본국 안내 · 사상체란</span>
+      <button type="button" aria-label="최소화" style="width: 20px; height: 18px; padding: 0; background: #d6cfbf; border: 1px solid #2a2722; display: flex; align-items: flex-end; justify-content: center"><span style="width: 8px; height: 2px; background: #2a2722; margin-bottom: 4px"></span></button>
+      <button type="button" aria-label="최대화" style="width: 20px; height: 18px; padding: 0; background: #d6cfbf; border: 1px solid #2a2722; display: flex; align-items: center; justify-content: center"><span style="width: 8px; height: 6px; border: 1px solid #2a2722; border-top-width: 2px"></span></button>
+      <button type="button" aria-label="닫기" style="width: 20px; height: 18px; padding: 0; background: #d6cfbf; border: 1px solid #2a2722; font: 700 12px/1 'Nanum Gothic'; color: #2a2722">×</button>
+    </header>
+    <div style="height: 24px; display: flex; align-items: center; gap: 18px; padding: 0 10px"><span>파일</span><span>편집</span><span>보기</span><span>이동</span><span>도움말</span></div>
+    <div style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-top: 1px solid #b3aa95">
+      <button type="button" style="height: 22px; padding: 0 10px; background: #d6cfbf; border: 1px solid #2a2722; box-shadow: inset 1px 1px 0 #f1ebdd; font: inherit">◀ 뒤로</button>
+      <span style="color: #5c5546">위치</span>
+      <div style="flex-grow: 1; height: 20px; background: #fbf8f1; border: 1px solid #857c68; box-shadow: inset 1px 1px 0 #b3aa95; display: flex; align-items: center; padding: 0 6px">본국 안내 › 사상체란</div>
+    </div>
+    <div style="flex-grow: 1; min-height: 0; background: #fbf8f1; border: 1px solid #857c68; display: flex; flex-direction: column">
+      <div style="padding: 16px 28px 0; display: flex; align-items: flex-end; gap: 14px">
+        <span style="font: 700 20px 'Noto Serif KR', serif; letter-spacing: 3px">초상현상관리국 인트라넷</span>
+        <span style="flex-grow: 1"></span>
+        <span style="color: #5c5546; padding-bottom: 3px">특수 인가자 · [이용자 이름]</span>
+      </div>
+      <div style="margin: 10px 28px 0; border-top: 3px double #2a2722; display: flex; gap: 4px; border-bottom: 1px solid #d6cfbf">
+        <a href="#" style="padding: 9px 14px; color: #2a2722; text-decoration: none">통합자료실</a>
+        <a href="#" style="padding: 9px 14px; color: #2a2722; text-decoration: none">직무 편람</a>
+        <a href="#" style="padding: 9px 14px 6px; color: #2a2722; font-weight: 700; text-decoration: none; border-bottom: 3px solid #a3302a">본국 안내</a>
+        <a href="#" style="padding: 9px 14px; color: #2a2722; text-decoration: none">공지</a>
+      </div>
+      <div style="flex-grow: 1; min-height: 0; display: flex">
+        <aside style="width: 180px; box-sizing: border-box; padding: 22px 0 0 28px; display: flex; flex-direction: column; gap: 2px">
+          <div style="padding-bottom: 8px; font-size: 12px; color: #5c5546">본국 안내</div>
+          <a href="#" style="padding: 6px 0; color: #a3302a; font-weight: 700; text-decoration: none">1. 사상체란</a>
+          <a href="#" style="padding: 6px 0; color: #2a2722; text-decoration: none">2. 안전 기본 지침</a>
+          <a href="#" style="padding: 6px 0; color: #2a2722; text-decoration: none">3. 본국의 구조</a>
+          <a href="#" style="padding: 6px 0; color: #2a2722; text-decoration: none">4. 단말 이용 안내</a>
+        </aside>
+        <article style="flex-grow: 1; min-width: 0; overflow: hidden; padding: 26px 48px; font-family: 'Noto Serif KR', serif; font-size: 16px; line-height: 1.85; color: #2a2722">
+          <div style="max-width: 680px">
+            <div style="font: 12px 'Nanum Gothic', sans-serif; color: #5c5546; display: flex; gap: 14px; margin-bottom: 8px"><span>분류 본국 안내</span><span>열람 전체</span><span>문서 번호 ████</span></div>
+            <h1 style="margin: 0 0 18px; font-size: 28px; font-weight: 700; line-height: 1.35; padding-bottom: 14px; border-bottom: 1px solid #2a2722">사상체란</h1>
+            <p style="margin: 0 0 14px">사상체는 ‘괴이’라고도 불리며, 인간의 공포에서 비롯된 미지의 이상현상을 본국이 공식적으로 정의한 명칭이다. 사상체는 사물, 동물, 현상, 공간 등 여러 형태로 나타난다.</p>
+            <p style="margin: 0 0 14px">본국은 사상체로부터 인간을 안전하게 보호하기 위해 사상체를 조사하고, 격리하며, 연구한다. 사상체 기록에는 개요·정의, 탐사지침, 격리절차, 사건기록, 연구기록 등이 있다.</p>
+            <h2 style="margin: 22px 0 8px; font-size: 18px; font-weight: 700">검열 표기</h2>
+            <p style="margin: 0 0 14px">일부 기록은 본문의 이름이나 숫자가 <span style="background: #2a2722; color: #2a2722">█████</span> 처리되어 있다. 블록 단위로 지워진 대목은 다음과 같이 표시된다.</p>
+            <div style="margin: 0 0 14px; padding: 10px 0; border-top: 1px solid #857c68; border-bottom: 1px solid #857c68; font: 14px 'Nanum Gothic', sans-serif; color: #5c5546; letter-spacing: 2px; text-align: center">[데이터 말소]</div>
+            <p style="margin: 0">특수 인가자는 탐사에 필요한 범위의 기록만 열람할 수 있다.</p>
+          </div>
+        </article>
+        <div aria-hidden="true" style="width: 14px; background: #ece6d8; border-left: 1px solid #d6cfbf; display: flex; flex-direction: column; padding: 2px">
+          <div style="height: 110px; background: #d6cfbf; border: 1px solid #857c68"></div>
+        </div>
+      </div>
+    </div>
+    <div style="height: 22px; display: flex; align-items: center; padding: 0 8px; color: #5c5546"><span style="flex-grow: 1">문서 1건</span><span>열람 기록됨</span></div>
+  </section>
+
+  <footer style="position: absolute; left: 0; right: 0; bottom: 0; height: 40px; box-sizing: border-box; background: #d6cfbf; border-top: 1px solid #2a2722; box-shadow: inset 0 1px 0 #f1ebdd; display: flex; align-items: center; gap: 6px; padding: 0 5px">
+    <button type="button" style="height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: #2b2925; border: 0; font: 700 13px 'Nanum Gothic'; color: #f3eee2"><span aria-hidden="true" style="width: 12px; height: 12px; background: #a3302a"></span>업무</button>
+    <button type="button" style="height: 30px; width: 200px; text-align: left; padding: 0 10px; background: #fbf8f1; border: 1px solid #2a2722; font: 700 13px 'Nanum Gothic'; color: #2a2722">관리국 인트라넷</button>
+    <span style="flex-grow: 1"></span>
+    <div style="height: 30px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 1px solid #857c68">
+      <button type="button" aria-label="소리 끄기" style="background: none; border: 0; padding: 0; display: flex"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="#2a2722" stroke="#2a2722" stroke-width="1.2"><path d="M2 6 L5 6 L9 2 L9 14 L5 10 L2 10 Z"/><path d="M11.5 5 Q13.5 8 11.5 11" fill="none"/></svg></button>
+      <span>17:14</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

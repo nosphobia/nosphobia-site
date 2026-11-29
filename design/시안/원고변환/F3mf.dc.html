@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기계형 열람기 — 마이크로필름 시안 문서</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&amp;family=Nanum+Gothic+Coding:wght@400;700&amp;family=Noto+Serif+KR:wght@400;700&amp;family=Nanum+Myeongjo:wght@700;800&amp;family=Courier+Prime:wght@400;700&amp;family=Nanum+Pen+Script&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#2a2722}a:hover{color:#a3302a}
+/* ── 단말 · 창 · 열람기 기계 (3 · 기계형 열람기와 같음) ── */
+.scr{--os-desktop:#e6dfcf;--os-face:#d6cfbf;--bl:#f1ebdd;--bd:#857c68;--ol:#2a2722;--tbar:#2b2925;--tink:#f3eee2;--seal:#a3302a;--ink:#2a2722;--muted:#5c5546;--dis:#665e4e;--paper:#fbf8f1;--rule:#d6cfbf;--film:#1a1712;--fpaper:#e9e3d4;--fedge:#c9bfa8;
+position:relative;width:1280px;height:800px;overflow:hidden;background:var(--os-desktop);font-family:"Nanum Gothic","Malgun Gothic",sans-serif;font-size:13px;line-height:1.4;color:var(--ink)}
+.icons{position:absolute;left:14px;top:18px;display:flex;flex-direction:column;gap:20px;width:92px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ic.dis{color:var(--dis)}
+.win{position:absolute;background:var(--os-face);border:1px solid var(--ol);box-shadow:inset 1px 1px 0 var(--bl),inset -1px -1px 0 var(--bd),3px 3px 0 rgba(42,39,34,.18);padding:3px;display:flex;flex-direction:column}
+.tb{height:26px;flex:none;background:var(--tbar);color:var(--tink);display:flex;align-items:center;gap:8px;padding:0 4px 0 6px;font-weight:700}
+.tb.off{background:var(--muted)}
+.tb .sq{width:12px;height:12px;background:var(--seal);flex:none}
+.tb.off .sq{background:var(--os-face)}
+.tb .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{width:20px;height:18px;padding:0;background:var(--os-face);border:1px solid var(--ol);display:flex;align-items:center;justify-content:center;font:700 12px/1 "Nanum Gothic",sans-serif;color:var(--ink);flex:none}
+.menu{height:24px;flex:none;display:flex;align-items:center;gap:18px;padding:0 10px}
+.loc{height:30px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px;border-top:1px solid var(--bd)}
+.locf{flex:1;min-width:0;height:20px;background:var(--paper);border:1px solid var(--bd);display:flex;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden}
+.btn{height:24px;padding:0 10px;background:var(--os-face);border:1px solid var(--ol);box-shadow:inset 1px 1px 0 var(--bl),inset -1px -1px 0 var(--bd);font:13px/1 "Nanum Gothic",sans-serif;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;cursor:pointer}
+a.btn:hover{color:var(--ink)}
+.btn.on{background:var(--paper);box-shadow:inset 1px 1px 0 var(--bd);font-weight:700}
+.cont{flex:1;min-height:0;background:var(--paper);border:1px solid var(--bd);display:flex;flex-direction:column;overflow:hidden}
+.stat{height:22px;flex:none;display:flex;align-items:center;gap:12px;padding:0 8px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.stat .g{flex:1;overflow:hidden;text-overflow:ellipsis}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:40px;background:var(--os-face);border-top:1px solid var(--ol);box-shadow:inset 0 1px 0 var(--bl);display:flex;align-items:center;gap:6px;padding:0 5px}
+.start{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:var(--tbar);font-weight:700;color:var(--tink)}
+.start i{width:12px;height:12px;background:var(--seal);display:block}
+.task{height:30px;width:210px;display:flex;align-items:center;padding:0 10px;background:var(--os-face);border:1px solid var(--bd);white-space:nowrap;overflow:hidden}
+.task.on{background:var(--paper);border-color:var(--ol);font-weight:700}
+.tray{margin-left:auto;height:30px;display:flex;align-items:center;gap:10px;padding:0 10px;border:1px solid var(--bd)}
+/* 인트라넷 (뒤 창) */
+.ph{padding:14px 28px 0;display:flex;align-items:flex-end;gap:14px;flex:none}
+.pn{font:700 20px/1.3 "Noto Serif KR",serif;letter-spacing:3px}
+.who{margin-left:auto;color:var(--muted);padding-bottom:3px}
+.nav{margin:10px 28px 0;border-top:3px double var(--ink);display:flex;gap:4px;border-bottom:1px solid var(--rule);flex:none}
+.nav span{padding:9px 14px}
+.nav .on{font-weight:700;padding-bottom:6px;border-bottom:3px solid var(--seal)}
+.pbody{flex:1;min-height:0;display:flex;overflow:hidden}
+.aside{width:180px;flex:none;padding:20px 0 20px 28px;display:flex;flex-direction:column;gap:2px}
+.aside .h{padding-bottom:8px;font-size:12px;color:var(--muted)}
+.aside span{padding:6px 0}
+.aside .on{color:var(--seal);font-weight:700}
+.docw{flex:1;min-width:0;position:relative;overflow:hidden}
+.doc{padding:24px 62px 40px 48px;font-family:"Noto Serif KR",serif;font-size:16px;line-height:1.85;max-width:790px}
+.dmeta{font:12px/1.5 "Nanum Gothic",sans-serif;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.dh1{margin:0;font-size:28px;font-weight:700;line-height:1.35;padding-bottom:14px;border-bottom:1px solid var(--ink)}
+.band{font:13px/1.4 "Nanum Gothic",sans-serif;display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule);margin-bottom:6px;flex-wrap:wrap}
+.band .tag{font-weight:700;letter-spacing:1px}
+.band .sep{color:var(--bd)}
+.dh2{display:flex;align-items:baseline;gap:12px;margin:22px 0 8px;font-size:18px;font-weight:700;line-height:1.5}
+.ft{margin-left:auto;font:12px/1.5 "Nanum Gothic",sans-serif;color:var(--muted);text-decoration:none;font-weight:400;white-space:nowrap}
+.dp{margin:0 0 14px}
+.dmk{font:14px/1.6 "Nanum Gothic",sans-serif;color:var(--muted);margin:0 0 14px;letter-spacing:.5px}
+/* 열람기 기계 */
+.mach{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px;border-top:1px solid var(--bd)}
+.mtop{flex:1;min-height:0;display:flex;gap:10px}
+.hood{flex:1;min-width:0;background:var(--tbar);padding:10px;display:flex;border:1px solid var(--ol);box-shadow:inset 0 0 0 1px #45403a}
+.ctrl{width:212px;flex:none;display:flex;flex-direction:column;gap:10px;min-height:0}
+.grp{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--bd);box-shadow:inset 1px 1px 0 var(--bl)}
+.gl{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.ctr{display:flex;gap:3px}
+.ctr b{width:28px;height:36px;background:var(--tbar);color:var(--tink);font:700 20px/1 "Nanum Gothic Coding",monospace;display:flex;align-items:center;justify-content:center;border:1px solid var(--ol);box-shadow:inset 0 3px 0 #000}
+.rw{display:flex;gap:4px}
+.rw .btn{flex:1;padding:0 4px}
+.rng{width:100%;margin:2px 0;accent-color:#2b2925}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.fstrip{height:64px;flex:none;background:var(--film);display:flex;align-items:center;gap:10px;padding:0 12px;position:relative;overflow:hidden;border:1px solid var(--ol)}
+.fstrip::before,.fstrip::after{content:"";position:absolute;left:0;right:0;height:4px;background:repeating-linear-gradient(90deg,#4a443a 0 7px,transparent 7px 14px)}
+.fstrip::before{top:3px}.fstrip::after{bottom:3px}
+.sf{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;width:42px;flex:none}
+.sf .th{width:28px;height:36px;background:var(--fpaper);padding:4px 3px;display:flex;flex-direction:column;gap:3px}
+.sf .th i{display:block;height:2px;background:#8d8676}
+.sf .th.cv{justify-content:center;align-items:center}
+.sf .th.cv i{width:60%}
+.sf.on .th{outline:2px solid var(--tink);outline-offset:1px}
+.sf span{font:9px/1 "Nanum Gothic Coding",monospace;color:var(--fedge)}
+
+/* ───────────────────────────────────────────────────────────────────
+   판독 화면 + 촬영된 문서 — 본국개요페이지 › 「마이크로필름 시안.html」 원판 그대로
+   (구조 클래스만 mf-vp / mf-canvas / mf-strip / mf-frame, 나머지는 .mf-wrap 아래로 한정)
+   ─────────────────────────────────────────────────────────────────── */
+.mf-wrap{--paper:#f0eee5;--paper-2:#e6e1d2;--ink:#16181a;--ink-dim:#4a4f55;--rule:#8f897c;
+--type:'Courier Prime','Nanum Gothic Coding','Courier New',monospace;--hang:'Nanum Gothic Coding','Courier Prime',monospace;--sealf:'Nanum Myeongjo',serif;
+--focus:.35px;
+position:relative;flex:1;min-width:0}
+.mf-vp{position:absolute;inset:0;overflow:scroll;background:#0c0e0e}
+.mf-canvas{position:relative;overflow:hidden}
+/* 배율: 종이 중심선이 판독 화면 가로 중앙(left), 종이가 화면보다 작으면 세로 중앙(top). JS가 보고 있는 지점을 붙잡은 채 배율을 바꾼다 */
+.mf-zoom{position:absolute;top:0;left:0;transform-origin:0 0}
+.mf-strip{position:absolute;left:0;top:50px;transition:transform .6s cubic-bezier(.6,.02,.25,1),filter .3s}
+.mf-strip.moving{filter:blur(2.5px)}
+.mf-frame{position:absolute;top:0;width:720px}
+.mf-wrap .f-mark{position:absolute;font-family:var(--type);font-size:13px;letter-spacing:.2em;color:#d8d4c6;opacity:.55;white-space:nowrap}
+.mf-wrap .f-mark.tl{top:-26px;left:0}
+.mf-wrap .f-mark.tr{top:-26px;right:0}
+.mf-wrap .f-blip{position:absolute;bottom:-30px;left:0;width:26px;height:12px;background:#d8d4c6;opacity:.5}
+.mf-wrap .f-mark.bl{bottom:-32px;left:40px}
+
+/* 조명 · 입자 · 긁힘 · 착색 */
+.mf-wrap .fx{position:absolute;inset:0;pointer-events:none}
+.mf-wrap .fx-tint{background:#dfe8e2;mix-blend-mode:multiply;opacity:.9}
+.mf-wrap .fx-lamp{background:radial-gradient(ellipse 60% 55% at 50% 42%,rgba(255,250,232,.12),transparent 70%),radial-gradient(ellipse 85% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%);animation:lamp 7s infinite steps(1,end)}
+@keyframes lamp{0%,93%,100%{opacity:1}94%{opacity:.9}96%{opacity:.96}}
+.mf-wrap .fx-grain{opacity:.09;mix-blend-mode:multiply;background-image:url(/_blob/7be947db05f30332db5fc0c4825a0c25);animation:grain .9s infinite steps(3)}
+@keyframes grain{0%{background-position:0 0}33%{background-position:-60px 40px}66%{background-position:50px -30px}}
+
+/* 촬영된 문서 — 1980년대 정부 문서 양식 (16절지 190×268mm, 타자 활자, 사식 명조, 자로 그은 괘선, 對外秘, 철 구멍) */
+.mf-wrap .paper{position:relative;width:720px;height:1016px;overflow:hidden;padding:96px 76px 104px 96px;
+background:url(/_blob/0b250274e8f28c1ded252843877c60cb),radial-gradient(circle at 18% 12%,rgba(0,0,0,.04),transparent 45%),radial-gradient(circle at 85% 90%,rgba(0,0,0,.05),transparent 50%),var(--paper);
+color:var(--ink);font-family:var(--type);font-size:14.5px;line-height:1.95;word-break:keep-all;overflow-wrap:break-word;
+filter:blur(var(--focus)) contrast(1.06);text-shadow:0 0 .5px rgba(0,0,0,.55);transform:rotate(-.35deg);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.mf-wrap .mf-frame:nth-child(2) .paper{transform:rotate(.25deg)}
+.mf-wrap .mf-frame:nth-child(3) .paper{transform:rotate(-.15deg)}
+.mf-wrap .mf-frame:nth-child(4) .paper{transform:rotate(.4deg)}
+.mf-wrap .mf-frame:nth-child(5) .paper{transform:rotate(-.25deg)}
+.mf-wrap .mf-frame:nth-child(6) .paper{transform:rotate(.15deg)}
+.mf-wrap .mf-frame:nth-child(7) .paper{transform:rotate(-.4deg)}
+.mf-wrap .paper p{margin:0 0 10px}
+.mf-wrap .paper strong{font-weight:700}
+.mf-wrap .paper u{text-underline-offset:4px;text-decoration-thickness:1px}
+
+/* 철 구멍 · 보안 표시 · 쪽번호 */
+.mf-wrap .hole{position:absolute;left:30px;width:18px;height:18px;border-radius:50%;background:#0c0e0e;box-shadow:inset 1px 1px 2px rgba(255,255,255,.15)}
+.mf-wrap .hole.a{top:31%}.mf-wrap .hole.b{top:66%}
+.mf-wrap .cls{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--sealf);font-weight:800;font-size:13px;letter-spacing:.5em;text-indent:.5em;border:1.5px solid var(--ink);padding:0 8px;line-height:1.6;color:#2b2b2b}
+.mf-wrap .cls.t{top:36px}.mf-wrap .cls.b{bottom:30px}
+.mf-wrap .pno{position:absolute;bottom:62px;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.25em;color:var(--ink-dim)}
+
+/* 장 제목 (사식 명조) · 항목 체계 1. → 가. → (1) */
+.mf-wrap .ch{font-family:var(--sealf);font-weight:800;font-size:23px;line-height:1.3;margin:0 0 28px;padding-bottom:10px;border-bottom:2px solid var(--ink);letter-spacing:.04em}
+.mf-wrap .ch small{display:block;font-size:12px;font-weight:700;letter-spacing:.4em;color:var(--ink-dim);margin-bottom:4px}
+.mf-wrap .h2{font-weight:700;margin:18px 0 6px}
+.mf-wrap .h2:first-of-type{margin-top:0}
+.mf-wrap .ind{margin-left:2em}
+.mf-wrap .li{display:grid;grid-template-columns:2.4em 1fr;margin-left:2em}
+.mf-wrap .li > span:first-child{font-weight:700}
+.mf-wrap .note{margin:14px 0 0 2em;display:grid;grid-template-columns:1.6em 1fr;color:var(--ink-dim)}
+.mf-wrap .xref{border-bottom:1px dashed var(--ink-dim)}
+.mf-wrap .mk{display:inline-block;height:1.05em;vertical-align:-.16em;background:#101010;border-radius:2px 4px 2px 3px;transform:rotate(-.8deg)}
+.mf-wrap .end{text-align:right;margin-top:18px;letter-spacing:.3em}
+
+/* 손글씨 메모 (볼펜) */
+.mf-wrap .pen{position:absolute;font-family:'Nanum Pen Script',cursive;font-size:23px;line-height:1.15;color:#1e1e1e;opacity:.85;transform:rotate(-4deg);text-shadow:none}
+
+/* 자로 그은 표 */
+.mf-wrap .paper table{border-collapse:collapse}
+.mf-wrap .rt{width:calc(100% - 2em);margin:12px 0 10px 2em;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);font-size:13.5px;line-height:1.7}
+.mf-wrap .rt th,.mf-wrap .rt td{padding:6px 10px;border-bottom:1px solid var(--ink);border-right:1px solid var(--ink);text-align:left;vertical-align:top}
+.mf-wrap .rt th{font-weight:700;text-align:center;border-bottom:1.5px solid var(--ink)}
+.mf-wrap .rt th:last-child,.mf-wrap .rt td:last-child{border-right:0}
+.mf-wrap .rt tr:last-child td{border-bottom:0}
+.mf-wrap .rt .c{text-align:center;width:54px;font-weight:700}
+
+.mf-wrap .fig{margin:10px 0 6px 2em;height:150px;border:1px dashed var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--ink-dim);line-height:1.7}
+
+/* 기구표 */
+.mf-wrap .orgc{margin:14px 0 18px 2em;position:relative}
+.mf-wrap .orgc .top{width:210px;margin:0 auto;border:1.5px solid var(--ink);text-align:center;padding:6px 0;font-weight:700;line-height:1.5}
+.mf-wrap .orgc .top small{display:block;font-weight:400;font-size:12px}
+.mf-wrap .orgc .stem{width:0;height:22px;margin:0 auto;border-left:1.5px solid var(--ink)}
+.mf-wrap .orgc .bar{margin:0 12.5%;height:18px;border:1.5px solid var(--ink);border-bottom:0;position:relative}
+.mf-wrap .orgc .bar::before,.mf-wrap .orgc .bar::after{content:"";position:absolute;top:-1.5px;height:18px;border-left:1.5px solid var(--ink)}
+.mf-wrap .orgc .bar::before{left:33.3%}.mf-wrap .orgc .bar::after{left:66.6%}
+.mf-wrap .orgc .row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mf-wrap .orgc .box{border:1.5px solid var(--ink);text-align:center;padding:6px 2px 7px;font-size:13px;line-height:1.45}
+.mf-wrap .orgc .box b{display:block;font-size:12px;letter-spacing:.1em}
+
+.mf-wrap .pledge{margin:6px 0 0 2em;padding:14px 18px;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px}
+.mf-wrap .pledge p:last-child{margin-bottom:0}
+
+.mf-wrap .issue{margin-top:30px;text-align:center}
+.mf-wrap .issue .dt{font-family:var(--sealf);font-size:15px;letter-spacing:.1em}
+.mf-wrap .issue .nm{position:relative;display:inline-block;font-family:var(--sealf);font-weight:800;font-size:23px;letter-spacing:.24em;text-indent:.24em;margin-top:10px}
+.mf-wrap .issue .nm .seal-mono{right:-46px;bottom:-14px;width:56px;height:56px}
+.mf-wrap .dist{margin-top:26px;font-size:12.5px;color:var(--ink-dim)}
+
+.mf-wrap .seal-mono{position:absolute;color:#2b2b2b;opacity:.72;mix-blend-mode:multiply;transform:rotate(-6deg)}
+
+/* 표지 */
+.mf-wrap .cover{padding:0}
+.mf-wrap .cover .stamp-cls{position:absolute;top:58px;left:96px;font-family:var(--sealf);font-weight:800;font-size:22px;letter-spacing:.45em;text-indent:.45em;border:3px double #2b2b2b;padding:2px 12px;color:#2b2b2b;transform:rotate(-3deg);opacity:.85}
+.mf-wrap .cover .copy{position:absolute;top:112px;left:96px;font-size:12.5px;letter-spacing:.06em}
+.mf-wrap .cover .gy{position:absolute;top:52px;right:64px}
+.mf-wrap .t-gy{border:1.5px solid var(--ink);font-size:11px;line-height:1.3}
+.mf-wrap .t-gy th,.mf-wrap .t-gy td{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);text-align:center;padding:0}
+.mf-wrap .t-gy th{width:58px;height:21px;letter-spacing:.3em;text-indent:.3em;font-weight:700}
+.mf-wrap .t-gy th.side{width:24px;letter-spacing:0;text-indent:0;line-height:1.5;font-family:var(--sealf)}
+.mf-wrap .t-gy td{height:58px}
+.mf-wrap .t-gy tr:last-child td{border-bottom:0}
+.mf-wrap .t-gy th:last-child,.mf-wrap .t-gy td:last-child{border-right:0}
+.mf-wrap .gc{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mf-wrap .st{width:30px;height:30px;border:2px solid #2b2b2b;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#2b2b2b;opacity:.75;font-family:var(--sealf);font-weight:800;font-size:12px;transform:rotate(-8deg);mix-blend-mode:multiply}
+.mf-wrap .st.sq{border-radius:3px;font-size:10px;transform:rotate(4deg)}
+.mf-wrap .st-x{position:relative;width:30px;height:30px}
+.mf-wrap .st-x .st{position:absolute;inset:0;transform:rotate(12deg)}
+.mf-wrap .st-x::after{content:"";position:absolute;left:-8px;right:-6px;top:6px;height:19px;background:#101010;border-radius:2px 4px 3px 2px;transform:rotate(-2deg)}
+.mf-wrap .gd{font-size:9.5px;color:var(--ink-dim)}
+
+.mf-wrap .cover .mid{position:absolute;left:96px;right:76px;top:300px;text-align:center}
+.mf-wrap .cover .crest{width:84px;height:84px;color:#2b2b2b;display:block;margin:0 auto 26px}
+.mf-wrap .cover h1{font-family:var(--sealf);font-weight:800;font-size:46px;letter-spacing:.5em;text-indent:.5em;margin:0;line-height:1.2}
+.mf-wrap .cover .kr{font-family:var(--sealf);font-size:17px;letter-spacing:.6em;text-indent:.6em;margin-top:12px}
+.mf-wrap .cover .sub{margin-top:18px;font-size:13.5px;letter-spacing:.1em;color:var(--ink-dim)}
+.mf-wrap .cover .yr{margin-top:70px;font-family:var(--sealf);font-size:18px;letter-spacing:.3em;text-indent:.3em}
+.mf-wrap .cover .bot{position:absolute;left:96px;right:76px;bottom:120px;text-align:center}
+.mf-wrap .cover .org{font-family:var(--sealf);font-weight:800;font-size:24px;letter-spacing:.5em;text-indent:.5em}
+.mf-wrap .cover .dept{margin-top:6px;font-size:13px;letter-spacing:.2em;color:var(--ink-dim)}
+.mf-wrap .cover .meta{margin:22px auto 0;font-size:12px;border:1px solid var(--ink)}
+.mf-wrap .cover .meta th,.mf-wrap .cover .meta td{border:1px solid var(--ink);padding:1px 10px}
+.mf-wrap .cover .meta th{font-weight:700}
+.mf-wrap .recv{position:absolute;right:70px;bottom:250px;transform:rotate(7deg);border:2px solid #2b2b2b;color:#2b2b2b;opacity:.72;font-size:11px;line-height:1.5;text-align:center;mix-blend-mode:multiply;text-shadow:none}
+.mf-wrap .recv div{padding:1px 12px;border-bottom:1px solid #2b2b2b}
+.mf-wrap .recv div:last-child{border-bottom:0}
+.mf-wrap .recv .rh{font-family:var(--sealf);font-weight:800;letter-spacing:.3em}
+</style>
+</helmet>
+<div class="scr"><div class="icons"><div class="ic"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#fbf8f1" stroke="#2a2722" stroke-width="1.5"><path d="M3 12 L17 4 L31 12 Z"></path><rect x="5" y="12" width="24" height="16"></rect><line x1="10" y1="15" x2="10" y2="26"></line><line x1="17" y1="15" x2="17" y2="26"></line><line x1="24" y1="15" x2="24" y2="26"></line><rect x="3" y="28" width="28" height="3"></rect></svg><span>관리국 인트라넷</span></div><div class="ic"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#fbf8f1" stroke="#2a2722" stroke-width="1.5"><rect x="4" y="5" width="26" height="18"></rect><rect x="7" y="8" width="20" height="12" fill="#d6cfbf"></rect><path d="M12 23 L10 29 L24 29 L22 23"></path></svg><span>내 단말</span></div><div class="ic dis"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#fbf8f1" stroke="#665e4e" stroke-width="1.5"><path d="M7 3 L23 3 L28 8 L28 31 L7 31 Z"></path><line x1="11" y1="12" x2="24" y2="12"></line><line x1="11" y1="17" x2="24" y2="17"></line><rect x="19" y="21" width="12" height="10" fill="#d6cfbf"></rect><path d="M21.5 21 L21.5 18.5 A3.5 3.5 0 0 1 28.5 18.5 L28.5 21" fill="none"></path></svg><span>메모장 (제한)</span></div></div>
+
+<section class="win" aria-label="관리국 인트라넷 — 본국 안내 · 본국 개요" style="left: 118px; top: 12px; width: 1050px; height: 736px"><header class="tb off"><span class="sq"></span><span class="t">관리국 인트라넷 — 본국 안내 · 본국 개요</span><span class="tbtn" aria-hidden="true">–</span><span class="tbtn" aria-hidden="true">□</span><span class="tbtn" aria-hidden="true">×</span></header><div class="menu"><span>파일</span><span>편집</span><span>보기</span><span>이동</span><span>도움말</span></div><div class="loc"><span class="btn">◀ 뒤로</span><span style="color: #5c5546">위치</span><div class="locf">본국 안내 › APMB-DOC-1-1 본국 개요</div></div><div class="cont"><div class="ph"><span class="pn">초상현상관리국 인트라넷</span><span class="who">특수 인가자 · [이용자 이름]</span></div><div class="nav"><span>통합자료실</span><span>직무 편람</span><span class="on">본국 안내</span><span>공지</span></div><div class="pbody"><nav class="aside" aria-label="본국 안내"><div class="h">본국 안내</div><span class="on">본국 개요</span></nav><div class="docw"><div class="doc"><div class="dmeta"><span>분류 본국 안내</span><span>문서 번호 APMB-DOC-1-1</span><span>보존기간 영구</span><span>발행 1987. 5. 28.</span></div><h1 class="dh1">본국 개요</h1><div class="band"><span class="tag">[전산본]</span><span class="sep">|</span><span>원본 필름 보존 · 릴 R-0147 · 프레임 0023–0029</span><span class="sep">|</span><span>전산 입력 0023–0029</span><a class="btn" href="F2.dc.html" style="margin-left: auto">[원본 필름] 열람</a></div><div class="dh2"><span>표지</span><a class="ft" href="F3mf.dc.html">원본 0023 ▸</a></div><p class="dp">보안통제부 · 1987. 5. · 기관 안내 편람 · 신규 인가 인원 교육용</p><p class="dmk">[필적·날인 생략]</p><div class="dh2"><span>Ⅰ. 본국 소개</span><a class="ft" href="F3mf.dc.html">원본 0024 ▸</a></div><p class="dp"><strong>초상현상관리국</strong>(Anomalous Phenomena Management Bureau, 약칭 「관리국」 또는 「본국」)은 사상체(事象體) ― 즉 인간의 집단적 인식·공포·괴담이 실체화된 변칙 현상 ― 의 식별, 조사, 격리, 연구 및 관련 정보의 통제를 단일하게 수행하는 중앙 행정기관 산하의 특별 전문 기관이다.</p></div></div></div></div><div class="stat"><span class="g">[전산본]</span><span>열람 기록됨</span></div></section>
+
+<section class="win" aria-label="원본 필름 열람기 — 릴 R-0147 · APMB-DOC-1-1 본국 개요" style="left: {{ wl }}; top: {{ wt }}; width: {{ ww }}; height: {{ wh }}"><header class="tb"><span class="sq"></span><span class="t">원본 필름 열람기 — 릴 R-0147 · APMB-DOC-1-1 본국 개요</span><span class="tbtn" aria-hidden="true">–</span><span class="tbtn" aria-hidden="true">□</span><span class="tbtn" aria-hidden="true">×</span></header><div class="menu"><span>파일</span><span>보기</span><span>이동</span><span>도움말</span></div><div class="mach"><div class="mtop"><div class="hood"><div class="mf-wrap"><div class="mf-vp" data-rd="F3mf" aria-label="판독 화면" onScroll="{{ grab }}" onPointerEnter="{{ grab }}"><div class="mf-canvas" style="width: {{ cw }}; height: {{ ch }}; filter: {{ cf }}"><div class="mf-zoom" style="left: {{ zl }}; top: {{ zt }}; transform: {{ zs }}"><div class="{{ stripCls }}" style="transform: {{ tf }}">
+
+<!-- ═════ FRAME 0023 · 표지 ═════ -->
+<div class="mf-frame" style="left: 0px">
+<span class="f-mark tl">APMB-R-0147</span><span class="f-mark tr">0023</span>
+<div class="paper cover" style="filter: {{ pFilter }}; text-shadow: {{ pShadow }}; transform: {{ rot0 }}">
+<span class="hole a" aria-hidden="true"></span><span class="hole b" aria-hidden="true"></span>
+<div class="stamp-cls">對外秘</div>
+<div class="copy">배부 제 <u>&nbsp;3&nbsp;</u> 호 (총 12부)</div>
+<div class="gy">
+<table class="t-gy" aria-label="결재란"><tbody>
+<tr><th rowspan="2" class="side">결<br>재</th><th>담당</th><th>과장</th><th>국장</th></tr>
+<tr>
+<td><span class="gc"><span class="st">朴</span><span class="gd">87.5.26</span></span></td>
+<td><span class="gc"><span class="st-x" aria-label="날인 검열됨"><span class="st" aria-hidden="true">□</span></span><span class="gd">87.5.27</span></span></td>
+<td><span class="gc"><span class="st sq">局長</span><span class="gd">87.5.28</span></span></td>
+</tr>
+</tbody></table>
+</div>
+<div class="mid">
+<svg class="crest" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+<circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="1.6"></circle>
+<circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width=".6"></circle>
+<path d="M32 2.5V6M32 58v3.5M2.5 32H6M58 32h3.5" stroke="currentColor" stroke-width="1.2"></path>
+<polygon points="32,11 36,32 32,53 28,32" stroke="currentColor" stroke-width="1.3"></polygon>
+<polygon points="11,32 32,36 53,32 32,28" stroke="currentColor" stroke-width="1.3"></polygon>
+<polygon points="32,18 35,32 32,46 29,32" fill="currentColor" opacity=".35"></polygon>
+<polygon points="18,32 32,35 46,32 32,29" fill="currentColor" opacity=".35"></polygon>
+<circle cx="32" cy="32" r="2.6" fill="currentColor"></circle>
+</svg>
+<h1>本局槪要</h1>
+<div class="kr">본 국 개 요</div>
+<div class="sub">― 기관 안내 편람 · 신규 인가 인원 교육용 ―</div>
+<div class="yr">1987. 5.</div>
+</div>
+<div class="recv" aria-label="접수인">
+<div class="rh">初像現象管理局</div>
+<div>접수 1987. 6. 2.</div>
+<div>제 0381 호</div>
+<div>보안통제부</div>
+</div>
+<div class="bot">
+<div class="org">初像現象管理局</div>
+<div class="dept">보 안 통 제 부</div>
+<table class="meta" aria-label="문서 정보"><tbody>
+<tr><th>문서번호</th><td>APMB-DOC-1-1</td><th>보존기간</th><td>영구</td></tr>
+</tbody></table>
+</div>
+<span class="cls b">對外秘</span>
+</div>
+<span class="f-blip"></span><span class="f-mark bl">▸ 0023 · 24×</span>
+</div>
+
+<!-- ═════ FRAME 0024 · Ⅰ. 본국 소개 ═════ -->
+<div class="mf-frame" style="left: 860px">
+<span class="f-mark tl">APMB-R-0147</span><span class="f-mark tr">0024</span>
+<div class="paper" style="filter: {{ pFilter }}; text-shadow: {{ pShadow }}; transform: {{ rot1 }}">
+<span class="hole a" aria-hidden="true"></span><span class="hole b" aria-hidden="true"></span>
+<span class="cls t">對外秘</span>
+<h2 class="ch"><small>第 一 章</small>Ⅰ. 본국 소개</h2>
+<div class="h2">1. 정의</div>
+<p class="ind"><strong>초상현상관리국</strong>(Anomalous Phenomena Management Bureau, 약칭 「관리국」 또는 「본국」)은 사상체(事象體) ― 즉 인간의 집단적 인식·공포·괴담이 실체화된 변칙 현상 ― 의 식별, 조사, 격리, 연구 및 관련 정보의 통제를 단일하게 수행하는 중앙 행정기관 산하의 특별 전문 기관이다.</p>
+<div class="h2">2. 연혁 및 운영</div>
+<p class="ind">본국은 1973년 6월 설립된 이래 대한민국 영토 내에서 발현되는 변칙 현상의 행정적·과학적 관리 책무를 단독으로 수행해왔으며, 일반 행정 기관과는 별도의 조직 체계 및 보안 인가 체계 아래에서 운영된다.</p>
+<div class="h2">3. 보안</div>
+<p class="ind">본국의 운영, 인사, 예산, 시설 정보의 상당 부분은 내부 보안 절차에 의해 보호되며, 외부 인원의 출입은 임시 인가 절차를 거친 후에만 제한적으로 허용된다.</p>
+<div class="pno">- 1 -</div>
+<span class="cls b">對外秘</span>
+</div>
+<span class="f-blip"></span><span class="f-mark bl">▸ 0024 · 24×</span>
+</div>
+
+<!-- ═════ FRAME 0025 · Ⅱ. 설립 및 법적 근거 ═════ -->
+<div class="mf-frame" style="left: 1720px">
+<span class="f-mark tl">APMB-R-0147</span><span class="f-mark tr">0025</span>
+<div class="paper" style="filter: {{ pFilter }}; text-shadow: {{ pShadow }}; transform: {{ rot2 }}">
+<span class="hole a" aria-hidden="true"></span><span class="hole b" aria-hidden="true"></span>
+<span class="cls t">對外秘</span>
+<h2 class="ch"><small>第 二 章</small>Ⅱ. 설립 및 법적 근거</h2>
+<div class="h2">1. 근거 법령</div>
+<p class="ind">본국은 「초상현상관리에 관한 특별법」(1973. 6. 14. 법률 제2841호)의 시행과 함께 설치되었다.</p>
+<div class="h2">2. 부여 권한</div>
+<p class="ind">위 법령에 따라 본국은 다음의 권한을 부여받는다.</p>
+<div class="li"><span>가.</span><span>사상체의 식별·등록·분류에 관한 단일 권한</span></div>
+<div class="li"><span>나.</span><span>사상체 격리 시설의 설치 및 운영에 관한 권한</span></div>
+<div class="li"><span>다.</span><span>사상체와 연관된 정보의 비밀 분류 및 정보 통제 권한</span></div>
+<div class="li"><span>라.</span><span>사상체와 직간접적으로 접촉한 민간인에 대한 보호·관리 권한</span></div>
+<div class="h2">3. 참조</div>
+<p class="ind">법령 전문: <span class="xref">「설립 근거 법령」 릴 0147 · 프레임 0031</span></p>
+<div class="pno">- 2 -</div>
+<span class="cls b">對外秘</span>
+</div>
+<span class="f-blip"></span><span class="f-mark bl">▸ 0025 · 24×</span>
+</div>
+
+<!-- ═════ FRAME 0026 · Ⅲ. 임무 ═════ -->
+<div class="mf-frame" style="left: 2580px">
+<span class="f-mark tl">APMB-R-0147</span><span class="f-mark tr">0026</span>
+<div class="paper" style="filter: {{ pFilter }}; text-shadow: {{ pShadow }}; transform: {{ rot3 }}">
+<span class="hole a" aria-hidden="true"></span><span class="hole b" aria-hidden="true"></span>
+<span class="cls t">對外秘</span>
+<h2 class="ch"><small>第 三 章</small>Ⅲ. 임무</h2>
+<p class="ind">본국은 다음의 임무를 수행함을 그 책무로 한다.</p>
+<table class="rt"><tbody>
+<tr><th class="c">번호</th><th style="width: 36%">임 무</th><th>세 부</th></tr>
+<tr><td class="c">1</td><td>사상체로부터의 국민 안전 보호</td><td>변칙 현상이 일반 사회 영역에 노출되어 발생하는 인적·물적 피해를 사전에 차단한다.</td></tr>
+<tr><td class="c">2</td><td>사상체의 체계적 관리</td><td>식별된 사상체를 분류·격리·운영하여 통제 가능한 상태를 유지한다.</td></tr>
+<tr><td class="c">3</td><td>사상체에 관한 연구</td><td>변칙성의 본질, 발현 조건, 통제 방법 등을 과학적으로 규명한다.</td></tr>
+<tr><td class="c">4</td><td>사상체 관련 정보의 통제</td><td>사상체에 관한 정보가 비인가 경로로 유출되지 않도록 정보 보안을 유지한다.</td></tr>
+</tbody></table>
+<div class="note"><span>※</span><span>위 임무는 동등한 우선순위로 수행되며, 본국의 모든 부서는 위 항목들에 기여하는 형태로 조직되어 있다.</span></div>
+<div class="pno">- 3 -</div>
+<span class="cls b">對外秘</span>
+</div>
+<span class="f-blip"></span><span class="f-mark bl">▸ 0026 · 24×</span>
+</div>
+
+<!-- ═════ FRAME 0027 · Ⅳ. 관할 영역 ═════ -->
+<div class="mf-frame" style="left: 3440px">
+<span class="f-mark tl">APMB-R-0147</span><span class="f-mark tr">0027</span>
+<div class="paper" style="filter: {{ pFilter }}; text-shadow: {{ pShadow }}; transform: {{ rot4 }}">
+<span class="hole a" aria-hidden="true"></span><span class="hole b" aria-hidden="true"></span>
+<span class="cls t">對外秘</span>
+<h2 class="ch"><small>第 四 章</small>Ⅳ. 관할 영역</h2>
+<div class="h2">1. 관할 구분</div>
+<table class="rt"><tbody>
+<tr><th class="c">부호</th><th style="width: 70px">구 분</th><th>관 할</th></tr>
+<tr><td class="c">GEO</td><td style="text-align: center">지 역</td><td>대한민국 영토 및 부속 도서 전체. 일부 사안에 한하여 해운항만청과의 협정에 따라 영해 및 접속수역까지 확장 적용된다.</td></tr>
+<tr><td class="c">OBJ</td><td style="text-align: center">대 상</td><td>사상체로 분류되는 모든 변칙 현상. 분류 기준은 「직무 편람: 사상체 정의」(릴 0152) 참조.</td></tr>
+<tr><td class="c">EVT</td><td style="text-align: center">사 건</td><td>사상체와 직간접적으로 연관된 인적·물적·정보적 사건 일체.</td></tr>
+</tbody></table>
+<div class="h2">2. 관할 범위</div>
+<div class="fig">[ 별첨 도면 4-1 · 본국 관할 범위 개략도 ]<br>도면은 별도 철 · 본 릴 미수록</div>
+<div class="h2">3. 이관</div>
+<p class="ind">본국이 관할하지 않는 영역에서 발생한 변칙 현상은 타 부처 또는 국제기구의 절차에 따라 본국으로 이관될 수 있다.</p>
+<div class="pno">- 4 -</div>
+<span class="cls b">對外秘</span>
+</div>
+<span class="f-blip"></span><span class="f-mark bl">▸ 0027 · 24×</span>
+</div>
+
+<!-- ═════ FRAME 0028 · Ⅴ. 조직 구성 ═════ -->
+<div class="mf-frame" style="left: 4300px">
+<span class="f-mark tl">APMB-R-0147</span><span class="f-mark tr">0028</span>
+<div class="paper" style="filter: {{ pFilter }}; text-shadow: {{ pShadow }}; transform: {{ rot5 }}">
+<span class="hole a" aria-hidden="true"></span><span class="hole b" aria-hidden="true"></span>
+<span class="cls t">對外秘</span>
+<h2 class="ch"><small>第 五 章</small>Ⅴ. 조직 구성</h2>
+<div class="h2">1. 기구표</div>
+<div class="orgc" role="img" aria-label="기구표: 국장 아래 현장 작전부, 보안 통제부, 연구 개발부, 관리 행정부">
+<div class="top">국 장<small><span class="mk" style="width: 5em"></span></small></div>
+<div class="stem"></div>
+<div class="bar"></div>
+<div class="row">
+<div class="box"><b>OPS</b>현장 작전부</div>
+<div class="box"><b>SEC</b>보안 통제부</div>
+<div class="box"><b>R&amp;D</b>연구 개발부</div>
+<div class="box"><b>ADM</b>관리 행정부</div>
+</div>
+</div>
+<div class="h2">2. 부서별 업무</div>
+<div class="li"><span>가.</span><span>현장 작전부 : 사상체의 식별, 조사, 확보</span></div>
+<div class="li"><span>나.</span><span>보안 통제부 : 격리 시설의 관리 및 본국 보안</span></div>
+<div class="li"><span>다.</span><span>연구 개발부 : 사상체의 분석·연구 및 격리 절차의 정의</span></div>
+<div class="li"><span>라.</span><span>관리 행정부 : 본국의 운영 지원 및 협조 사상체의 운영 처분</span></div>
+<div class="h2">3. 지휘 체계</div>
+<p class="ind">본국의 지휘 체계 및 부서별 책임자에 관한 정보는 내부 보안 절차에 의해 보호되며, IG 등급 인원의 열람이 제한된다.</p>
+<div class="pen" style="right: 64px; bottom: 150px">87.6. 직제 개편 예정<br>― 보안통제부 확인</div>
+<div class="pno">- 5 -</div>
+<span class="cls b">對外秘</span>
+</div>
+<span class="f-blip"></span><span class="f-mark bl">▸ 0028 · 24×</span>
+</div>
+
+<!-- ═════ FRAME 0029 · Ⅵ. 본국의 약속 ═════ -->
+<div class="mf-frame" style="left: 5160px">
+<span class="f-mark tl">APMB-R-0147</span><span class="f-mark tr">0029</span>
+<div class="paper" style="filter: {{ pFilter }}; text-shadow: {{ pShadow }}; transform: {{ rot6 }}">
+<span class="hole a" aria-hidden="true"></span><span class="hole b" aria-hidden="true"></span>
+<span class="cls t">對外秘</span>
+<h2 class="ch"><small>第 六 章</small>Ⅵ. 본국의 약속</h2>
+<div class="pledge">
+<p>본국은 변칙 현상으로부터 국민의 안전을 지키는 책무를 수행함에 있어, 항상 가장 신중하고 엄격한 절차를 따른다. 본국의 모든 직원은 「초상현상관리국 직무 강령」에 따라 그 임무를 수행하며, 임의적 판단에 의한 운영을 일체 배제한다.</p>
+<p>본국의 활동은 「초상현상관리에 관한 특별법」(법률 제2841호)의 위임 범위 내에서 수행되며, 본국의 모든 결정과 처분은 본국 내부의 다층 검증 절차를 거쳐 확정된다.</p>
+<p>그 외 본국이 수행하는 부수 업무에 관하여는, 그 성격상 별도로 다루지 아니한다.</p>
+</div>
+<div class="end">끝.</div>
+<div class="issue">
+<div class="dt">1987.  5.  28.</div>
+<div class="nm">초상현상관리국장
+<svg class="seal-mono" viewBox="0 0 120 120" aria-hidden="true">
+<circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="4"></circle>
+<circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+<circle cx="60" cy="60" r="15" fill="none" stroke="currentColor" stroke-width="2.4"></circle>
+<path d="M60 38v12M60 70v12M38 60h12M70 60h12" stroke="currentColor" stroke-width="2.4"></path>
+<circle cx="60" cy="60" r="4" fill="currentColor"></circle>
+</svg>
+</div>
+</div>
+<div class="dist">배부처 : 각 부서 (12부) · 문서번호 APMB-DOC-1-1 · UID ED2A-7C40-93F1-08B6</div>
+<div class="pno">- 6 -</div>
+<span class="cls b">對外秘</span>
+</div>
+<span class="f-blip"></span><span class="f-mark bl">▸ 0029 · 24×</span>
+</div>
+
+</div></div></div></div><div class="fx fx-tint" aria-hidden="true"></div><div class="fx fx-grain" aria-hidden="true"></div><div class="fx fx-lamp" aria-hidden="true"></div></div></div><div class="ctrl"><div class="grp"><div class="gl"><span>프레임</span><span>R-0147</span></div><div class="ctr" aria-label="프레임 계수기"><b>{{ d0 }}</b><b>{{ d1 }}</b><b>{{ d2 }}</b><b>{{ d3 }}</b></div></div><div class="grp"><div class="gl"><span>필름 이송</span></div><div class="rw"><button class="btn" type="button" onClick="{{ prev }}">◀ 이전</button><button class="btn" type="button" onClick="{{ next }}">다음 ▶</button></div></div><div class="grp"><div class="gl"><span>밝기</span><span>{{ b }}</span></div><input class="rng" type="range" min="0" max="100" value="{{ b }}" onChange="{{ setB }}" aria-label="밝기"><div class="scale"><span>어둡게</span><span>밝게</span></div></div><div class="grp"><div class="gl"><span>배율</span></div><div class="rw"><button class="{{ zA }}" type="button" onClick="{{ zoomA }}">전체</button><button class="{{ zW }}" type="button" onClick="{{ zoomW }}">폭</button><button class="{{ zX }}" type="button" onClick="{{ zoomX }}">확대</button></div></div><div class="grp"><div class="gl"><span>반전 레버</span></div><div class="rw"><button class="{{ pos }}" type="button" onClick="{{ setPos }}">양화</button><button class="{{ neg }}" type="button" onClick="{{ setNeg }}">음화</button></div></div><div class="grp"><div class="gl"><span>보기</span></div><div class="rw"><span class="btn on">한 장씩</span><a class="btn" href="F4.dc.html">밀착 인화</a></div></div><a class="btn" href="F5.dc.html" style="margin-top: auto">[전산본]으로</a></div></div><div class="fstrip" aria-label="필름 띠"><sc-for list="{{ strip }}" as="s" hint-placeholder-count="7"><button class="{{ s.cls }}" type="button" onClick="{{ s.pick }}" aria-label="프레임 {{ s.no }}"><span class="{{ s.th }}"><i style="width: 50%"></i><i></i><i></i><i style="width: 80%"></i></span><span>{{ s.no }}</span></button></sc-for><span style="margin-left: auto; font-size: 12px; color: #c9bfa8">APMB-DOC-1-1 · 0023–0029</span></div></div><div class="stat"><span class="g">{{ stat }}</span><span>열람 기록됨</span></div></section>
+<footer class="taskbar"><span class="start"><i></i>업무</span><span class="task">관리국 인트라넷</span><span class="task on">원본 필름 열람기 R-0147</span><div class="tray"><span aria-label="소리 끄기" style="display: flex"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="#2a2722" stroke="#2a2722" stroke-width="1.2"><path d="M2 6 L5 6 L9 2 L9 14 L5 10 L2 10 Z"></path><path d="M11.5 5 Q13.5 8 11.5 11" fill="none"></path></svg></span><span>17:15</span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"smudge":{"editor":"boolean","default":true,"section":"필름 속 문서"},"winSize":{"editor":"enum","options":["작게","기본","크게"],"default":"기본","section":"열람기 창 (적응형 확인용)"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // 기울기: 작가가 정하지 않는다. 열람기를 실행(이 화면이 열림)할 때 프레임마다 ±0.06°~0.25°에서 한 번 정하고,
+    // 프레임을 넘겨도 바뀌지 않는다. 열람기를 닫았다가 다시 열면 새로 정해진다.
+    const rot = [0, 1, 2, 3, 4, 5, 6].map(() => (Math.random() < 0.5 ? -1 : 1) * (0.06 + Math.random() * 0.19));
+    this.state = { i: 0, b: 57, inv: false, mode: 'w', moving: false, rot: rot, tick: 0 };
+    this.timer = null; this.raf = 0; this.vp = null; this.ro = null;
+    // 판독 화면 크기 — 실제 크기를 재기 전까지의 추정값. 재면 바로 바뀐다
+    this.vw = 734; this.vh = 530;
+    this.curS = this.scaleFor('w');
+  }
+  // ── 판독 화면 찾기 · 크기 감시 (창 크기가 바뀌면 배율을 다시 맞춘다)
+  componentDidMount() {
+    let n = 0;
+    const find = () => {
+      if (this.vp || this.dead) return;
+      const el = (typeof document !== 'undefined') && document.querySelector('[data-rd="F3mf"]');
+      if (el) this.attach(el); else if (n++ < 30) this.findRaf = requestAnimationFrame(find);
+    };
+    find();
+  }
+  componentWillUnmount() {
+    this.dead = true; clearTimeout(this.timer); clearTimeout(this.zTimer); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.findRaf);
+    if (this.ro) this.ro.disconnect();
+  }
+  attach(el) {
+    if (!el || this.vp === el) return;
+    if (this.ro) this.ro.disconnect();
+    this.vp = el;
+    if (typeof ResizeObserver !== 'undefined') { this.ro = new ResizeObserver(() => this.remeasure()); this.ro.observe(el); }
+    this.remeasure();
+  }
+  remeasure() {
+    const vp = this.vp; if (!vp) return;
+    const w = vp.clientWidth, h = vp.clientHeight;
+    if (!w || !h || (w === this.vw && h === this.vh)) return;
+    const a = this.anchor();
+    this.vw = w; this.vh = h;
+    if (!this.raf) this.curS = this.scaleFor(this.state.mode);
+    this.paint(this.curS, a);
+    this.setState({ tick: this.state.tick + 1 });
+  }
+  // ── 배율 단계 (판독 화면 크기에서 계산)
+  //   폭 = 종이 폭을 화면 폭에 맞춤(원판 fit) / 전체 = 종이 한 장이 화면에 다 들어옴 / 확대 = 폭 × 1.44
+  scaleFor(m) {
+    const WC = 820, HC = 1116;
+    const sW = Math.max(0.35, Math.min(1.1, (this.vw - 40) / WC));
+    const sA = Math.max(0.2, Math.min(sW, (this.vh - 24) / HC, (this.vw - 40) / WC));
+    return m === 'a' ? sA : m === 'x' ? sW * 1.44 : sW;
+  }
+  geo(S) {
+    const WC = 820, HC = 1116;
+    const W = Math.max(this.vw, WC * S), H = Math.max(this.vh, HC * S);
+    return { W: W, H: H, ox: W / 2, oy: Math.max(0, (this.vh - HC * S) / 2) };
+  }
+  // 지금 판독 화면 가운데에 보이는 종이 위의 점 (배율과 무관한 좌표)
+  anchor() {
+    const vp = this.vp, g = this.geo(this.curS);
+    const sl = vp ? vp.scrollLeft : 0, st = vp ? vp.scrollTop : 0;
+    return { ux: (sl + this.vw / 2 - g.ox) / this.curS, uy: (st + this.vh / 2 - g.oy) / this.curS };
+  }
+  // 배율 S를 화면에 바로 그리고, 붙잡은 점이 판독 화면 가운데에 오도록 스크롤을 맞춘다
+  paint(S, a) {
+    const vp = this.vp; if (!vp) return;
+    const cv = vp.firstElementChild, zm = cv && cv.firstElementChild; if (!zm) return;
+    const g = this.geo(S);
+    cv.style.width = g.W + 'px'; cv.style.height = g.H + 'px';
+    zm.style.left = g.ox + 'px'; zm.style.top = g.oy + 'px'; zm.style.transform = 'scale(' + S + ')';
+    if (a) {
+      const sl = g.ox + a.ux * S - this.vw / 2, st = g.oy + a.uy * S - this.vh / 2;
+      vp.scrollLeft = Math.max(0, Math.min(g.W - this.vw, sl));
+      vp.scrollTop = Math.max(0, Math.min(g.H - this.vh, st));
+    }
+  }
+  // 프레임 이송과 같은 곡선 cubic-bezier(.6,.02,.25,1) — 처음엔 천천히, 끝에서 빠르게 자리 잡음
+  ease(x) {
+    const x1 = 0.6, y1 = 0.02, x2 = 0.25, y2 = 1;
+    const bx = (t) => 3 * x1 * t * (1 - t) * (1 - t) + 3 * x2 * t * t * (1 - t) + t * t * t;
+    const by = (t) => 3 * y1 * t * (1 - t) * (1 - t) + 3 * y2 * t * t * (1 - t) + t * t * t;
+    let lo = 0, hi = 1, t = x;
+    for (let n = 0; n < 24; n++) { t = (lo + hi) / 2; if (bx(t) < x) lo = t; else hi = t; }
+    return by(t);
+  }
+  // 배율 전환: 보고 있는 화면 가운데를 붙잡고 0.7초에 걸쳐 확대·축소 (스크롤이 확대와 함께 따라감)
+  //   전환 동안 프레임 이송과 같은 흐림(.mf-strip.moving, 2.5px, 0.3초에 걸쳐 들어오고 빠짐)을 건다.
+  //   이송이 0.6초 중 0.52초 동안 흐림을 거는 것과 같은 비율로, 끝나기 조금 전에 흐림을 풀기 시작한다
+  zoomTo(m, e) {
+    if (e && e.currentTarget && e.currentTarget.closest) {
+      const w = e.currentTarget.closest('.win'); if (w) this.attach(w.querySelector('[data-rd="F3mf"]'));
+    }
+    if (m === this.state.mode && !this.raf) return;
+    const from = this.curS, to = this.scaleFor(m);
+    this.setState({ mode: m, zooming: true });
+    if (!this.vp) { this.curS = to; this.setState({ tick: this.state.tick + 1, zooming: false }); return; }
+    const a = this.anchor();
+    cancelAnimationFrame(this.raf);
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now()), D = 700;
+    clearTimeout(this.zTimer);
+    this.zTimer = setTimeout(() => this.setState({ zooming: false }), Math.round(D * 520 / 600));
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / D), e2 = this.ease(k);
+      this.curS = from + (to - from) * e2;
+      this.paint(this.curS, a);
+      if (k < 1) this.raf = requestAnimationFrame(step);
+      else {
+        this.raf = 0; this.curS = to; this.paint(to, a);
+        this.setState({ tick: this.state.tick + 1 });
+      }
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+  go(k) {
+    if (k < 0 || k >= 7 || k === this.state.i) return;
+    clearTimeout(this.timer);
+    this.setState({ i: k, moving: true });
+    this.timer = setTimeout(() => this.setState({ moving: false }), 520);
+  }
+  renderVals() {
+    const F = ["0023", "0024", "0025", "0026", "0027", "0028", "0029"];
+    const STAT = {"0023": "프레임 0023 · 표지 · 전산 입력됨", "0024": "프레임 0024 · Ⅰ. 본국 소개 · 전산 입력됨", "0025": "프레임 0025 · Ⅱ. 설립 및 법적 근거 · 전산 입력됨", "0026": "프레임 0026 · Ⅲ. 임무 · 전산 입력됨", "0027": "프레임 0027 · Ⅳ. 관할 영역 · 전산 입력됨", "0028": "프레임 0028 · Ⅴ. 조직 구성 · 전산 입력됨", "0029": "프레임 0029 · Ⅵ. 본국의 약속 · 전산 입력됨"};
+    const WIN = { '작게': [300, 60, 820, 600], '기본': [252, 28, 1006, 720], '크게': [116, 6, 1158, 748] };
+    const st = this.state;
+    const no = F[st.i];
+    const STEP = 860;
+    const S = this.curS, g = this.geo(S);
+    const wv = WIN[this.props.winSize] || WIN['기본'];
+    const bright = (0.6 + st.b / 100 * 0.7).toFixed(2);
+    const focus = 0.35, smudge = this.props.smudge ?? true;
+    const rots = {};
+    st.rot.forEach((r, k) => { rots['rot' + k] = 'rotate(' + r.toFixed(3) + 'deg)'; });
+    return Object.assign(rots, {
+      pFilter: 'blur(' + focus + 'px) contrast(1.06)',
+      pShadow: smudge ? '0 0 .5px rgba(0,0,0,.55)' : 'none',
+      wl: wv[0] + 'px', wt: wv[1] + 'px', ww: wv[2] + 'px', wh: wv[3] + 'px',
+      d0: no[0], d1: no[1], d2: no[2], d3: no[3], b: st.b,
+      stat: STAT[no],
+      stripCls: (st.moving || st.zooming) ? 'mf-strip moving' : 'mf-strip',
+      tf: 'translateX(' + (-(360 + st.i * STEP)) + 'px)',
+      cw: g.W + 'px', ch: g.H + 'px', zl: g.ox + 'px', zt: g.oy + 'px', zs: 'scale(' + S + ')',
+      cf: (st.inv ? 'invert(1) ' : '') + 'brightness(' + bright + ')',
+      grab: (e) => this.attach(e.currentTarget),
+      prev: () => this.go(st.i - 1), next: () => this.go(st.i + 1),
+      setB: (e) => this.setState({ b: Number(e.target.value) }),
+      zA: st.mode === 'a' ? 'btn on' : 'btn', zW: st.mode === 'w' ? 'btn on' : 'btn', zX: st.mode === 'x' ? 'btn on' : 'btn',
+      zoomA: (e) => this.zoomTo('a', e), zoomW: (e) => this.zoomTo('w', e), zoomX: (e) => this.zoomTo('x', e),
+      pos: st.inv ? 'btn' : 'btn on', neg: st.inv ? 'btn on' : 'btn',
+      setPos: () => this.setState({ inv: false }), setNeg: () => this.setState({ inv: true }),
+      strip: F.map((f, k) => ({ no: f, cls: k === st.i ? 'sf on' : 'sf', th: k === 0 ? 'th cv' : 'th', pick: () => this.go(k) }))
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>열람기 V2 최종 — 흑색 알루미늄 릴</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&amp;family=Nanum+Gothic+Coding:wght@400;700&amp;family=Nanum+Myeongjo:wght@700;800&amp;family=Courier+Prime:wght@400;700&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.scr{position:relative;width:1280px;height:800px;overflow:hidden;background:#e6dfcf;font-family:"Nanum Gothic","Malgun Gothic",sans-serif;font-size:13px;line-height:1.4;color:#2a2722}
+.icons{position:absolute;left:14px;top:18px;display:flex;flex-direction:column;gap:20px;width:92px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.win{position:absolute;left:150px;top:14px;width:1000px;height:732px;background:#d6cfbf;border:1px solid #2a2722;box-shadow:inset 1px 1px 0 #f1ebdd,inset -1px -1px 0 #857c68,3px 3px 0 rgba(42,39,34,.18);padding:3px;display:flex;flex-direction:column}
+.tb{height:26px;flex:none;background:#2b2925;color:#f3eee2;display:flex;align-items:center;gap:8px;padding:0 4px 0 6px;font-weight:700}
+.tb .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{width:20px;height:18px;background:#d6cfbf;border:1px solid #2a2722;display:flex;align-items:center;justify-content:center;font:700 12px/1 "Nanum Gothic",sans-serif;color:#2a2722;flex:none}
+.mc{position:relative;flex:1;min-height:0;overflow:hidden}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:40px;background:#d6cfbf;border-top:1px solid #2a2722;box-shadow:inset 0 1px 0 #f1ebdd;display:flex;align-items:center;gap:6px;padding:0 5px}
+.start{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#2b2925;font-weight:700;color:#f3eee2}
+.task{height:30px;width:210px;display:flex;align-items:center;padding:0 10px;background:#d6cfbf;border:1px solid #857c68;white-space:nowrap;overflow:hidden}
+.task.on{background:#fbf8f1;border-color:#2a2722;font-weight:700}
+.tray{margin-left:auto;height:30px;display:flex;align-items:center;gap:10px;padding:0 10px;border:1px solid #857c68}
+button{font:inherit;color:inherit;cursor:pointer}
+/* 판독 화면 + 필름 속 문서 (3′과 같은 원판 양식 · 정지) */
+.scrn{position:relative;overflow:hidden;background:#0c0e0e}
+.fz{position:absolute;width:720px;transform-origin:0 0}
+.fz .f-mark{position:absolute;font-family:'Courier Prime',monospace;font-size:13px;letter-spacing:.2em;color:#d8d4c6;opacity:.55;white-space:nowrap}
+.fz .f-mark.tl{top:-26px;left:0}.fz .f-mark.tr{top:-26px;right:0}
+.fz .paper{position:relative;width:720px;height:1016px;overflow:hidden;padding:96px 76px 104px 96px;
+background:url(/_blob/0b250274e8f28c1ded252843877c60cb),radial-gradient(circle at 18% 12%,rgba(0,0,0,.04),transparent 45%),radial-gradient(circle at 85% 90%,rgba(0,0,0,.05),transparent 50%),#f0eee5;
+color:#16181a;font-family:'Courier Prime','Nanum Gothic Coding',monospace;font-size:14.5px;line-height:1.95;word-break:keep-all;
+filter:blur(.35px) contrast(1.06);text-shadow:0 0 .5px rgba(0,0,0,.55);transform:rotate(-.12deg);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.fz .paper p{margin:0 0 10px}
+.fz .hole{position:absolute;left:30px;width:18px;height:18px;border-radius:50%;background:#0c0e0e}
+.fz .hole.a{top:31%}.fz .hole.b{top:66%}
+.fz .cls{position:absolute;left:50%;transform:translateX(-50%);font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:13px;letter-spacing:.5em;text-indent:.5em;border:1.5px solid #16181a;padding:0 8px;line-height:1.6;color:#2b2b2b}
+.fz .cls.t{top:36px}.fz .cls.b{bottom:30px}
+.fz .pno{position:absolute;bottom:62px;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.25em;color:#4a4f55}
+.fz .ch{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:23px;line-height:1.3;margin:0 0 28px;padding-bottom:10px;border-bottom:2px solid #16181a;letter-spacing:.04em}
+.fz .ch small{display:block;font-size:12px;font-weight:700;letter-spacing:.4em;color:#4a4f55;margin-bottom:4px}
+.fz .h2{font-weight:700;margin:18px 0 6px}
+.fz .h2:first-of-type{margin-top:0}
+.fz .ind{margin-left:2em}
+.scrn .fx{position:absolute;inset:0;pointer-events:none}
+.scrn .fx-tint{background:#dfe8e2;mix-blend-mode:multiply;opacity:.9}
+.scrn .fx-grain{opacity:.09;mix-blend-mode:multiply;background-image:url(/_blob/7be947db05f30332db5fc0c4825a0c25)}
+.scrn .fx-lamp{background:radial-gradient(ellipse 60% 55% at 50% 42%,rgba(255,250,232,.12),transparent 70%),radial-gradient(ellipse 85% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+
+.A .bez{position:absolute;left:24px;top:16px;width:944px;height:474px;background:linear-gradient(#3b3731,#2c2924);border-radius:16px;padding:14px 14px 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 2px 0 #b9ae96,0 6px 10px rgba(60,50,30,.25)}
+.A .bez .scrn{border-radius:6px;box-shadow:inset 0 0 0 2px #15130f}
+.A .bez .st{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font:12px/1 "Nanum Gothic Coding",monospace;color:#b9ae96;letter-spacing:.04em}
+.A .plate{position:absolute;left:0;right:0;top:496px;text-align:center;font:800 11px/1 "Nanum Gothic",sans-serif;letter-spacing:.5em;color:#8f846d;text-shadow:0 1px 0 #f4eddc}
+.A .deck{position:absolute;left:24px;right:24px;top:516px;bottom:14px;border-radius:12px;background:linear-gradient(#e9e1cd,#d2c7ae);box-shadow:inset 0 1px 0 #fbf6ea,inset 0 -2px 0 #b5a98e,0 3px 6px rgba(60,50,30,.18);display:flex;align-items:stretch;gap:14px;padding:12px 16px}
+.A .cell{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
+.A .lb{font:700 11px/1 "Nanum Gothic",sans-serif;color:#5f5646;letter-spacing:.12em}
+.A .sub{font:10px/1 "Nanum Gothic",sans-serif;color:#6d6452}
+.A .vr{width:1px;background:#b8ad93;box-shadow:1px 0 0 #f2ebda;margin:4px 0}
+.A .fw{width:246px;height:96px;border-radius:8px;background:#15130f;box-shadow:inset 0 2px 4px #000,0 1px 0 #f4eddc;display:flex;align-items:center;gap:4px;padding:0 6px;position:relative}
+.A .fw .lane{flex:1;height:50px;background:#1f1c17;display:flex;align-items:center;justify-content:center;gap:4px;position:relative;border-top:1px solid #3a352c;border-bottom:1px solid #3a352c}
+.A .fr{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.A .fr .th{width:18px;height:24px;background:#e9e3d4;padding:3px 2px;display:flex;flex-direction:column;gap:2px;opacity:.75}
+.A .fr .th i{display:block;height:2px;background:#8d8676}
+.A .fr.on .th{opacity:1;outline:2px solid #ffb347;outline-offset:1px}
+.A .fr .no{font:8px/1 "Share Tech Mono",monospace;color:#c9bfa8}
+.A .led{width:132px;height:52px;background:#120d08;border-radius:4px;box-shadow:inset 0 2px 5px #000,0 1px 0 #f4eddc;position:relative;display:flex;align-items:center;justify-content:center}
+.A .led span{font:40px/1 "Share Tech Mono",monospace;letter-spacing:.06em}
+.A .led .gh{position:absolute;color:#2a1a08}
+.A .led .on{position:relative;color:#ffb347;text-shadow:0 0 6px rgba(255,160,50,.75)}
+.A .rk{width:62px;height:40px;border-radius:8px;border:0;background:linear-gradient(#5a554c,#3d3932);color:#efe8d8;font:700 12px/1 "Nanum Gothic",sans-serif;box-shadow:0 3px 0 #23201b,0 4px 6px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15)}
+.A .tg{width:26px;height:58px;position:relative}
+.A .tg .base{position:absolute;left:3px;top:20px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f6f2ea,#a9a291);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.A .tg .bat{position:absolute;left:9px;top:4px;width:8px;height:24px;border-radius:4px;background:linear-gradient(90deg,#9e978a,#f4f1ea,#9e978a)}
+.A .sl{width:96px;height:26px;border-radius:13px;background:#b3a88f;box-shadow:inset 0 2px 3px rgba(0,0,0,.35);position:relative;border:0;padding:0}
+.A .sl i{position:absolute;left:3px;top:3px;width:46px;height:20px;border-radius:10px;background:linear-gradient(#f3ecdc,#cfc4ab);box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.A .key2{width:84px;height:46px;border-radius:8px;border:0;background:linear-gradient(#efe7d4,#d5cab1);color:#3a352c;font:800 12px/1.25 "Nanum Gothic",sans-serif;box-shadow:0 3px 0 #a99d82,0 4px 6px rgba(0,0,0,.2),inset 0 1px 0 #fff}
+.A .zl{position:relative;width:94px;height:74px}
+.A .zl b{position:absolute;font:700 10px/1 "Nanum Gothic",sans-serif;color:#5f5646}
+
+.E .bez{left:18px;top:14px;width:792px;height:576px}
+.E .fd{position:absolute;left:18px;top:600px;width:792px;height:84px;border-radius:12px;background:linear-gradient(#e9e1cd,#d2c7ae);box-shadow:inset 0 1px 0 #fbf6ea,inset 0 -2px 0 #b5a98e,0 3px 6px rgba(60,50,30,.18);display:flex;align-items:center;padding:0 10px}
+.E .fd .fw{flex:1;width:auto;height:66px;gap:0;padding:0 8px 0 6px}
+/* 필름 띠: 릴 오른쪽에서 창 끝까지 이어지는 필름 + 위아래 톱니 구멍. 릴을 덮지 않게 릴 뒤 6px부터 */
+.E .fd .lane{flex:1;height:58px;margin-left:6px;background:#1f1c17;border:0;display:flex;align-items:center;justify-content:center;gap:14px;position:relative}
+.E .fd .lane::before,.E .fd .lane::after{content:"";position:absolute;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,#4a443a 0 6px,transparent 6px 12px)}
+.E .fd .lane::before{top:3px}.E .fd .lane::after{bottom:3px}
+.E .fd .fr{flex-direction:column;gap:3px;position:relative;z-index:1}
+.E .fd .fr .th{width:20px;height:27px}
+.E .fd .fr .no{font-size:9px}
+.E .pnl{position:absolute;left:824px;top:14px;width:152px;height:670px;border-radius:12px;background:linear-gradient(#e9e1cd,#d6ccb3);box-shadow:inset 0 1px 0 #fbf6ea,inset 0 -2px 0 #b5a98e,0 3px 6px rgba(60,50,30,.18);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 8px 14px}
+.E .hr{align-self:stretch;height:1px;background:#b8ad93;box-shadow:0 1px 0 #f2ebda}
+.E .nm{flex:none;margin-left:12px;width:118px;align-self:stretch;margin-top:9px;margin-bottom:9px;border-radius:6px;box-shadow:inset 0 1px 2px rgba(80,66,40,.28),0 1px 0 #f4eddc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;font:800 10px/1.4 "Nanum Gothic",sans-serif;letter-spacing:.2em;color:#8f846d;text-shadow:0 1px 0 #f4eddc}
+.E .nm b{font:800 15px/1 "Share Tech Mono",monospace;letter-spacing:.18em;color:#7d735f}
+.E .led{width:136px}
+.E .rk{width:64px;height:28px;border-radius:6px;font-size:11px;box-shadow:0 2px 0 #23201b,0 3px 4px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15)}
+/* 손잡이 둘레의 선택지 글자: 구역 이름(굵은 자간)과 구별되게 작고 옅게, 지금 선택만 짙게 */
+.E .opt{position:absolute;font:10px/1 "Nanum Gothic",sans-serif;color:#7d735f;white-space:nowrap}
+.E .opt.on{color:#2f2a22;font-weight:800}
+.E .kn{position:relative;width:136px;height:70px}
+.E .kn>button{position:absolute;left:36px;top:6px;background:none;border:0;padding:0}
+/* 반전·보기: 구역 이름은 왼쪽, 밀어 바꾸는 스위치는 오른쪽, 선택지는 스위치 아래 */
+.E .sw{display:grid;grid-template-columns:30px 96px;column-gap:10px;row-gap:4px;align-items:center}
+.E .sw .lb{grid-row:1}
+.E .sw .sl{width:96px;height:22px;border-radius:11px}
+.E .sw .sl i{width:46px;height:16px;border-radius:8px}
+.E .sw .sl i.r{left:auto;right:3px}
+.E .sw .opts{grid-column:2;display:flex;justify-content:space-between;font:10px/1 "Nanum Gothic",sans-serif;color:#7d735f}
+.E .sw .opts b{color:#2f2a22;font-weight:800}
+.E .swg{display:flex;flex-direction:column;gap:14px}
+.E .key3{width:100%;height:28px;border:1px solid #9e937a;border-radius:4px;background:linear-gradient(#f1eadb,#ddd3bc);color:#3a352c;font:700 11px/1 "Nanum Gothic",sans-serif;letter-spacing:.08em;box-shadow:0 1px 0 #b3a78c,inset 0 1px 0 #fffaf0}
+
+/* ── 검토 보정 (11/27 새 디자이너 검토) ── */
+/* 1. 선택지 글자 대비: #7d735f 10px(2.9~3.2:1) → #5f5646 11px(4.5~5.0:1) */
+.E .opt{font-size:11px;color:#5f5646}
+.E .sw .opts{font-size:11px;color:#5f5646}
+.E .sw{grid-template-columns:30px 96px}
+/* 2. 필름 창: 릴이 이 기록 밖으로도 이어진다. 다른 기록의 프레임은 가림판으로 어둡게(내용 없음) */
+.A .fr.x .th{background:#3a352c;opacity:1;box-shadow:inset 0 0 0 1px #4a443a}
+.A .fr.x .no{color:#7a705d}
+.E .pnl .plate,.E .vf .plate{position:static;top:auto;left:auto;right:auto}
+/* 창을 80px 넓히고, 필름 창을 판독 화면과 조작판 사이에 세로로 세운다. 판독 화면은 폭 그대로(764), 높이 530 → 624 */
+.win{left:110px;width:1080px}
+.E .bez{height:670px}
+.E .pnl{left:904px}
+.E .vf{position:absolute;left:822px;top:14px;width:70px;height:670px;border-radius:12px;background:linear-gradient(90deg,#e9e1cd,#d6ccb3);box-shadow:inset 0 1px 0 #fbf6ea,inset 0 -2px 0 #b5a98e,0 3px 6px rgba(60,50,30,.18);display:flex;flex-direction:column;align-items:center;padding:10px 0 10px}
+.E .vf .fw{width:58px;flex:1;min-height:0;height:auto;flex-direction:column;gap:0;padding:6px 0 8px;border-radius:8px}
+.E .vf .lane{flex:1;width:46px;margin-top:6px;background:#1f1c17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
+.E .vf .lane::before,.E .vf .lane::after{content:"";position:absolute;top:0;bottom:0;width:3px;background:repeating-linear-gradient(180deg,#4a443a 0 6px,transparent 6px 12px)}
+.E .vf .lane::before{left:3px}.E .vf .lane::after{right:3px}
+.E .vf .fr{flex-direction:column;gap:2px;position:relative;z-index:1}
+.E .vf .fr .th{width:22px;height:30px}
+.E .vf .fr .no{font-size:9px}
+.E .vf .plate{flex:none;margin-top:10px;width:58px;text-align:center;font:800 9px/1.5 "Nanum Gothic",sans-serif;letter-spacing:.1em;color:#8f846d;text-shadow:0 1px 0 #f4eddc;border-radius:5px;box-shadow:inset 0 1px 2px rgba(80,66,40,.28),0 1px 0 #f4eddc;padding:5px 0}
+.E .vf .plate b{display:block;font:800 13px/1.2 "Share Tech Mono",monospace;letter-spacing:.08em;color:#7d735f}
+
+/* ── E4 세로 열람기: 조작판 ── */
+.E .dl{display:flex;flex-direction:column;align-items:center;gap:6px}
+.E .kb,.E .hz{background:none;border:0;padding:0;display:block}
+/* 프레임 이송 키: 위아래로 쌓은 넓은 고무 키 (필름이 위아래로 감김) */
+.E .vk{display:flex;flex-direction:column;gap:6px;width:136px}
+.E .rk.v{width:136px;height:28px;font-size:11px}
+/* 배율: 세 칸에 걸리는 가로 밀대 */
+.E .hz .slot{position:relative;display:block;width:112px;height:10px;margin:8px 12px 6px;border-radius:5px;background:#15130f;box-shadow:inset 0 2px 3px #000,0 1px 0 #f4eddc}
+.E .hz .slot i{position:absolute;top:-8px;width:1px;height:5px;background:#3a352c;margin-left:-.5px}
+.E .hz .slot i:nth-child(1),.E .hz .slot i:nth-child(3){width:1.6px}
+.E .hz .cap{position:absolute;top:50%;width:30px;height:22px;margin:-11px 0 0 -15px;border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(0,0,0,.15) 4px 5px),linear-gradient(#f3ecdc,#cfc4ab);box-shadow:0 2px 3px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+.E .hzl{display:grid;grid-template-columns:repeat(3,1fr);width:136px;text-align:center;font:11px/1 "Nanum Gothic",sans-serif;color:#5f5646}
+.E .hzl b{color:#2f2a22;font-weight:800}
+/* 반전·보기: 피아노 키 (테이프 데크의 걸림 키). 눌린 키는 내려앉고 앰버 불이 켜짐 */
+.E .pkg{display:flex;flex-direction:column;gap:10px}
+.E .pk{display:grid;grid-template-columns:30px 100px;column-gap:6px;align-items:center}
+.E .pk .keys{display:flex;gap:2px;padding:2px;border-radius:4px;background:#2c2924;box-shadow:0 1px 0 #f4eddc}
+.E .pk .k{flex:1;height:30px;border:0;border-radius:2px;padding:0;position:relative;background:linear-gradient(#f3ecdc,#d8cdb4);color:#3a352c;font:700 11px/1 "Nanum Gothic",sans-serif;box-shadow:inset 0 1px 0 #fff,inset 0 -4px 0 #b5a98e;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;white-space:nowrap}
+.E .pk .k i{position:absolute;left:50%;top:5px;width:12px;height:3px;margin-left:-6px;border-radius:1px;background:#4a3a22}
+.E .pk .k.on{background:linear-gradient(#d6ccb3,#e3d9c2);box-shadow:inset 0 2px 3px rgba(0,0,0,.35),inset 0 -1px 0 #b5a98e;padding-bottom:5px;color:#1f1b15}
+.E .pk .k.on i{background:#ffb347;box-shadow:0 0 4px rgba(255,160,50,.9)}
+/* 사각 슬라이드 셀렉터 (휴대용 녹음기의 각진 밀기 스위치) */
+.E .ssg{display:flex;flex-direction:column;gap:12px}
+.E .ss{display:grid;grid-template-columns:30px 96px;column-gap:10px;row-gap:4px;align-items:center}
+.E .sb{position:relative;width:96px;height:20px;border:0;padding:0;border-radius:2px;background:#2c2924;box-shadow:inset 0 2px 3px #000,0 1px 0 #f4eddc}
+.E .sb .nub{position:absolute;left:3px;top:2px;width:44px;height:16px;border-radius:1px;background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.18) 3px 4px),linear-gradient(#f3ecdc,#cfc4ab);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.E .sso{grid-column:2;display:flex;justify-content:space-between;font:11px/1 "Nanum Gothic",sans-serif;color:#5f5646}
+.E .sso b{color:#2f2a22;font-weight:800}
+/* 금속 토글 레버 */
+.E .tgg{display:flex;flex-direction:column;gap:12px}
+.E .tgl{display:grid;grid-template-columns:30px 40px 1fr;column-gap:8px;align-items:center}
+.E .tb2{position:relative;width:40px;height:44px;border:0;padding:0;background:none}
+.E .tb2 .plate2{position:absolute;left:8px;top:10px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f6f2ea,#a9a291);box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.E .tb2 .bat{position:absolute;left:16px;top:1px;width:8px;height:22px;border-radius:4px 4px 3px 3px;background:linear-gradient(90deg,#9e978a,#f4f1ea,#9e978a);box-shadow:0 1px 1px rgba(0,0,0,.35)}
+.E .tgo{display:flex;flex-direction:column;gap:14px;font:11px/1 "Nanum Gothic",sans-serif;color:#5f5646}
+.E .tgo b{color:#2f2a22;font-weight:800}
+/* 로커 스위치 + 앰버 표시등 */
+.E .rkg{display:flex;flex-direction:column;gap:10px}
+.E .rkr{display:grid;grid-template-columns:30px 84px 10px;column-gap:6px;align-items:center}
+.E .rb{width:84px;height:32px;border:0;padding:0;border-radius:3px;display:grid;grid-template-columns:1fr 1fr;background:#2c2924;box-shadow:0 1px 0 #f4eddc;overflow:hidden}
+.E .rb span{display:flex;align-items:center;justify-content:center;font:700 10.5px/1 "Nanum Gothic",sans-serif;white-space:nowrap}
+.E .rb .hi{background:linear-gradient(#4a463e,#3b3731);color:#f0e8d6;box-shadow:inset 0 -3px 0 #23201b}
+.E .rb .lo{background:linear-gradient(#2c2924,#35312b);color:#9e937a;box-shadow:inset 0 2px 3px #000}
+.E .lamp{width:10px;height:10px;border-radius:50%;background:#3a2a14;box-shadow:inset 0 1px 1px #000}
+.E .lamp.on{background:radial-gradient(circle at 40% 35%,#ffe1a8,#ffb347 55%,#c77a1c);box-shadow:0 0 6px rgba(255,160,50,.85)}
+/* 릴 위치 계기: 등이 비치는 크림색 눈금판, 바늘은 지금 프레임. 굵은 띠 = 이 기록이 릴에서 차지하는 자리 */
+.E .mtr{width:136px;padding:3px;border-radius:6px;background:#2c2924;box-shadow:0 1px 0 #f4eddc}
+.E .mtr svg{display:block;border-radius:3px;background:radial-gradient(ellipse at 50% 100%,#fbe7bd,#efd9a8 60%,#dcc28e)}
+/* 표시등 줄 */
+.E .lmp{width:136px;display:grid;grid-template-columns:repeat(3,1fr);font:700 10.5px/1 "Nanum Gothic",sans-serif;color:#5f5646;text-align:center}
+.E .lmp .l{display:flex;flex-direction:column;align-items:center;gap:5px}
+.E .lmp i{width:10px;height:10px;border-radius:50%;background:#3a2a14;box-shadow:inset 0 1px 1px #000,0 1px 0 #f4eddc}
+.E .lmp .on i{background:radial-gradient(circle at 40% 35%,#ffe1a8,#ffb347 55%,#c77a1c);box-shadow:0 0 6px rgba(255,160,50,.85)}
+.E .lmp .on{color:#2f2a22}
+/* 보존 릴 표찰 (새 릴 카드): 금속 홈에 끼운 인쇄 표찰 */
+.E .rc{width:136px;position:relative}
+.E .rc .rail{height:5px;border-radius:2px;background:linear-gradient(#f4f1ea,#9e978a);box-shadow:0 1px 1px rgba(0,0,0,.3)}
+.E .rc .lab{position:relative;margin:0 4px;padding:6px 8px 7px;background:#f3eee0;box-shadow:inset 0 0 0 1px #c9bfa8;font:11px/1.35 "Nanum Gothic",sans-serif;color:#2a2722;overflow:hidden}
+.E .rc .hd{display:flex;justify-content:space-between;padding:2px 5px;margin:0 -8px 5px;background:#2c2924;color:#f0e8d6;font:800 9.5px/1.2 "Nanum Gothic",sans-serif;letter-spacing:.2em}
+.E .rc .no{font:400 22px/1 "Share Tech Mono",monospace;letter-spacing:.06em;margin-bottom:4px}
+.E .rc dl{margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:8px;font:10.5px/1.5 "Courier Prime","Nanum Gothic Coding",monospace}
+.E .rc dt{color:#5c5546;font-family:"Nanum Gothic",sans-serif}
+.E .rc dd{margin:0}
+.E .rc .stp{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border:1.5px solid #5c5546;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 10px/1 "Nanum Myeongjo",serif;color:#5c5546;opacity:.55;transform:rotate(-12deg)}
+/* 스피커 그릴 + 명판 */
+.E .gr{width:136px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.E .gr .holes{width:136px;height:96px;border-radius:6px;background:radial-gradient(circle,#2c2924 1.6px,transparent 2px) 0 0/8px 8px,linear-gradient(#d6ccb3,#e3d9c2);box-shadow:inset 0 1px 2px rgba(80,66,40,.35),0 1px 0 #f4eddc}
+.E .gr .badge{font:800 13px/1 "Share Tech Mono",monospace;letter-spacing:.2em;color:#7d735f;text-shadow:0 1px 0 #f4eddc}
+
+/* ── E5 조작판 ── */
+.E .pnl{padding:12px 8px 14px}
+.E .dl{display:flex;flex-direction:column;align-items:center;gap:6px}
+.E .dial2{display:block;width:136px;height:120px}
+/* 배율 밀대: 폭 136 (밝기 손잡이와 같은 폭). 선택지는 멈춤 칸 바로 아래 */
+.E .zs{position:relative;width:136px;height:44px}
+.E .hz2{display:block;background:none;border:0;padding:0;width:136px;height:26px;position:relative}
+.E .slot2{position:absolute;left:18px;right:18px;top:9px;height:10px;border-radius:5px;background:#15130f;box-shadow:inset 0 2px 3px #000,0 1px 0 #f4eddc}
+.E .slot2 i{position:absolute;top:-8px;width:1.4px;height:5px;background:#3a352c;margin-left:-.7px}
+.E .slot2 .cap{position:absolute;top:50%;width:30px;height:22px;margin:-11px 0 0 -15px;border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(0,0,0,.15) 4px 5px),linear-gradient(#f3ecdc,#cfc4ab);box-shadow:0 2px 3px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+.E .slot2 .cap::after{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:2px;margin-left:-1px;background:#3a352c;border-radius:1px}
+.E .zl{position:absolute;left:0;right:0;top:30px;height:12px;font:11px/1 "Nanum Gothic",sans-serif;color:#5f5646}
+.E .zl>*{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.E .zl b{color:#2f2a22;font-weight:800}
+/* 반전·보기: 이름표 없이 가운데. 피아노 키 */
+.E .pkg2{display:flex;flex-direction:column;align-items:center;gap:10px}
+.E .keys2{width:124px;display:flex;gap:2px;padding:2px;border-radius:4px;background:#2c2924;box-shadow:0 1px 0 #f4eddc}
+.E .keys2 .k{flex:1;height:32px;border:0;border-radius:2px;position:relative;background:linear-gradient(#f3ecdc,#d8cdb4);color:#3a352c;font:700 11.5px/1 "Nanum Gothic",sans-serif;box-shadow:inset 0 1px 0 #fff,inset 0 -4px 0 #b5a98e;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;white-space:nowrap}
+.E .keys2 .k i{position:absolute;left:50%;top:5px;width:12px;height:3px;margin-left:-6px;border-radius:1px;background:#4a3a22}
+.E .keys2 .k.on{background:linear-gradient(#d6ccb3,#e3d9c2);box-shadow:inset 0 2px 3px rgba(0,0,0,.35),inset 0 -1px 0 #b5a98e;padding-bottom:6px;color:#1f1b15}
+.E .keys2 .k.on i{background:#ffb347;box-shadow:0 0 4px rgba(255,160,50,.9)}
+/* C1 · 떨어진 부품 셋 */
+.E .c1{display:flex;flex-direction:column;align-items:center;gap:6px}
+.E .rk.v2{width:136px;height:24px;display:flex;align-items:center;justify-content:center}
+/* C2 · 일체형 모듈 (추천) */
+.E .c2{width:136px;padding:3px;border-radius:7px;background:#2c2924;box-shadow:0 1px 0 #f4eddc,inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;gap:3px}
+.E .c2 .ck{height:24px;border:0;padding:0;display:flex;align-items:center;justify-content:center;color:#efe8d8;background:linear-gradient(#5a554c,#423d35);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 0 #23201b}
+.E .c2 .ck.up{border-radius:5px 5px 2px 2px}
+.E .c2 .ck.dn{border-radius:2px 2px 5px 5px}
+.E .c2 .win2{padding:0}
+.E .c2 .led{width:130px;border-radius:2px;box-shadow:inset 0 2px 5px #000}
+/* C3 · 베이지 테에 새긴 막 키 */
+.E .c3{position:relative;width:136px;padding:22px 8px;border-radius:8px;background:linear-gradient(#e2d9c4,#cfc4ab);box-shadow:inset 0 1px 0 #fbf6ea,inset 0 -1px 0 #b5a98e,0 1px 2px rgba(60,50,30,.25)}
+.E .c3 .led{width:120px;height:46px}
+.E .c3 .led span{font-size:36px}
+.E .c3 .mk{position:absolute;left:30px;right:30px;height:18px;border:0;padding:0;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#3a352c;background:linear-gradient(#d6ccb3,#e9e1cd);box-shadow:inset 0 1px 2px rgba(80,66,40,.35),0 1px 0 #f4eddc}
+.E .c3 .mk.up{top:2px}.E .c3 .mk.dn{bottom:2px}
+.E .c3 .scr2{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4f1ea,#9e978a);box-shadow:inset 0 0 0 .6px rgba(0,0,0,.3)}
+.E .c3 .scr2::after{content:"";position:absolute;left:1px;right:1px;top:2.6px;height:.8px;background:rgba(0,0,0,.45)}
+.E .c3 .scr2.a{left:7px;top:7px}.E .c3 .scr2.b{right:7px;top:7px}.E .c3 .scr2.c{left:7px;bottom:7px}.E .c3 .scr2.d{right:7px;bottom:7px}
+
+/* ── 레트로 디테일 공통 ── */
+.A.E{position:absolute;inset:0;z-index:1}
+/* 몸체 가장자리: 성형된 모서리(안쪽 밝은 선 + 아래쪽 그늘) */
+.mc{box-shadow:inset 0 0 0 1px rgba(90,74,46,.18),inset 0 2px 0 rgba(255,250,236,.75),inset 0 -4px 8px rgba(90,74,46,.20),inset 4px 0 6px -4px rgba(90,74,46,.15),inset -4px 0 6px -4px rgba(90,74,46,.15)}
+.mc::before{content:"";position:absolute;inset:0;background:url(/_blob/7be947db05f30332db5fc0c4825a0c25) 0 0/180px;opacity:.06;mix-blend-mode:multiply;pointer-events:none}
+/* 머리띠가 들어가며 모듈이 28px 내려감: 판독 화면 624 → 596 */
+.E .bez{top:42px;height:642px}
+.E .vf{top:42px;height:642px}
+.E .pnl{top:42px;height:642px}
+/* 몸체 재질: 결(아주 옅게) + 금형 이음매(안쪽 가는 선) */
+.E .pnl::after,.E .vf::after,.E .topb::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url(/_blob/7be947db05f30332db5fc0c4825a0c25) 0 0/150px;opacity:.07;mix-blend-mode:multiply;pointer-events:none}
+.E .pnl,.E .vf{box-shadow:inset 0 1px 0 #fbf6ea,inset 0 -2px 0 #b5a98e,inset 0 0 0 1px rgba(90,74,46,.10),inset 0 0 0 4px rgba(255,250,236,.0),0 3px 6px rgba(60,50,30,.18)}
+.E .pnl::before,.E .vf::before{content:"";position:absolute;inset:5px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(90,74,46,.12),0 1px 0 rgba(255,250,236,.6);pointer-events:none}
+/* 구역 나눔: 평평한 선 → 성형된 홈 */
+.E .hr{height:3px;border-radius:2px;background:linear-gradient(#b8ad93,#e9e1cd 70%,#f6f0e2);box-shadow:none}
+/* 나사 */
+.scw{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbf8f1,#b3aa96 60%,#7d735f);box-shadow:0 1px 0 rgba(255,255,255,.6),inset 0 0 0 .5px rgba(0,0,0,.35);z-index:2}
+.scw::after{content:"";position:absolute;left:1.5px;right:1.5px;top:4px;height:1px;background:rgba(40,30,15,.65);transform:rotate(35deg)}
+.scw.dk{background:radial-gradient(circle at 35% 30%,#7a756b,#2c2924 70%);box-shadow:0 1px 0 rgba(255,255,255,.08),inset 0 0 0 .5px rgba(0,0,0,.5)}
+.scw.dk::after{background:rgba(0,0,0,.7)}
+.scw.r2::after{transform:rotate(-20deg)}
+.scw.empty{background:radial-gradient(circle,#15130f 40%,#6d6452 70%,#b5a98e);box-shadow:inset 0 1px 1px rgba(0,0,0,.6)}
+.scw.empty::after{display:none}
+/* 판독 화면 유리: 고무 패킹 + 아주 옅은 비스듬한 반사 */
+.scrn .fx-gasket{border-radius:6px;box-shadow:inset 0 0 0 3px #0a0908,inset 0 0 0 4px rgba(255,255,255,.07),inset 0 10px 18px rgba(0,0,0,.55)}
+.scrn .fx-glare{background:linear-gradient(118deg,transparent 18%,rgba(255,255,255,.045) 24%,transparent 31%,transparent 62%,rgba(255,255,255,.03) 66%,transparent 70%)}
+/* 머리띠 */
+.E .topb{position:absolute;left:18px;right:16px;top:8px;height:28px;border-radius:8px;background:linear-gradient(#ebe3d0,#d8ceb6);box-shadow:inset 0 1px 0 #fbf6ea,inset 0 -1px 0 #b5a98e,0 2px 4px rgba(60,50,30,.15);display:flex;align-items:center;gap:12px;padding:0 10px}
+.E .vent{width:96px;height:14px;border-radius:3px;background:repeating-linear-gradient(90deg,#2c2924 0 3px,transparent 3px 7px);box-shadow:inset 0 1px 1px rgba(0,0,0,.25);opacity:.85}
+.E .silk{display:flex;align-items:baseline;gap:8px;font:800 10px/1 "Nanum Gothic",sans-serif;letter-spacing:.32em;color:#5f5646}
+.E .silk b{font-weight:700;letter-spacing:.18em;color:#7d735f}
+.E .sp{flex:1}
+.E .asset{display:flex;align-items:center;gap:5px;height:20px;padding:0 6px;background:#f6f1e3;border:1px solid #b5a98e;border-radius:2px;font:9px/1 "Nanum Gothic",sans-serif;color:#2a2722;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.E .asset b{font-weight:800;letter-spacing:.05em}
+.E .asset i{font:normal 9.5px/1 "Share Tech Mono",monospace}
+.E .insp{width:24px;height:24px;border-radius:50%;background:#e9c46a;border:1px solid #b58a2a;display:flex;flex-direction:column;align-items:center;justify-content:center;font:8px/1.05 "Share Tech Mono",monospace;color:#3a2a10;transform:rotate(-8deg);box-shadow:0 1px 1px rgba(0,0,0,.15)}
+.E .insp b{font:800 7px/1 "Nanum Gothic",sans-serif}
+.E .badge{height:18px;padding:0 8px;display:flex;align-items:center;border-radius:3px;background:linear-gradient(#f4f1ea,#b9b4aa 55%,#d9d5cc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 1px 0 #f4eddc;font:800 11px/1 "Share Tech Mono",monospace;letter-spacing:.2em;color:#3a352c}
+.E .pwr{display:flex;align-items:center;gap:6px}
+.E .pwl{font:700 10px/1 "Nanum Gothic",sans-serif;color:#5f5646;letter-spacing:.1em}
+.E .pl{width:9px;height:9px;border-radius:50%;background:#3a2a14;box-shadow:inset 0 1px 1px #000}
+.E .pl.on{background:radial-gradient(circle at 40% 35%,#ffe1a8,#ffb347 55%,#c77a1c);box-shadow:0 0 6px rgba(255,160,50,.85)}
+.E .rock{width:30px;height:18px;border:0;padding:0;border-radius:3px;background:#2c2924;position:relative;box-shadow:0 1px 0 #f4eddc}
+.E .rock i{position:absolute;left:2px;top:2px;bottom:2px;width:14px;border-radius:2px;background:linear-gradient(90deg,#23201b,#4a463e);box-shadow:inset -1px 0 0 rgba(255,255,255,.12)}
+/* 필름 기둥 명판 → 규격 표기 */
+.E .vf .plate{letter-spacing:.2em}
+
+/* ── R3 · 오래 쓴 장비: 누렇게 바램 · 손때 · 긁힘 · 테이프 · 빠진 나사 ── */
+
+
+/* 손때: 자주 만지는 곳(계수기 키·밝기 손잡이·키 주변)이 어둡게 */
+.E .pnl .grime{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:
+ radial-gradient(ellipse 46px 18px at 50% 22px,rgba(70,50,20,.26),transparent 70%),
+ radial-gradient(ellipse 46px 16px at 50% 104px,rgba(70,50,20,.24),transparent 70%),
+ radial-gradient(circle 52px at 50% 190px,rgba(70,50,20,.17),transparent 70%),
+ radial-gradient(ellipse 60px 34px at 50% 360px,rgba(70,50,20,.18),transparent 70%),
+ radial-gradient(ellipse 40px 60px at 100% 50%,rgba(70,50,20,.07),transparent 70%)}
+/* 테 긁힘 */
+.E .bez .scratch{position:absolute;inset:0;border-radius:16px;pointer-events:none;background:
+ linear-gradient(172deg,transparent 47%,rgba(255,255,255,.12) 47.2%,transparent 47.6%) 0 0/60% 30% no-repeat,
+ linear-gradient(8deg,transparent 50%,rgba(255,255,255,.10) 50.2%,transparent 50.5%) 100% 100%/40% 20% no-repeat,
+ linear-gradient(95deg,transparent 50%,rgba(255,255,255,.09) 50.3%,transparent 50.6%) 0 100%/22% 12% no-repeat}
+/* 판독 유리의 먼지 */
+.scrn .fx-dust{background:url(/_blob/7be947db05f30332db5fc0c4825a0c25) 0 0/260px;mix-blend-mode:screen;opacity:.035}
+.scrn .fx-specks{background:radial-gradient(circle 1.2px at 22% 18%,rgba(255,255,255,.35),transparent),radial-gradient(circle 1px at 71% 9%,rgba(255,255,255,.3),transparent),radial-gradient(circle 1.6px at 88% 64%,rgba(255,255,255,.22),transparent),radial-gradient(circle 1px at 12% 82%,rgba(255,255,255,.28),transparent),radial-gradient(circle .9px at 54% 93%,rgba(255,255,255,.3),transparent)}
+
+/* ── 11/27 수정 공통 ── */
+/* 꺼진 전구: 크롬 테 + 짙은 앰버 렌즈 + 반사광 (빈 구멍처럼 보이지 않게) */
+.E .lmp i,.E .pl{width:11px;height:11px;border-radius:50%;
+ background:radial-gradient(circle at 34% 30%,rgba(255,236,200,.55) 0 1.4px,transparent 2.2px),radial-gradient(circle at 50% 60%,#7a5526,#4a3216 55%,#24180a 100%);
+ box-shadow:0 0 0 1.5px #c9c5bc,0 0 0 2.5px rgba(40,30,15,.35),inset 0 -1px 2px rgba(0,0,0,.5)}
+.E .lmp .on i,.E .pl.on{background:radial-gradient(circle at 34% 30%,#fff3d6 0 1.6px,transparent 2.4px),radial-gradient(circle at 50% 55%,#ffd590,#ffb347 50%,#c77a1c 100%);
+ box-shadow:0 0 0 1.5px #c9c5bc,0 0 0 2.5px rgba(40,30,15,.35),0 0 7px 1px rgba(255,160,50,.75)}
+.E .lmp .l{gap:7px}
+/* 상태 줄: 테에 박힌 표시창, 흐린 앰버 글자 */
+.A .bez > .st{height:24px;margin:5px 2px 6px;padding:0 10px;border-radius:3px;background:#0d0b08;box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.07);
+ font:11px/1 "Nanum Gothic",sans-serif;letter-spacing:.02em;color:#c08a45;text-shadow:0 0 3px rgba(255,150,40,.35)}
+.A .bez > .st .sl1{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.A .bez > .st b{font:400 12px/1 "Share Tech Mono",monospace;letter-spacing:.08em;color:#e0a352}
+.A .bez > .st i{width:1px;height:10px;background:#4a3a22}
+.A .bez > .st .sr{display:flex;align-items:center;gap:6px}
+.A .bez > .st .sr em{width:5px;height:5px;border-radius:50%;background:#e0a352;box-shadow:0 0 4px rgba(255,160,50,.8)}
+.E .bez{padding-bottom:0}
+/* 머리띠 규격 표기 */
+.E .spec{font:400 10px/1 "Share Tech Mono",monospace;letter-spacing:.14em;color:#7d735f;padding-left:10px;border-left:1px solid rgba(90,74,46,.25)}
+/* 필름 기둥 명판: 장착된 릴 */
+.E .vf .plate{font:800 9px/1.5 "Nanum Gothic",sans-serif;letter-spacing:.2em}
+.E .vf .plate b{font:400 13px/1.15 "Share Tech Mono",monospace;letter-spacing:.06em;color:#3a352c}
+
+/* ── V2 · 짙은 몸체 투톤: 짙은 회갈색 몸체 + 밝은 조작면 ── */
+.mc{background:linear-gradient(#5d5953,#47443f) !important}
+.mc::before{opacity:.12;mix-blend-mode:overlay}
+.E .pnl,.E .vf{background:linear-gradient(#e2ddd1,#c9c3b5)}
+.E .topb.dk{background:linear-gradient(#3b3833,#2e2c28);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 #1d1b18,0 2px 4px rgba(0,0,0,.25)}
+.E .topb.dk .silk{color:#cfc8b8}.E .topb.dk .spec{color:#a39b88;border-left-color:rgba(255,255,255,.15)}
+.E .topb.dk .vent{background:repeating-linear-gradient(90deg,#161412 0 3px,transparent 3px 7px)}
+.E .topb.dk .pwl{color:#cfc8b8}
+.E .topb.dk .rock{box-shadow:0 0 0 1px #5a554c}
+.A .bez{background:linear-gradient(#2e2c29,#201f1c);box-shadow:inset 0 2px 0 rgba(255,255,255,.07),0 0 0 1px rgba(0,0,0,.35),0 6px 10px rgba(0,0,0,.3)}
+.E .pnl,.E .vf{box-shadow:inset 0 1px 0 #faf6ec,inset 0 -2px 0 #a9a292,0 3px 6px rgba(0,0,0,.3)}
+/* 램프 시간계 (기계식 숫자 드럼) */
+.E .hm{display:flex;align-items:center;gap:5px}
+.E .hml{font:700 9.5px/1 "Nanum Gothic",sans-serif;color:#a39b88;letter-spacing:.1em}
+.E .hmd{display:flex;gap:1px;padding:2px;border-radius:2px;background:#15130f;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.08)}
+.E .hmd b{width:9px;height:14px;display:flex;align-items:center;justify-content:center;font:400 11px/1 "Share Tech Mono",monospace;color:#ece6d8;background:linear-gradient(#2a2724,#3d3a35 50%,#2a2724)}
+.E .hmd b.t{background:linear-gradient(#cfc8b8,#f1ecdf 50%,#cfc8b8);color:#2a2722;transform:translateY(-2px);height:14px}
+/* 필름 기둥: 이 기록이 차지하는 프레임 묶음 */
+.E .vf .lane{gap:4px}
+.E .vf .recg{gap:4px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:3px 0;margin:0;border-top:1px solid #8a6a3a;border-bottom:1px solid #8a6a3a;background:rgba(255,179,71,.06);align-self:stretch}
+
+
+/* ── V2 최종 보정 ── */
+
+/* 쪽 위치 눈금: 판독 화면 오른쪽 테에 새긴 눈금 + 앰버 표시. 지금 보고 있는 곳이 종이의 어디인지 */
+.E .pg{position:absolute;right:2px;top:22px;bottom:44px;width:10px;z-index:2}
+.E .pg .trk{position:absolute;left:3px;top:0;bottom:0;width:4px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.22) 0 1px,transparent 1px 10%) ,linear-gradient(transparent,transparent);background-size:4px 10%}
+.E .pg .trk::before{content:"";position:absolute;left:-1px;right:-1px;top:0;bottom:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 1px,transparent 1px 50%);background-size:6px 50%}
+.E .pg .mk2{position:absolute;left:0;width:0;height:0;margin-top:-4px;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:7px solid #ffb347;filter:drop-shadow(0 0 3px rgba(255,160,50,.8))}
+
+.E .prt{height:20px;padding:0 8px;display:flex;align-items:center;gap:4px;border:0;border-radius:3px;background:linear-gradient(#45413b,#36332e);color:#8a8274;font:700 10px/1 "Nanum Gothic",sans-serif;letter-spacing:.1em;cursor:not-allowed;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #1d1b18}
+/* 필름 기둥 위 릴 자리: 새 그림에 맞춰 여백 */
+.E .vf .fw{padding-top:6px}
+.E .vf .fw>svg{flex:none}
+/* 짙은 몸체에서 비품 표찰을 살짝 낡게 */
+.E .topb.dk .asset{background:#ece5d3;border-color:#8f866f}
+/* 쪽 위치 눈금: 짙은 테 위에서 조금 더 선명하게 */
+.E .pg .trk::before{background:repeating-linear-gradient(180deg,rgba(255,255,255,.42) 0 1px,transparent 1px 50%);background-size:6px 50%}
+</style>
+</helmet>
+<div class="scr"><div class="icons"><div class="ic"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#fbf8f1" stroke="#2a2722" stroke-width="1.5"><path d="M3 12 L17 4 L31 12 Z"></path><rect x="5" y="12" width="24" height="16"></rect><line x1="10" y1="15" x2="10" y2="26"></line><line x1="17" y1="15" x2="17" y2="26"></line><line x1="24" y1="15" x2="24" y2="26"></line><rect x="3" y="28" width="28" height="3"></rect></svg><span>관리국 인트라넷</span></div><div class="ic"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="#fbf8f1" stroke="#2a2722" stroke-width="1.5"><rect x="4" y="5" width="26" height="18"></rect><rect x="7" y="8" width="20" height="12" fill="#d6cfbf"></rect><path d="M12 23 L10 29 L24 29 L22 23"></path></svg><span>내 단말</span></div></div><section class="win" aria-label="원본 필름 열람기 — 릴 R-0147 · APMB-DOC-1-1 본국 개요"><header class="tb"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#f3eee2" stroke-width="1.3"><circle cx="7" cy="7" r="6"></circle><circle cx="7" cy="7" r="1.4"></circle><circle cx="7" cy="3.6" r="1.3"></circle><circle cx="10" cy="8.8" r="1.3"></circle><circle cx="4" cy="8.8" r="1.3"></circle></svg><span class="t">원본 필름 열람기 — 릴 R-0147 · APMB-DOC-1-1 본국 개요</span><span class="tbtn" aria-hidden="true">–</span><span class="tbtn" aria-hidden="true">□</span><span class="tbtn" aria-hidden="true">×</span></header><div class="mc" style="background: linear-gradient(#e7dfcb,#d6ccb4)"><div class="A E"><div class="topb dk"><span class="vent" aria-hidden="true"></span><span class="silk">MICROFILM READER</span><span class="spec">16mm · 24×</span><span class="sp"></span><span class="asset" aria-label="비품 표찰 87-0233"><b>관리국 비품</b><svg aria-hidden="true" width="46" height="12" viewBox="0 0 46 12"><rect x="2.5" y="0" width="1" height="12" fill="#2a2722"></rect><rect x="5.0" y="0" width="1" height="12" fill="#2a2722"></rect><rect x="7.0" y="0" width="2.5" height="12" fill="#2a2722"></rect><rect x="10.5" y="0" width="2" height="12" fill="#2a2722"></rect><rect x="13.5" y="0" width="1" height="12" fill="#2a2722"></rect><rect x="15.5" y="0" width="2.5" height="12" fill="#2a2722"></rect><rect x="23.0" y="0" width="2.5" height="12" fill="#2a2722"></rect><rect x="26.5" y="0" width="1" height="12" fill="#2a2722"></rect><rect x="28.5" y="0" width="1.5" height="12" fill="#2a2722"></rect><rect x="31.5" y="0" width="1" height="12" fill="#2a2722"></rect><rect x="34.0" y="0" width="1" height="12" fill="#2a2722"></rect><rect x="36.5" y="0" width="1" height="12" fill="#2a2722"></rect><rect x="39.0" y="0" width="1" height="12" fill="#2a2722"></rect><rect x="41.5" y="0" width="1" height="12" fill="#2a2722"></rect></svg><i>87-0233</i></span><button class="prt" type="button" disabled aria-label="출력 — 권한 없음"><svg aria-hidden="true" width="9" height="10" viewBox="0 0 9 10"><rect x="1" y="4.5" width="7" height="5" rx="1" fill="currentColor"></rect><path d="M2.6 4.5 V3 A1.9 1.9 0 0 1 6.4 3 V4.5" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg>출력</button><span class="badge">MR-16</span><span class="pwr"><span class="pl on" aria-hidden="true"></span><span class="pwl">전원</span><button class="rock" type="button" aria-label="전원 켜짐"><i></i></button></span></div><div class="bez"><span class="scratch" aria-hidden="true"></span><div class="pg" role="img" aria-label="쪽 위치 — 맨 위에서 15%"><span class="trk"></span><span class="mk2" style="top: 15%"></span></div><div class="scrn" role="img" aria-label="판독 화면 — 프레임 0024" style="width: 764px; height: 596px;"><div class="fz" style="left: 64.1px; top: 44.1px; transform: scale(0.8829)"><span class="f-mark tl">APMB-R-0147</span><span class="f-mark tr">0024</span><div class="paper"><span class="hole a" aria-hidden="true"></span><span class="hole b" aria-hidden="true"></span><span class="cls t">對外秘</span><h2 class="ch"><small>第 一 章</small>Ⅰ. 본국 소개</h2><div class="h2">1. 정의</div><p class="ind"><strong>초상현상관리국</strong>(Anomalous Phenomena Management Bureau, 약칭 「관리국」 또는 「본국」)은 사상체(事象體) ― 즉 인간의 집단적 인식·공포·괴담이 실체화된 변칙 현상 ― 의 식별, 조사, 격리, 연구 및 관련 정보의 통제를 단일하게 수행하는 중앙 행정기관 산하의 특별 전문 기관이다.</p><div class="h2">2. 연혁 및 운영</div><p class="ind">본국은 1973년 6월 설립된 이래 대한민국 영토 내에서 발현되는 변칙 현상의 행정적·과학적 관리 책무를 단독으로 수행해왔으며, 일반 행정 기관과는 별도의 조직 체계 및 보안 인가 체계 아래에서 운영된다.</p><div class="h2">3. 보안</div><p class="ind">본국의 운영, 인사, 예산, 시설 정보의 상당 부분은 내부 보안 절차에 의해 보호되며, 외부 인원의 출입은 임시 인가 절차를 거친 후에만 제한적으로 허용된다.</p><div class="pno">- 1 -</div><span class="cls b">對外秘</span></div></div><div class="fx fx-tint" aria-hidden="true"></div><div class="fx fx-grain" aria-hidden="true"></div><div class="fx fx-lamp" aria-hidden="true"></div><div class="fx fx-glare" aria-hidden="true"></div><div class="fx fx-dust" aria-hidden="true"></div><div class="fx fx-specks" aria-hidden="true"></div><div class="fx fx-gasket" aria-hidden="true"></div></div><div class="st"><span class="sl1">프레임 <b>0024</b><i></i>Ⅰ. 본국 소개<i></i>전산 입력됨</span><span class="sr"><em aria-hidden="true"></em>열람 기록됨</span></div></div><div class="vf"><div class="fw"><svg aria-hidden="true" width="50" height="50" viewBox="0 0 50 50"><defs><radialGradient id="mb" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#4a4741"></stop><stop offset=".55" stop-color="#2e2c28"></stop><stop offset="1" stop-color="#1a1916"></stop></radialGradient><radialGradient id="hb" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#8f8a80"></stop><stop offset=".55" stop-color="#5a564f"></stop><stop offset="1" stop-color="#34312c"></stop></radialGradient><radialGradient id="fb" cx="50%" cy="50%" r="50%"><stop offset=".3" stop-color="#2a1d12"></stop><stop offset=".55" stop-color="#4a3420"></stop><stop offset=".8" stop-color="#3a2817"></stop><stop offset="1" stop-color="#2a1d12"></stop></radialGradient></defs><circle cx="25" cy="26.2" r="24" fill="rgba(0,0,0,.45)"></circle><circle cx="25" cy="25" r="24" fill="url(#mb)" stroke="#0d0c0a" stroke-width=".8"></circle><circle cx="25" cy="25" r="21.5" fill="none" stroke="rgba(0,0,0,.28)" stroke-width=".8"></circle><circle cx="25" cy="25" r="22.6" fill="none" stroke="rgba(255,255,255,.30)" stroke-width=".6"></circle><path d="M29.60 6.56 A19 19 0 0 1 43.26 30.24 L33.17 27.34 A8.5 8.5 0 0 0 27.06 16.75 Z" fill="url(#fb)" stroke="#2a2722" stroke-width=".8"></path><path d="M38.67 38.20 A19 19 0 0 1 11.33 38.20 L18.89 30.90 A8.5 8.5 0 0 0 31.11 30.90 Z" fill="url(#fb)" stroke="#2a2722" stroke-width=".8"></path><path d="M6.74 30.24 A19 19 0 0 1 20.40 6.56 L22.94 16.75 A8.5 8.5 0 0 0 16.83 27.34 Z" fill="url(#fb)" stroke="#2a2722" stroke-width=".8"></path><circle cx="25" cy="25" r="9.6" fill="none" stroke="rgba(255,220,170,.10)" stroke-width=".6"></circle><circle cx="25" cy="25" r="11.1" fill="none" stroke="rgba(255,220,170,.10)" stroke-width=".6"></circle><circle cx="25" cy="25" r="12.7" fill="none" stroke="rgba(255,220,170,.10)" stroke-width=".6"></circle><circle cx="25" cy="25" r="14.3" fill="none" stroke="rgba(255,220,170,.10)" stroke-width=".6"></circle><circle cx="25" cy="25" r="15.9" fill="none" stroke="rgba(255,220,170,.10)" stroke-width=".6"></circle><circle cx="25" cy="25" r="17.4" fill="none" stroke="rgba(255,220,170,.10)" stroke-width=".6"></circle><circle cx="25" cy="25" r="7.5" fill="url(#hb)" stroke="#0d0c0a" stroke-width=".8"></circle><rect x="23.6" y="17.6" width="2.8" height="4" rx=".6" fill="#15130f"></rect><circle cx="25" cy="25" r="2.4" fill="#0d0b08"></circle><path d="M9 15 A19 19 0 0 1 21 6.5" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.2" stroke-linecap="round"></path></svg><div class="lane"><button class="fr x" type="button" aria-label="프레임 0021 · 다른 기록 · 가림판 작동 중"><span class="th"></span><span class="no">0021</span></button><button class="fr x" type="button" aria-label="프레임 0022 · 다른 기록 · 가림판 작동 중"><span class="th"></span><span class="no">0022</span></button><span class="recg"><button class="fr" type="button" aria-label="프레임 0023"><span class="th"><i style="width: 50%"></i><i style="width: 100%"></i><i style="width: 100%"></i><i style="width: 80%"></i></span><span class="no">0023</span></button><button class="fr on" type="button" aria-label="프레임 0024"><span class="th"><i style="width: 50%"></i><i style="width: 100%"></i><i style="width: 100%"></i><i style="width: 80%"></i></span><span class="no">0024</span></button><button class="fr" type="button" aria-label="프레임 0025"><span class="th"><i style="width: 50%"></i><i style="width: 100%"></i><i style="width: 100%"></i><i style="width: 80%"></i></span><span class="no">0025</span></button><button class="fr" type="button" aria-label="프레임 0026"><span class="th"><i style="width: 50%"></i><i style="width: 100%"></i><i style="width: 100%"></i><i style="width: 80%"></i></span><span class="no">0026</span></button><button class="fr" type="button" aria-label="프레임 0027"><span class="th"><i style="width: 50%"></i><i style="width: 100%"></i><i style="width: 100%"></i><i style="width: 80%"></i></span><span class="no">0027</span></button><button class="fr" type="button" aria-label="프레임 0028"><span class="th"><i style="width: 50%"></i><i style="width: 100%"></i><i style="width: 100%"></i><i style="width: 80%"></i></span><span class="no">0028</span></button><button class="fr" type="button" aria-label="프레임 0029"><span class="th"><i style="width: 50%"></i><i style="width: 100%"></i><i style="width: 100%"></i><i style="width: 80%"></i></span><span class="no">0029</span></button></span><button class="fr x" type="button" aria-label="프레임 0030 · 다른 기록 · 가림판 작동 중"><span class="th"></span><span class="no">0030</span></button><button class="fr x" type="button" aria-label="프레임 0031 · 다른 기록 · 가림판 작동 중"><span class="th"></span><span class="no">0031</span></button></div></div><div class="plate"><b>R-0147</b></div></div><div class="pnl"><span class="grime" aria-hidden="true"></span><span class="scw " style="left: 7px; bottom: 7px" aria-hidden="true"></span><span class="scw " style="right: 7px; bottom: 7px" aria-hidden="true"></span><div class="c3"><button class="mk up" type="button" aria-label="이전 프레임"><svg aria-hidden="true" width="14" height="9" viewBox="0 0 14 9"><path d="M1 8 L7 1.5 L13 8 Z" fill="currentColor"></path></svg></button><div class="led" aria-label="프레임 계수기 0024"><span class="gh" aria-hidden="true">8888</span><span class="on">0024</span></div><button class="mk dn" type="button" aria-label="다음 프레임"><svg aria-hidden="true" width="14" height="9" viewBox="0 0 14 9"><path d="M1 1 L7 7.5 L13 1 Z" fill="currentColor"></path></svg></button><span class="scr2 a" aria-hidden="true"></span><span class="scr2 b" aria-hidden="true"></span><span class="scr2 c" aria-hidden="true"></span><span class="scr2 d" aria-hidden="true"></span></div><span class="hr"></span><div class="dl" style="gap: 12px"><button class="kb dial2" type="button" aria-label="밝기 57 (0–10 눈금 중 5.7)"><svg aria-hidden="true" width="136" height="120" viewBox="0 0 136 120"><defs><radialGradient id="dsk" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#d9cfb8"></stop><stop offset="1" stop-color="#a39778"></stop></radialGradient><radialGradient id="dfc" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#f7f2e6"></stop><stop offset=".7" stop-color="#e2d9c4"></stop><stop offset="1" stop-color="#cfc4ab"></stop></radialGradient></defs><path d="M34.8 97.2 A47 47 0 1 1 101.2 97.2" fill="none" stroke="#5f5646" stroke-width=".8"></path><line x1="34.8" y1="97.2" x2="29.1" y2="102.9" stroke="#3a352c" stroke-width="1.3"></line><text x="24.5" y="110.5" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">0</text><line x1="27.9" y1="88.6" x2="24.5" y2="90.6" stroke="#3a352c" stroke-width="0.7"></line><line x1="23.3" y1="78.5" x2="15.7" y2="81.0" stroke="#3a352c" stroke-width="1.3"></line><text x="9.5" y="86.0" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">1</text><line x1="21.1" y1="67.7" x2="17.2" y2="68.0" stroke="#3a352c" stroke-width="0.7"></line><line x1="21.6" y1="56.6" x2="13.7" y2="55.4" stroke="#3a352c" stroke-width="1.3"></line><text x="7.3" y="57.4" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">2</text><line x1="24.6" y1="46.0" x2="20.9" y2="44.5" stroke="#3a352c" stroke-width="0.7"></line><line x1="30.0" y1="36.4" x2="23.5" y2="31.7" stroke="#3a352c" stroke-width="1.3"></line><text x="18.2" y="30.9" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">3</text><line x1="37.5" y1="28.3" x2="34.9" y2="25.2" stroke="#3a352c" stroke-width="0.7"></line><line x1="46.7" y1="22.1" x2="43.0" y2="15.0" stroke="#3a352c" stroke-width="1.3"></line><text x="40.1" y="12.2" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">4</text><line x1="57.0" y1="18.3" x2="56.1" y2="14.4" stroke="#3a352c" stroke-width="0.7"></line><line x1="68.0" y1="17.0" x2="68.0" y2="9.0" stroke="#3a352c" stroke-width="1.3"></line><text x="68.0" y="5.5" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">5</text><line x1="79.0" y1="18.3" x2="79.9" y2="14.4" stroke="#3a352c" stroke-width="0.7"></line><line x1="89.3" y1="22.1" x2="93.0" y2="15.0" stroke="#3a352c" stroke-width="1.3"></line><text x="95.9" y="12.2" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">6</text><line x1="98.5" y1="28.3" x2="101.1" y2="25.2" stroke="#3a352c" stroke-width="0.7"></line><line x1="106.0" y1="36.4" x2="112.5" y2="31.7" stroke="#3a352c" stroke-width="1.3"></line><text x="117.8" y="30.9" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">7</text><line x1="111.4" y1="46.0" x2="115.1" y2="44.5" stroke="#3a352c" stroke-width="0.7"></line><line x1="114.4" y1="56.6" x2="122.3" y2="55.4" stroke="#3a352c" stroke-width="1.3"></line><text x="128.7" y="57.4" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">8</text><line x1="114.9" y1="67.7" x2="118.8" y2="68.0" stroke="#3a352c" stroke-width="0.7"></line><line x1="112.7" y1="78.5" x2="120.3" y2="81.0" stroke="#3a352c" stroke-width="1.3"></line><text x="126.5" y="86.0" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">9</text><line x1="108.1" y1="88.6" x2="111.5" y2="90.6" stroke="#3a352c" stroke-width="0.7"></line><line x1="101.2" y1="97.2" x2="106.9" y2="102.9" stroke="#3a352c" stroke-width="1.3"></line><text x="111.5" y="110.5" text-anchor="middle" font-family="Share Tech Mono" font-size="8.5" fill="#3a352c">10</text><circle cx="52.0" cy="113.0" r="2.2" fill="none" stroke="#5f5646" stroke-width="1.1"></circle><line x1="55.8" y1="113.0" x2="57.4" y2="113.0" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="54.7" y1="115.7" x2="55.8" y2="116.8" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="52.0" y1="116.8" x2="52.0" y2="118.4" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="49.3" y1="115.7" x2="48.2" y2="116.8" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="48.2" y1="113.0" x2="46.6" y2="113.0" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="49.3" y1="110.3" x2="48.2" y2="109.2" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="52.0" y1="109.2" x2="52.0" y2="107.6" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="54.7" y1="110.3" x2="55.8" y2="109.2" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><circle cx="52" cy="113" r="2.2" fill="#5f5646"></circle><circle cx="84.0" cy="113.0" r="3.2" fill="none" stroke="#5f5646" stroke-width="1.1"></circle><line x1="88.8" y1="113.0" x2="91.6" y2="113.0" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="87.4" y1="116.4" x2="89.4" y2="118.4" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="84.0" y1="117.8" x2="84.0" y2="120.6" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="80.6" y1="116.4" x2="78.6" y2="118.4" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="79.2" y1="113.0" x2="76.4" y2="113.0" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="80.6" y1="109.6" x2="78.6" y2="107.6" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="84.0" y1="108.2" x2="84.0" y2="105.4" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><line x1="87.4" y1="109.6" x2="89.4" y2="107.6" stroke="#5f5646" stroke-width="1.1" stroke-linecap="round"></line><circle cx="68" cy="66.5" r="39" fill="rgba(40,30,15,.38)"></circle><circle cx="68" cy="64" r="38" fill="url(#dsk)" stroke="rgba(0,0,0,.45)" stroke-width="1"></circle><line x1="68.0" y1="30.5" x2="68.0" y2="26.4" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="70.9" y1="30.6" x2="71.3" y2="26.5" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="73.8" y1="31.0" x2="74.5" y2="27.0" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="76.7" y1="31.6" x2="77.7" y2="27.7" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="79.5" y1="32.5" x2="80.9" y2="28.7" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="82.2" y1="33.6" x2="83.9" y2="29.9" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="84.8" y1="35.0" x2="86.8" y2="31.4" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="87.2" y1="36.6" x2="89.6" y2="33.2" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="89.5" y1="38.3" x2="92.2" y2="35.2" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="91.7" y1="40.3" x2="94.6" y2="37.4" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="93.7" y1="42.5" x2="96.8" y2="39.8" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="95.4" y1="44.8" x2="98.8" y2="42.4" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="97.0" y1="47.2" x2="100.6" y2="45.2" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="98.4" y1="49.8" x2="102.1" y2="48.1" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="99.5" y1="52.5" x2="103.3" y2="51.1" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="100.4" y1="55.3" x2="104.3" y2="54.3" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="101.0" y1="58.2" x2="105.0" y2="57.5" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="101.4" y1="61.1" x2="105.5" y2="60.7" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="101.5" y1="64.0" x2="105.6" y2="64.0" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="101.4" y1="66.9" x2="105.5" y2="67.3" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="101.0" y1="69.8" x2="105.0" y2="70.5" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="100.4" y1="72.7" x2="104.3" y2="73.7" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="99.5" y1="75.5" x2="103.3" y2="76.9" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="98.4" y1="78.2" x2="102.1" y2="79.9" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="97.0" y1="80.8" x2="100.6" y2="82.8" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="95.4" y1="83.2" x2="98.8" y2="85.6" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="93.7" y1="85.5" x2="96.8" y2="88.2" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="91.7" y1="87.7" x2="94.6" y2="90.6" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="89.5" y1="89.7" x2="92.2" y2="92.8" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="87.2" y1="91.4" x2="89.6" y2="94.8" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="84.8" y1="93.0" x2="86.8" y2="96.6" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="82.2" y1="94.4" x2="83.9" y2="98.1" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="79.5" y1="95.5" x2="80.9" y2="99.3" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="76.7" y1="96.4" x2="77.7" y2="100.3" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="73.8" y1="97.0" x2="74.5" y2="101.0" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="70.9" y1="97.4" x2="71.3" y2="101.5" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="68.0" y1="97.5" x2="68.0" y2="101.6" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="65.1" y1="97.4" x2="64.7" y2="101.5" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="62.2" y1="97.0" x2="61.5" y2="101.0" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="59.3" y1="96.4" x2="58.3" y2="100.3" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="56.5" y1="95.5" x2="55.1" y2="99.3" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="53.8" y1="94.4" x2="52.1" y2="98.1" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="51.2" y1="93.0" x2="49.2" y2="96.6" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="48.8" y1="91.4" x2="46.4" y2="94.8" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="46.5" y1="89.7" x2="43.8" y2="92.8" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="44.3" y1="87.7" x2="41.4" y2="90.6" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="42.3" y1="85.5" x2="39.2" y2="88.2" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="40.6" y1="83.2" x2="37.2" y2="85.6" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="39.0" y1="80.8" x2="35.4" y2="82.8" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="37.6" y1="78.2" x2="33.9" y2="79.9" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="36.5" y1="75.5" x2="32.7" y2="76.9" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="35.6" y1="72.7" x2="31.7" y2="73.7" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="35.0" y1="69.8" x2="31.0" y2="70.5" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="34.6" y1="66.9" x2="30.5" y2="67.3" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="34.5" y1="64.0" x2="30.4" y2="64.0" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="34.6" y1="61.1" x2="30.5" y2="60.7" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="35.0" y1="58.2" x2="31.0" y2="57.5" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="35.6" y1="55.3" x2="31.7" y2="54.3" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="36.5" y1="52.5" x2="32.7" y2="51.1" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="37.6" y1="49.8" x2="33.9" y2="48.1" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="39.0" y1="47.2" x2="35.4" y2="45.2" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="40.6" y1="44.8" x2="37.2" y2="42.4" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="42.3" y1="42.5" x2="39.2" y2="39.8" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="44.3" y1="40.3" x2="41.4" y2="37.4" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="46.5" y1="38.3" x2="43.8" y2="35.2" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="48.8" y1="36.6" x2="46.4" y2="33.2" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="51.2" y1="35.0" x2="49.2" y2="31.4" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="53.8" y1="33.6" x2="52.1" y2="29.9" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="56.5" y1="32.5" x2="55.1" y2="28.7" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="59.3" y1="31.6" x2="58.3" y2="27.7" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><line x1="62.2" y1="31.0" x2="61.5" y2="27.0" stroke="rgba(40,30,15,0.14)" stroke-width="1.1"></line><line x1="65.1" y1="30.6" x2="64.7" y2="26.5" stroke="rgba(40,30,15,0.32)" stroke-width="1.1"></line><circle cx="68" cy="64" r="32.5" fill="url(#dfc)" stroke="rgba(0,0,0,.25)" stroke-width=".8"></circle><circle cx="68" cy="64" r="27" fill="none" stroke="rgba(120,100,70,.12)" stroke-width=".8"></circle><circle cx="68" cy="64" r="21.5" fill="none" stroke="rgba(120,100,70,.12)" stroke-width=".8"></circle><circle cx="68" cy="64" r="16" fill="none" stroke="rgba(120,100,70,.12)" stroke-width=".8"></circle><circle cx="68" cy="64" r="10.5" fill="none" stroke="rgba(120,100,70,.12)" stroke-width=".8"></circle><circle cx="68" cy="64" r="32.5" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="40 200" transform="rotate(-150 68 64)"></circle><line x1="69.9" y1="58.3" x2="77.4" y2="36.6" stroke="#2a2722" stroke-width="3" stroke-linecap="round"></line><circle cx="74.8" cy="44.1" r="3.4" fill="rgba(0,0,0,.12)" stroke="rgba(0,0,0,.18)" stroke-width=".6"></circle><circle cx="68" cy="64" r="2.2" fill="#8d8676"></circle></svg></button><div class="zs"><button class="hz2" type="button" aria-label="배율 폭"><span class="slot2"><i style="left: 0%"></i><i style="left: 50%"></i><i style="left: 100%"></i><span class="cap" style="left: 50%"></span></span></button><span class="zl"><span style="left: 18px">전체</span><b style="left: 68px">폭</b><span style="left: 118px">확대</span></span></div></div><span class="hr"></span><div class="pkg2"><div class="keys2"><button class="k on" type="button" aria-pressed="true"><i aria-hidden="true"></i>양화</button><button class="k" type="button" aria-pressed="false"><i aria-hidden="true"></i>음화</button></div><div class="keys2"><button class="k on" type="button" aria-pressed="true"><i aria-hidden="true"></i>프레임</button><button class="k" type="button" aria-pressed="false"><i aria-hidden="true"></i>필름</button></div></div><span class="hr"></span><div class="dl" style="gap: 10px"><div class="mtr" role="img" aria-label="릴 위치 계기 — 120프레임 중 24, 굵은 띠는 이 기록(0023–0029)"><svg width="130" height="74.5" viewBox="0 0 136 78" aria-hidden="true"><path d="M27.4 51.9 A53 53 0 0 1 108.6 51.9" fill="none" stroke="#5c5546" stroke-width="1"></path><path d="M40.8 40.5 A53 53 0 0 1 44.9 38.3" fill="none" stroke="#2a2722" stroke-width="5"></path><line x1="27.4" y1="51.9" x2="21.3" y2="46.8" stroke="#2a2722" stroke-width="1.4"></line><text x="15.1" y="44.6" text-anchor="middle" font-family="Share Tech Mono" font-size="9" fill="#2a2722">0</text><line x1="32.8" y1="46.4" x2="29.4" y2="42.7" stroke="#2a2722" stroke-width="0.8"></line><line x1="38.9" y1="41.7" x2="36.1" y2="37.5" stroke="#2a2722" stroke-width="0.8"></line><line x1="45.6" y1="38.0" x2="42.2" y2="30.7" stroke="#2a2722" stroke-width="1.4"></line><text x="38.8" y="26.5" text-anchor="middle" font-family="Share Tech Mono" font-size="9" fill="#2a2722">3</text><line x1="52.8" y1="35.2" x2="51.4" y2="30.4" stroke="#2a2722" stroke-width="0.8"></line><line x1="60.3" y1="33.6" x2="59.6" y2="28.6" stroke="#2a2722" stroke-width="0.8"></line><line x1="68.0" y1="33.0" x2="68.0" y2="25.0" stroke="#2a2722" stroke-width="1.4"></line><text x="68.0" y="20.0" text-anchor="middle" font-family="Share Tech Mono" font-size="9" fill="#2a2722">6</text><line x1="75.7" y1="33.6" x2="76.4" y2="28.6" stroke="#2a2722" stroke-width="0.8"></line><line x1="83.2" y1="35.2" x2="84.6" y2="30.4" stroke="#2a2722" stroke-width="0.8"></line><line x1="90.4" y1="38.0" x2="93.8" y2="30.7" stroke="#2a2722" stroke-width="1.4"></line><text x="97.2" y="26.5" text-anchor="middle" font-family="Share Tech Mono" font-size="9" fill="#2a2722">9</text><line x1="97.1" y1="41.7" x2="99.9" y2="37.5" stroke="#2a2722" stroke-width="0.8"></line><line x1="103.2" y1="46.4" x2="106.6" y2="42.7" stroke="#2a2722" stroke-width="0.8"></line><line x1="108.6" y1="51.9" x2="114.7" y2="46.8" stroke="#2a2722" stroke-width="1.4"></line><text x="120.9" y="44.6" text-anchor="middle" font-family="Share Tech Mono" font-size="9" fill="#2a2722">12</text><line x1="68" y1="86" x2="38.0" y2="34.0" stroke="#2a2722" stroke-width="1.4"></line><text x="8" y="70" font-family="Nanum Gothic" font-weight="700" font-size="9" fill="#5c5546">릴 위치</text><text x="128" y="70" text-anchor="end" font-family="Share Tech Mono" font-size="9" fill="#5c5546">×10</text></svg></div><div class="lmp"><span class="l on"><i aria-hidden="true"></i>램프</span><span class="l"><i aria-hidden="true"></i>가림판</span><span class="l on"><i aria-hidden="true"></i>기록</span></div></div></div></div></div></section><footer class="taskbar"><span class="start"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#f3eee2" stroke-width="1.3"><circle cx="7" cy="7" r="6"></circle><path d="M7 2.5 L8.2 7 L7 11.5 L5.8 7 Z"></path></svg>업무</span><span class="task">관리국 인트라넷</span><span class="task on">원본 필름 열람기 R-0147</span><div class="tray"><span>17:15</span></div></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

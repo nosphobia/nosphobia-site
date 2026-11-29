@@ -6,4 +6,4 @@
 - 만드는 방식: [docs/기술_설계.md](docs/기술_설계.md)
 - 개발 기록: [docs/작업_기록.md](docs/작업_기록.md)
 
-세계관·설정은 별도 저장소 `nosphobia/Nosphobia`에서 다룬다.
+세계관 설정과 원고는 별도 저장소 `E:\Nosphobia-lore`에서 다룬다. 옛 `E:\Nosphobia`(`nosphobia/Nosphobia`)는 보관소다.
