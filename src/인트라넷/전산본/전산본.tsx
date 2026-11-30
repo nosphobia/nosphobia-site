@@ -45,7 +45,7 @@ function TranscriptBlock({ block, assetUrls }: { block: Group; assetUrls: Record
           ))}
         </p>
       );
-    case 'note': return <p className="mk">※ <InlineText parts={block.parts} /></p>;
+    case 'note': return <p className="p">※ <InlineText parts={block.parts} /></p>;
     case 'notice': return <p className="mk">{block.text}</p>;
     case 'deletion': return <div className="erase">[데이터 말소]</div>;
     case 'table':
@@ -93,4 +93,5 @@ export function Transcript({ record, assetUrls }: { record: RecordData; assetUrl
     </div>
   );
 }
+
 

@@ -1,4 +1,7 @@
-﻿import { renderToStaticMarkup } from 'react-dom/server';
+﻿import { cp, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
 import { readSources } from '../../../tools/변환/입력.ts';
 import { compileProject } from '../../../tools/변환/변환.ts';
@@ -62,16 +65,33 @@ describe('Transcript', () => {
     ]);
     expect(out).toContain('작성 · 1987. 3. · 부제');
     expect(out).toContain('<p class="mk">[필적·날인 생략]</p>');
-    expect(out).toContain('※ 주석');
+    // 작가 주석은 시스템 알림(.mk)이 아니라 일반 본문(.p)이다.
+    expect(out).toContain('<p class="p">※ 주석</p>');
+    expect(out).not.toContain('<p class="mk">※');
   });
 
-  test('전산 전용 문서는 필름 안내가 없고 필름 전용 문서에는 전산본문이 없다', () => {
+  test('전산 전용 문서에는 필름 안내가 없다', () => {
     expect(html([])).not.toContain('원본 필름 보존');
-    const film = html([], { preservation: '필름 전용' });
-    expect(film).not.toContain('전산 입력');
-    expect(film).not.toContain('class="p"');
   });
 
+  test('필름 전용 문서는 실제 변환을 거쳐도 전산본문이 없다', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'nosphobia-'));
+    await cp('content', dir, { recursive: true });
+    const file = join(dir, '_예시', 'DOC-1-1 본국 개요.md');
+    const text = (await readFile(file, 'utf8'))
+      .replace('보존: 전산+필름', '보존: 필름 전용').replace(/^전산입력:.*\r?\n/m, '');
+    expect(text).toContain('필름 전용');
+    await writeFile(file, text);
+    const result = compileProject(await readSources(dir, true), 'preview');
+    const record = result.data.records.find(r => r.meta.id === 'DOC-1-1')!;
+    expect(record.meta.preservation).toBe('필름 전용');
+    expect(record.frames.length).toBeGreaterThan(0); // 필름쪽 본문은 있다
+    const out = renderToStaticMarkup(<Transcript record={record} assetUrls={{}} />);
+    expect(out).toContain('class="doc"');
+    for (const body of ['본국은', '설립', '설치', '네 개의 부서']) expect(out).not.toContain(body);
+    expect(out).not.toContain('class="p"');
+    expect(out).not.toContain('class="h2"');
+  });
   test('HTML처럼 생긴 글은 이스케이프되고 보호 식별자는 노출되지 않는다', () => {
     const out = html([{ kind: 'paragraph', source: src, parts: [
       t('<script>x</script>'), { kind: 'tape', count: 3, hidden: { 보호: 'p000001' } }] }]);
@@ -81,4 +101,5 @@ describe('Transcript', () => {
     expect(out).toContain('███');
   });
 });
+
 
