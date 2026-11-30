@@ -97,6 +97,7 @@ describe('통과해야 하는 입력', () => {
 describe('문서 정보 검사', () => {
   type Row = [string, Over, string, string | 'head', string];
   test.each<Row>([
+    ['문서번호 누락', { 문서번호: null }, 'MISSING_FIELD', 'head', "'문서번호'"],
     ['제목 누락', { 제목: null }, 'MISSING_FIELD', 'head', "'제목'"],
     ['분류 누락', { 분류: null }, 'MISSING_FIELD', 'head', "'분류'"],
     ['등록일 누락', { 등록일: null }, 'MISSING_FIELD', 'head', "'등록일'"],
@@ -234,6 +235,21 @@ describe('릴 색인 검사', () => {
   test('릴번호가 겹치면 뒤의 릴에서 오류다', () => {
     expect(check([], [reelText([]), reelText([])])).toEqual([expect.objectContaining({
       code: 'DUPLICATE_ID', source: { file: '릴/임시1.md', line: 1 } })]);
+  });
+});
+
+describe('릴 원고와 도판 검사', () => {
+  test('기록의 릴 원고가 없으면 릴 칸 줄에서 오류다', () => {
+    const { lines } = doc();
+    expect(check([doc().text], [])).toEqual([{ severity: '오류', code: 'MISSING_REEL',
+      source: { file: recordFile, line: lineOf(lines, '릴') },
+      message: '릴 R-0001의 원고가 없어 범위를 검사할 수 없습니다' }]);
+  });
+
+  test('릴 미색인 본문의 없는 도판도 그 줄에서 오류다', () => {
+    const reel = reelText(baseRows, ['', '## 미색인 2345', '![임시 캡션](도판/없는.svg)']);
+    expect(check([doc().text], [reel], () => false)).toEqual([{ severity: '오류', code: 'MISSING_ASSET',
+      source: { file: reelFile, line: 13 }, message: '도판 파일이 없습니다: 도판/없는.svg' }]);
   });
 });
 

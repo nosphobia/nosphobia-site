@@ -26,6 +26,16 @@ function* images(blocks: RawBlock[]): Generator<Extract<RawBlock, { kind: 'image
 export function validateRecords(project: ParsedProject, assetExists: (path: string) => boolean): Diagnostic[] {
   const { config } = project;
   const out: Diagnostic[] = [];
+  const checkAssets = (blocks: RawBlock[]) => {
+    for (const block of images(blocks)) {
+      const path = assetPath(block.src);
+      if (path === null) {
+        out.push(error(block.source, 'MISSING_ASSET', `도판은 '도판/' 폴더 안의 파일이어야 합니다: ${block.src}`));
+      } else if (!assetExists(path)) {
+        out.push(error(block.source, 'MISSING_ASSET', `도판 파일이 없습니다: ${block.src}`));
+      }
+    }
+  };
   const seenIds = new Set<string>();
   const earlier: ParsedRecord[] = [];
 
@@ -49,7 +59,7 @@ export function validateRecords(project: ParsedProject, assetExists: (path: stri
       }
       seenIds.add(value('문서번호'));
     }
-    for (const key of ['제목', '분류', '등록일', '패턴']) if (!present(key)) missing(key);
+    for (const key of ['문서번호', '제목', '분류', '등록일', '패턴']) if (!present(key)) missing(key);
     unknown('분류', [...config.categories, ...config.menus]);
     unknown('패턴', config.patterns);
     unknown('보존', config.preservations);
@@ -94,6 +104,9 @@ export function validateRecords(project: ParsedProject, assetExists: (path: stri
     }
 
     const reel = project.reels.find((r) => r.meta.id === meta.reel);
+    if (meta.reel !== undefined && !reel) {
+      out.push(error(at('릴'), 'MISSING_REEL', `릴 ${meta.reel}의 원고가 없어 범위를 검사할 수 없습니다`));
+    }
     if (reel && reel.meta.total > 0) {
       for (const [key, r] of [['프레임', frames], ['열람구간', window]] as const) {
         if (r && !(r[0] >= 1 && r[1] <= reel.meta.total)) {
@@ -126,16 +139,10 @@ export function validateRecords(project: ParsedProject, assetExists: (path: stri
       previous = frame.number;
     }
 
-    for (const block of images([...record.unframed, ...record.frames.flatMap((f) => f.blocks)])) {
-      const path = assetPath(block.src);
-      if (path === null) {
-        out.push(error(block.source, 'MISSING_ASSET', `도판은 '도판/' 폴더 안의 파일이어야 합니다: ${block.src}`));
-      } else if (!assetExists(path)) {
-        out.push(error(block.source, 'MISSING_ASSET', `도판 파일이 없습니다: ${block.src}`));
-      }
-    }
+    checkAssets([...record.unframed, ...record.frames.flatMap((f) => f.blocks)]);
     earlier.push(record);
   }
+  for (const reel of project.reels) checkAssets(reel.unindexed.flatMap((f) => f.blocks));
   return out;
 }
 
