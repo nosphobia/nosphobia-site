@@ -1,7 +1,11 @@
+import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { publicDataPlugin } from './tools/사이트/공개모듈.ts';
+
+const outputRoot = resolve(process.env.NOSPHOBIA_OUTPUT_ROOT ?? '생성');
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), publicDataPlugin(outputRoot)],
   publicDir: false,
-  build: { sourcemap: true },
+  build: { sourcemap: true, outDir: process.env.NOSPHOBIA_DIST_ROOT ?? 'dist', emptyOutDir: true },
 });

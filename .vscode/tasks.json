@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [{
+    "label": "원고 검사",
+    "type": "shell",
+    "command": "npm run 변환 -- --watch",
+    "isBackground": true,
+    "problemMatcher": [
+      {
+        "owner": "nosphobia", "source": "원고 검사", "severity": "error",
+        "fileLocation": ["autoDetect", "${workspaceFolder}"],
+        "pattern": { "regexp": "^(.+):(\\d+) 오류: (.+)$", "file": 1, "line": 2, "message": 3 },
+        "background": { "activeOnStart": true, "beginsPattern": "^원고 검사 시작$", "endsPattern": "^원고 검사 완료$" }
+      },
+      {
+        "owner": "nosphobia-warning", "source": "원고 검사", "severity": "warning",
+        "fileLocation": ["autoDetect", "${workspaceFolder}"],
+        "pattern": { "regexp": "^(.+):(\\d+) 경고: (.+)$", "file": 1, "line": 2, "message": 3 },
+        "background": { "activeOnStart": true, "beginsPattern": "^원고 검사 시작$", "endsPattern": "^원고 검사 완료$" }
+      }
+    ]
+  }]
+}
