@@ -218,6 +218,23 @@ describe('parseRecord 오류', () => {
     expect(parse(filmDoc([`@프레임 2334 ${kind}`])).diagnostics)
       .toEqual([err(13, 'UNSUPPORTED_FRAME_KIND', `아직 지원하지 않는 프레임 종류입니다: ${kind}`)]);
   });
+  test.each([
+    [['![{가림: 숨은임시} 사진](도판/a.svg)'], 9, '도판 캡션'],
+    [['![**숨은임시**](도판/a.svg)'], 9, '도판 캡션'],
+    [['::: 결재란', '{가림: 숨은임시} | 나', '█ | █', '1 | 2', ':::'], 10, '결재란 칸 이름'],
+    [['::: 결재란', '가 | 나', '█ | █', '{전산: 숨은임시 | 필름: 숨은임시} | 2', ':::'], 12, '결재란 날짜'],
+    [['::: 결재란', '가 | 나', '█ | █', '1 | 숨은임시██', ':::'], 12, '결재란 날짜'],
+  ])('글자만 받는 자리의 기호 %j는 오류이고 원문을 남기지 않는다', (body, line, slot) => {
+    const result = parse(digitalDoc(body));
+    expect(result.diagnostics).toEqual([err(line, 'SYMBOL_IN_PLAIN_SLOT',
+      `이 자리에는 기호를 쓸 수 없습니다: ${slot}`)]);
+    expect(JSON.stringify(result.value)).not.toContain('숨은임시');
+  });
+  test('글자만 받는 자리의 안 닫힌 기호도 원문을 남기지 않는다', () => {
+    const result = parse(digitalDoc(['![{가림: 숨은임시 사진](도판/a.svg)']));
+    expect(result.diagnostics).toEqual([err(9, 'UNCLOSED_INLINE', "'{가림'이 닫히지 않았습니다")]);
+    expect(JSON.stringify(result.value)).not.toContain('숨은임시');
+  });
   test('컨테이너 안의 @프레임은 그 줄의 오류', () => {
     expect(parse(filmDoc(['@프레임 2334', '::: 필름만', '@프레임 2335', ':::'])).diagnostics)
       .toEqual([err(15, 'FRAME_IN_CONTAINER', "':::' 안에서는 @프레임을 쓸 수 없습니다")]);

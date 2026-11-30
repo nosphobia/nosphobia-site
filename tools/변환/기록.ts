@@ -47,7 +47,17 @@ function parseBody(body: FrontMatter['body'], file: string, form: string) {
     diagnostics.push(...result.diagnostics);
     return result.value ?? [];
   };
-  const target = (): RawBlock[] => {
+  /** 글자만 받는 자리(도판 캡션, 결재란 칸 이름·날짜). 기호가 있으면 오류를 내고 원문을 남기지 않는다. */
+  const plain = (text: string, line: number, slot: string): string => {
+    const result = parseInline(text, src(line));
+    if (result.diagnostics.length > 0) { diagnostics.push(...result.diagnostics); return ''; }
+    const parts = result.value ?? [];
+    if (parts.length === 0) return '';
+    if (parts.length === 1 && parts[0].kind === 'text') return parts[0].text;
+    fail(line, 'SYMBOL_IN_PLAIN_SLOT', `이 자리에는 기호를 쓸 수 없습니다: ${slot}`);
+    return '';
+  };
+  const target =(): RawBlock[] => {
     const top = stack.at(-1);
     if (top?.kind === 'blocks') return top.blocks;
     return frame ? frame.blocks : unframed;
@@ -92,7 +102,8 @@ function parseBody(body: FrontMatter['body'], file: string, form: string) {
     }
     if (bad.length > 0) return;
     push({ kind: 'approval', source: src(c.line), columns: labels.map((label, i) =>
-      ({ label, stamp: inline(stamps[i], c.rows[1].line), date: dates[i] })) });
+      ({ label: plain(label, c.rows[0].line, '결재란 칸 이름'), stamp: inline(stamps[i], c.rows[1].line),
+        date: plain(dates[i], c.rows[2].line, '결재란 날짜') })) });
   }
 
   function memo(text: string, line: number) {
@@ -173,7 +184,10 @@ function parseBody(body: FrontMatter['body'], file: string, form: string) {
     if (/^!메모(?:\s|$)/u.test(t)) { flush(); memo(t, line); continue; }
     if (t.startsWith('![')) {
       const image = /^!\[(.*)\]\((.+)\)$/u.exec(t);
-      if (image) push({ kind: 'image', src: image[2].trim(), caption: image[1].trim(), source: src(line) });
+      if (image) {
+        push({ kind: 'image', src: image[2].trim(), caption: plain(image[1].trim(), line, '도판 캡션'),
+          source: src(line) });
+      }
       else { flush(); fail(line, 'IMAGE_MALFORMED', "도판은 '![캡션](경로)' 형태여야 합니다"); }
       continue;
     }
