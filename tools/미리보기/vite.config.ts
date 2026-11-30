@@ -1,5 +1,4 @@
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import type { InlineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -15,8 +14,6 @@ export function createPreviewConfig(sourceRoot: string): InlineConfig {
     publicDir: false,
     plugins: [react(), createPreviewPlugin({ sourceRoot })],
     server: { host: '127.0.0.1', open: true, fs: { allow: [repoRoot, sourceRoot] } },
-    // 빌드 출력은 dist/와 공유하지 않는다. 호출자가 NOSPHOBIA_PREVIEW_DIST로 TEMP 경로를 지정한다.
-    build: { outDir: process.env.NOSPHOBIA_PREVIEW_DIST ?? join(tmpdir(), 'nosphobia-preview-dist'), emptyOutDir: true },
   };
 }
 

@@ -251,7 +251,7 @@ describe('Vite 설정 격리', () => {
     const config = createPreviewConfig('C:/입력');
     expect(config.server).toMatchObject({ host: '127.0.0.1', open: true });
     expect(config.server?.fs?.allow).toContain('C:/입력');
-    expect(String(config.build?.outDir)).not.toMatch(/Nosphobia-site[\\/]dist$/);
+    expect(config.build).toBeUndefined(); // 미리보기는 빌드하지 않으므로 출력 폴더를 비우는 설정도 없다.
     const own = await readFile('tools/미리보기/vite.config.ts', 'utf8');
     expect(own).not.toMatch(/from ['"]\.\.\/\.\.\/vite\.config/);
   });
