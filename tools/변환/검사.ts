@@ -1,7 +1,88 @@
 import { posix } from 'node:path';
 import type { Diagnostic, Range, Source } from '../../src/공통/문서데이터.ts';
-import type { ParsedProject, ParsedRecord, RawBlock } from './구문.ts';
+import type { ParsedProject, ParsedRecord, RawBlock, RawInline } from './구문.ts';
 import { contains, frameCount } from './릴.ts';
+
+const BLOCK = '█';
+
+const inlineText = (parts: RawInline[]): string => parts.map((p): string => {
+  switch (p.kind) {
+    case 'text': return p.text;
+    case 'bold': return inlineText(p.parts);
+    case 'variant': return inlineText(p.digital);
+    default: return BLOCK.repeat(p.count); // 검열·막힌 테이프·비침: 숨은 글자는 찾지 않는다
+  }
+}).join('');
+
+function blockText(block: RawBlock): string {
+  switch (block.kind) {
+    case 'title': case 'subheading': case 'paragraph': case 'note': case 'chapter':
+      return inlineText(block.parts);
+    case 'item': return `${block.label} ${inlineText(block.parts)}`;
+    case 'table': return block.rows.map((row) => row.map(inlineText).join(' ')).join('\n');
+    case 'only': return block.channel === '전산' ? blocksText(block.blocks) : '';
+    default: return ''; // 메모(음화 포함)·삭제·도판·결재란·끝
+  }
+}
+const blocksText = (blocks: RawBlock[]): string =>
+  blocks.map(blockText).filter((t) => t !== '').join('\n');
+
+/** 전산본이 실제로 보여 줄 글만 평문으로 만든다. 연출의 '바꿀 문장' 검색에 쓴다. */
+export function digitalText(record: ParsedRecord): string {
+  const { preservation, transcribed } = record.meta;
+  if (preservation === '필름 전용') return '';
+  if (preservation === '전산') return blocksText(record.unframed);
+  return blocksText(record.frames
+    .filter((f) => transcribed !== undefined && contains(transcribed, f.number))
+    .flatMap((f) => f.blocks));
+}
+
+/** 전체 묶음을 읽은 뒤 하는 문서 간 참조 검사: 관련 문서, 연출의 문서·프레임·바꿀 문장. */
+export function validateLinks(project: ParsedProject): Diagnostic[] {
+  const out: Diagnostic[] = [];
+  const recordOf = (id: string) => project.records.find((r) => r.meta.id === id);
+
+  for (const record of project.records) {
+    for (const id of record.meta.related) {
+      if (!recordOf(id)) {
+        out.push(error(record.fields['관련']?.source ?? record.source, 'MISSING_RELATED',
+          `관련 문서 ${id}의 원고가 없습니다`));
+      }
+    }
+  }
+
+  const frameExists = (n: number) =>
+    project.records.some((r) => r.meta.frames && contains(r.meta.frames, n))
+    || project.reels.some((reel) => reel.unindexed.some((f) => f.number === n));
+  for (const event of project.events) {
+    for (const trigger of event.triggers) {
+      if (trigger.documentId !== undefined && !recordOf(trigger.documentId)) {
+        out.push(error(trigger.source, 'MISSING_EVENT_DOCUMENT',
+          `연출 대상 문서가 없습니다: ${trigger.documentId}`));
+      }
+      if (trigger.frame !== undefined && !frameExists(trigger.frame)) {
+        out.push(error(trigger.source, 'MISSING_EVENT_FRAME',
+          `없는 연출 대상 프레임입니다: ${trigger.frame}`));
+      }
+    }
+    for (const action of event.actions) {
+      const record = action.documentId === undefined ? undefined : recordOf(action.documentId);
+      if (action.documentId !== undefined && !record) {
+        out.push(error(action.source, 'MISSING_EVENT_DOCUMENT',
+          `연출 대상 문서가 없습니다: ${action.documentId}`));
+      }
+      const { replacement } = action;
+      if (!replacement || !record) continue;
+      if (replacement.from === '') {
+        out.push(error(action.source, 'EMPTY_REPLACEMENT_FROM', '바꿀 문장(앞)이 비어 있습니다'));
+      } else if (!digitalText(record).includes(replacement.from)) {
+        out.push(error(action.source, 'REPLACEMENT_NOT_FOUND',
+          `문서 ${record.meta.id}의 전산본에 바꿀 문장이 없습니다: "${replacement.from}"`));
+      }
+    }
+  }
+  return out;
+}
 
 const error = (source: Source, code: string, message: string): Diagnostic =>
   ({ severity: '오류', code, source, message });

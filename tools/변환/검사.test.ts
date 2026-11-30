@@ -2,10 +2,11 @@
 import { readFile } from 'node:fs/promises';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import type { ContentConfig, ParsedProject } from './구문.ts';
-import { validateRecords, validateReels } from './검사.ts';
+import { digitalText, validateLinks, validateRecords, validateReels } from './검사.ts';
 import { parseRecord } from './기록.ts';
 import { readConfig } from './입력.ts';
 import { parseReel } from './릴.ts';
+import { parseEvent } from './연출.ts';
 
 let config: ContentConfig;
 beforeAll(async () => {
@@ -284,4 +285,90 @@ describe('도판 검사', () => {
     const found = check([text], [reelText(baseRows)], () => false).map((d) => d.code);
     expect(found).toEqual(['MISSING_ASSET', 'MISSING_ASSET']);
   });
+});
+
+describe('연출·관련 문서 참조 검사', () => {
+  const eventText = (action: string, trigger = '계기: DOC-2 끝까지 읽음') =>
+    ['---', '연출: 임시', '---', trigger, '', '연출:', `- ${action}`].join('\n');
+  const evFile = '연출/임시.md';
+  const project = (records: string[], reels: string[], events: string[]): ParsedProject => ({
+    ...build(records, reels),
+    events: events.map((text) => parseEvent({ path: evFile, text }).value!),
+  });
+  const body = ['@프레임 2333 표지', '# 임시 시험 자료', '', '@프레임 2334', '임시 본문 가나다',
+    '', '@프레임 2338', '임시 필름뒤쪽 문장'];
+  const links = (events: string[], over: Over = {}, b = body, reels = [reelText(baseRows)]) =>
+    validateLinks(project([doc({ 문서번호: 'DOC-2', ...over }, b).text], reels, events));
+
+  test('바꿀 문장이 전산에 보이는 글에 있으면 통과한다', () => {
+    expect(links([eventText('전산본 바꾸기: DOC-2 | "본문 가나" → "다른"')])).toEqual([]);
+  });
+
+  test('필름에만 있는 문장·전산입력 밖 프레임은 검색 성공이 아니다', () => {
+    const b = [...body, '', '::: 필름만', '필름전용문장', ':::'];
+    for (const from of ['필름뒤쪽', '필름전용문장']) {
+      const found = links([eventText(`전산본 바꾸기: DOC-2 | "${from}" → "x"`)], {}, b);
+      expect(found.map((d) => d.code)).toEqual(['REPLACEMENT_NOT_FOUND']);
+      expect(found[0].source).toEqual({ file: evFile, line: 7 });
+    }
+  });
+
+  test('빈 바꿀 문장·없는 문서·없는 프레임·없는 관련 번호는 원본 줄에서 오류다', () => {
+    const found = links([
+      eventText('전산본 바꾸기: DOC-2 | "" → "x"'),
+      eventText('전산본 바꾸기: DOC-9 | "가" → "x"'),
+      eventText('소리: DOC-8 기록', '계기: DOC-7 문서 엶'),
+      eventText('소리: 기록', '계기: 프레임 9999 봄'),
+    ], { 관련: 'DOC-5' });
+    expect(found.map((d) => [d.code, d.source.file, d.source.line])).toEqual([
+      ['MISSING_RELATED', recordFile, 12],
+      ['EMPTY_REPLACEMENT_FROM', evFile, 7],
+      ['MISSING_EVENT_DOCUMENT', evFile, 7],
+      ['MISSING_EVENT_DOCUMENT', evFile, 4],
+      ['MISSING_EVENT_DOCUMENT', evFile, 7],
+      ['MISSING_EVENT_FRAME', evFile, 4],
+    ]);
+  });
+
+  test('연출 프레임은 필름 기록 범위나 릴의 미색인 프레임이면 유효하다', () => {
+    const reel = reelText(baseRows, ['', '## 미색인 2345', '임시']);
+    const ok = (n: number) => links([eventText('소리: 기록', `계기: 프레임 ${n} 봄`)], {}, body, [reel]);
+    expect(ok(2339)).toEqual([]);
+    expect(ok(2345)).toEqual([]);
+    expect(ok(2340).map((d) => d.code)).toEqual(['MISSING_EVENT_FRAME']);
+  });
+
+  test('실제 예시: 네 개는 전산본에 있고, 세 개로 이미 바뀐 복사본은 오류다', async () => {
+    const recordText = await readFile('content/_예시/DOC-1-1 본국 개요.md', 'utf8');
+    const reelFileText = await readFile('content/_예시/R-0147.md', 'utf8').catch(() => null);
+    const eventSrc = await readFile('content/_예시/본국개요-변조.md', 'utf8');
+    const make = (text: string) => ({
+      config,
+      records: [parseRecord({ path: '_예시/DOC-1-1.md', text }, config).value!],
+      reels: reelFileText ? [parseReel({ path: '_예시/R-0147.md', text: reelFileText }).value!] : [],
+      events: [parseEvent({ path: '_예시/본국개요-변조.md', text: eventSrc }).value!],
+    });
+    expect(validateLinks(make(recordText))).toEqual([]);
+    const changed = validateLinks(make(recordText.replace('네 개', '세 개')));
+    expect(changed.map((d) => d.code)).toEqual(['REPLACEMENT_NOT_FOUND']);
+  });
+});
+
+describe('digitalText', () => {
+  const text = (over: Over, b: string[]) => digitalText(build([doc(over, b).text], [reelText(baseRows)]).records[0]);
+
+  test('전산에 보이는 글만 남기고 숨은 글은 █로 바꾼다', () => {
+    const b = ['@프레임 2333 표지', '# 제목 ██', '', '@프레임 2334',
+      '앞 {전산: 가 | 필름: 나} 뒤 {가림 비침=4: 숨김} **굵게**', '둘째 줄',
+      '', '::: 필름만', '필름글', ':::', '', '::: 전산만', '전산글', ':::',
+      '', '!메모 왼쪽위 | 메모글', '!메모 오른쪽위 음화 | 음화글', '[데이터 말소]',
+      '', '@프레임 2338', '밖의 글'];
+    expect(text({}, b)).toBe('제목 ██\n앞 가 뒤 ██ 굵게\n둘째 줄\n전산글');
+  });
+
+  test('필름 전용은 빈 글이고, 전산 문서는 프레임 없는 본문을 쓴다', () => {
+    expect(text({ 보존: '필름 전용', 전산입력: null }, body0())).toBe('');
+    expect(text({ 보존: '전산', 릴: null, 프레임: null, 전산입력: null, 열람구간: null }, ['본문 하나', '', '※ 주'])).toBe('본문 하나\n주');
+  });
+  const body0 = () => ['@프레임 2333 표지', '# 임시'];
 });
