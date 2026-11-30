@@ -2,7 +2,7 @@ import type {
   Diagnostic, ProtectedStore, SiteData, Source,
 } from '../../src/공통/문서데이터.ts';
 import type { ParsedProject, ParsedRecord, SourceBundle } from './구문.ts';
-import { validateLinks, validateRecords, validateReels } from './검사.ts';
+import { validateCensoredPublish, validateLinks, validateRecords, validateReels } from './검사.ts';
 import { parseRecord } from './기록.ts';
 import { isExample, isExcludedRecord, splitProject } from './나누기.ts';
 import { contains, parseReel } from './릴.ts';
@@ -97,7 +97,7 @@ export function compileProject(bundle: SourceBundle, mode: 'publish' | 'preview'
     const excludedFiles = new Set(excluded.map((r) => r.source.file));
     project.records = project.records.filter((r) => !isExcludedRecord(r));
     diagnostics = diagnostics.filter((d) => !excludedFiles.has(d.source.file));
-    diagnostics.push(...excludedReferences(project, excluded));
+    diagnostics.push(...excludedReferences(project, excluded), ...validateCensoredPublish(project));
   }
 
   // 오류가 난 파일과, 그 파일 없이는 검사가 성립하지 않는 항목(릴 → 기록 → 연출)을 뺀다.

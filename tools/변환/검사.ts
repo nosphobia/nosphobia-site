@@ -97,6 +97,15 @@ function assetPath(src: string): string | null {
   return path.startsWith('도판/') && !path.split('/').includes('..') ? path : null;
 }
 
+/** ':::' 필름만·전산만을 풀어 안쪽 블록까지 차례로 낸다. */
+function* leaves(blocks: RawBlock[]): Generator<Exclude<RawBlock, { kind: 'only' }>> {
+  for (const block of blocks) {
+    if (block.kind === 'only') yield* leaves(block.blocks);
+    else yield block;
+  }
+}
+const COVER_BLOCKS: readonly string[] = ['title', 'approval', 'memo', 'negativeMemo'];
+
 function* images(blocks: RawBlock[]): Generator<Extract<RawBlock, { kind: 'image' }>> {
   for (const block of blocks) {
     if (block.kind === 'image') yield block;
@@ -159,6 +168,30 @@ export function validateRecords(project: ParsedProject, assetExists: (path: stri
         out.push(error(at('전산입력'), 'FILM_ONLY_TRANSCRIBED',
           "'필름 전용' 문서는 전산본을 만들지 않으므로 '전산입력'을 쓸 수 없습니다"));
       }
+      // 표지는 제목·표지 칸·결재란·메모만 그리고, 제목은 표지만 그린다. 나머지는 말없이 빠지므로 막는다.
+      for (const frame of record.frames) {
+        for (const block of leaves(frame.blocks)) {
+          if (frame.kind === '표지' && !COVER_BLOCKS.includes(block.kind)) {
+            out.push(error(block.source, 'COVER_FRAME_CONTENT', '표지 프레임에는 제목·표지 칸·결재란·메모만 쓸 수 있습니다'));
+          } else if (frame.kind !== '표지' && block.kind === 'title') {
+            out.push(error(block.source, 'TITLE_OUTSIDE_COVER', '제목(#)은 필름 문서의 표지 프레임에만 쓸 수 있습니다'));
+          }
+        }
+      }
+    } else if (present('제목')) {
+      // 전산 문서의 제목(#)은 보이지 않는다(머리글은 문서 정보의 '제목').
+      for (const block of leaves(record.unframed)) {
+        if (block.kind === 'title' && inlineText(block.parts) !== value('제목')) {
+          out.push({ severity: '경고', code: 'TITLE_MISMATCH', source: block.source,
+            message: `제목(#) '${inlineText(block.parts)}'은(는) 화면에 나오지 않습니다. 머리글은 문서 정보의 '제목' '${value('제목')}'을(를) 씁니다` });
+        }
+      }
+    }
+    // '보존: 전산'이면 필름 면을 만들지 않아 프레임 내용이 빠진다.
+    if (preservation === '전산'
+      && (['릴', '프레임', '열람구간', '전산입력'].some((key) => present(key)) || record.frames.length > 0)) {
+      out.push(error(at('보존'), 'DIGITAL_WITH_FILM',
+        "'보존: 전산' 문서에는 필름 칸(릴·프레임·열람구간·전산입력)이나 @프레임을 쓸 수 없습니다"));
     }
 
     // 범위 칸: 역전이면 그 칸의 다른 검사는 건너뛴다.
@@ -227,6 +260,26 @@ export function validateRecords(project: ParsedProject, assetExists: (path: stri
     earlier.push(record);
   }
   for (const reel of project.reels) checkAssets(reel.unindexed.flatMap((f) => f.blocks));
+  return out;
+}
+
+/**
+ * 공개 모드 전용: 검열 색인 뒤에 있는 기록(같은 릴에서 범위가 겹치거나 같은 문서번호)은 공개하면
+ * 가림판이 가린 내용이 드러나므로 오류다. 미리보기는 보호 화면을 그리도록 이 검사를 하지 않는다.
+ */
+export function validateCensoredPublish(project: ParsedProject): Diagnostic[] {
+  const out: Diagnostic[] = [];
+  for (const record of project.records) {
+    const { id, reel: reelId, frames } = record.meta;
+    for (const reel of project.reels.filter((r) => r.meta.id === reelId)) {
+      const row = reel.index.find((r) => r.censored && !inverted(r.range)
+        && (r.documentId === id || (frames !== undefined && !inverted(frames) && intersects(r.range, frames))));
+      if (row) {
+        out.push(error(record.fields['프레임']?.source ?? record.source, 'CENSORED_RECORD_PUBLISHED',
+          `기록 ${id}는 릴 ${reel.meta.id}의 검열 색인 ${show(row.range)} 뒤에 있어 공개할 수 없습니다(검열을 풀거나 상태: 초안으로 두십시오)`));
+      }
+    }
+  }
   return out;
 }
 

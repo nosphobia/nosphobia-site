@@ -68,7 +68,7 @@ describe('통과해야 하는 입력', () => {
   });
 
   test('전산 문서는 필름 칸을 요구하지 않는다', () => {
-    const text = doc({ 보존: '전산', 릴: null, 프레임: null, 전산입력: null, 열람구간: null }, ['# 임시']).text;
+    const text = doc({ 보존: '전산', 릴: null, 프레임: null, 전산입력: null, 열람구간: null }, ['# 임시 시험 자료']).text;
     expect(check([text], [])).toEqual([]);
   });
 
@@ -202,7 +202,66 @@ describe('@프레임 검사', () => {
 
   test('전산 문서는 @프레임 없는 본문이 정상이다', () => {
     const over = { 보존: '전산', 릴: null, 프레임: null, 전산입력: null, 열람구간: null };
-    expect(check([doc(over, ['# 임시', '임시 본문']).text], [])).toEqual([]);
+    expect(check([doc(over, ['# 임시 시험 자료', '임시 본문']).text], [])).toEqual([]);
+  });
+});
+
+describe("'보존: 전산'과 필름 표기의 모순", () => {
+  const digitalOnly = { 보존: '전산', 릴: null, 프레임: null, 전산입력: null, 열람구간: null };
+  const message = "'보존: 전산' 문서에는 필름 칸(릴·프레임·열람구간·전산입력)이나 @프레임을 쓸 수 없습니다";
+  test.each<[string, Over, string[]]>([
+    ['필름 칸을 모두 가진 문서', { 보존: '전산' }, baseBody],
+    ['@프레임만 있는 문서', digitalOnly, ['@프레임 2333', '임시 본문']],
+    ['열람구간만 있는 문서', { ...digitalOnly, 열람구간: '2307-2366' }, ['# 임시 시험 자료']],
+    ['전산입력만 있는 문서', { ...digitalOnly, 전산입력: '2333-2337' }, ['# 임시 시험 자료']],
+  ])('%s는 보존 줄에서 오류다', (_name, over, body) => {
+    const { text, lines } = doc(over, body);
+    expect(check([text], [reelText(baseRows)]).filter((d) => d.code === 'DIGITAL_WITH_FILM')).toEqual([{
+      severity: '오류', code: 'DIGITAL_WITH_FILM', source: { file: recordFile, line: lineOf(lines, '보존') }, message }]);
+  });
+});
+
+describe('표지 프레임과 제목(#)', () => {
+  const approval = ['::: 결재란', '담당 | 과장', '임 | █', '87.5.26 | 87.5.27', ':::'];
+  test('표지에는 제목·표지 칸·결재란·메모와 그것을 담은 필름만·전산만을 쓸 수 있다', () => {
+    const body = ['@프레임 2333 표지', '# 임시 시험 자료', '한자: 臨時', ...approval,
+      '!메모 왼쪽위 | 임시', '!메모 오른쪽위 음화 | 임시',
+      '::: 필름만', '!메모 왼쪽아래 | 임시', ':::', '::: 전산만', '!메모 오른쪽아래 | 임시', ':::',
+      '@프레임 2334', '임시 본문'];
+    expect(one({}, body)).toEqual([]);
+  });
+
+  test('표지의 그 밖의 블록은 블록마다 그 줄에서 오류다', () => {
+    const body = ['@프레임 2333 표지', '# 임시 시험 자료', '표지 문단 임시', '', '## 표지 장 임시',
+      '### 표지 소제목 임시', '가. 표지 항목 임시', '※ 표지 주석 임시', '끝.', '[데이터 말소]',
+      '![임시](도판/임시.svg)', '| 가 | 나 |', '|---|---|', '| 다 | 라 |', '',
+      '::: 필름만', '필름만 문단 임시', ':::', '@프레임 2334', '임시 본문'];
+    const { lines } = doc({}, body);
+    const found = one({}, body);
+    expect(found.every((d) => d.code === 'COVER_FRAME_CONTENT' && d.severity === '오류'
+      && d.message === '표지 프레임에는 제목·표지 칸·결재란·메모만 쓸 수 있습니다')).toBe(true);
+    expect(found.map((d) => d.source.line)).toEqual(['표지 문단 임시', '## 표지 장 임시', '### 표지 소제목 임시',
+      '가. 표지 항목 임시', '※ 표지 주석 임시', '끝.', '[데이터 말소]', '![임시](도판/임시.svg)', '| 가 | 나 |',
+      '필름만 문단 임시'].map((l) => lineOf(lines, l)));
+  });
+
+  test('필름 문서의 표지가 아닌 프레임의 제목(#)은 그 줄에서 오류다', () => {
+    const body = ['@프레임 2333 표지', '# 임시 시험 자료', '@프레임 2334', '# 본문 제목 임시', '임시 본문',
+      '::: 전산만', '# 안쪽 제목 임시', ':::'];
+    const { lines } = doc({}, body);
+    const message = '제목(#)은 필름 문서의 표지 프레임에만 쓸 수 있습니다';
+    expect(one({}, body)).toEqual([
+      { severity: '오류', code: 'TITLE_OUTSIDE_COVER', source: { file: recordFile, line: lineOf(lines, '# 본문 제목 임시') }, message },
+      { severity: '오류', code: 'TITLE_OUTSIDE_COVER', source: { file: recordFile, line: lineOf(lines, '# 안쪽 제목 임시') }, message },
+    ]);
+  });
+
+  test("전산 문서의 제목(#)이 문서 정보의 '제목'과 다르면 경고다", () => {
+    const over = { 보존: '전산', 릴: null, 프레임: null, 전산입력: null, 열람구간: null };
+    const { text, lines } = doc(over, ['# 다른 제목 임시', '임시 본문']);
+    expect(check([text], [])).toEqual([{ severity: '경고', code: 'TITLE_MISMATCH',
+      source: { file: recordFile, line: lineOf(lines, '# 다른 제목 임시') },
+      message: "제목(#) '다른 제목 임시'은(는) 화면에 나오지 않습니다. 머리글은 문서 정보의 '제목' '임시 시험 자료'을(를) 씁니다" }]);
   });
 });
 

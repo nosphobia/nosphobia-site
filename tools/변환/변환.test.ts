@@ -139,6 +139,26 @@ describe('전체 변환', () => {
     expect(result.entries.every((e) => e.valid)).toBe(true);
   });
 
+  test('공개 모드: 검열 색인 뒤의 기록은 오류이고 공개 데이터에 없다(미리보기는 보여 준다)', () => {
+    const files = {
+      ...okFiles(),
+      '기록/다.md': record('DOC-B', ['@프레임 3', '검열비밀임시'], ['프레임: 3-4', '전산입력: 3-4']),
+      '릴/R-0009.md': reel(['11-12 | DOC-T1', '21-22 | DOC-T2', '3-4 | DOC-B | 검열']),
+    };
+    const result = compileProject(bundle(files), 'publish');
+    expect(result.diagnostics).toEqual([{ severity: '오류', code: 'CENSORED_RECORD_PUBLISHED',
+      source: { file: '기록/다.md', line: 9 },
+      message: '기록 DOC-B는 릴 R-0009의 검열 색인 3-4 뒤에 있어 공개할 수 없습니다(검열을 풀거나 상태: 초안으로 두십시오)' }]);
+    expect(result.canPublish).toBe(false);
+    const all = JSON.stringify({ data: result.data, protected: result.protected });
+    expect(all).not.toContain('DOC-B');
+    expect(all).not.toContain('검열비밀임시');
+
+    const preview = compileProject(bundle(files), 'preview');
+    expect(preview.diagnostics.filter((d) => d.severity === '오류')).toEqual([]);
+    expect(preview.data.records.map((r) => r.meta.id)).toContain('DOC-B');
+  });
+
   test('공개 모드: _예시·초안은 빠지고, 그것을 참조하는 공개 연출·색인은 오류', () => {
     const files = {
       ...okFiles(),
