@@ -1,0 +1,7 @@
+﻿body{margin:0}
+*{box-sizing:border-box}
+.임시화면{font:14px/1.5 "Nanum Gothic",sans-serif;padding:12px 16px;background:#e8e2d4;min-height:100vh}
+.임시화면 .표시{font-weight:700;color:#5c5546;margin:0 0 8px}
+.임시화면 ul{list-style:none;margin:0 0 12px;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.임시화면 button{font:inherit;padding:4px 10px;border:1px solid #857c68;background:#fbf8f1;cursor:pointer}
+.임시화면 button[aria-pressed="true"]{border-color:#a3302a;color:#a3302a;font-weight:700}

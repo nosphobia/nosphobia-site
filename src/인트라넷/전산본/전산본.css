@@ -1,0 +1,21 @@
+﻿.transcript{--ink:#2a2722;--muted:#5c5546;--rule:#d6cfbf;--bd:#857c68;--seal:#a3302a;--paper:#fbf8f1;background:var(--paper);color:var(--ink)}
+.transcript .doc{padding:24px 62px 40px 48px;font-family:"Noto Serif KR",serif;font-size:16px;line-height:1.85;max-width:790px}
+.transcript .meta{font:12px/1.5 "Nanum Gothic",sans-serif;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.transcript .h1{margin:0;font-size:28px;font-weight:700;line-height:1.35;padding-bottom:14px;border-bottom:1px solid var(--ink)}
+.transcript .band{font:13px/1.4 "Nanum Gothic",sans-serif;display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule);margin-bottom:6px;flex-wrap:wrap}
+.transcript .band .tag{font-weight:700;letter-spacing:1px}
+.transcript .band .sep{color:var(--bd)}
+.transcript .h2{display:flex;align-items:baseline;gap:12px;margin:22px 0 8px;font-size:18px;font-weight:700;line-height:1.5}
+.transcript .ft{margin-left:auto;font:12px/1.5 "Nanum Gothic",sans-serif;color:var(--muted);text-decoration:none;font-weight:400;white-space:nowrap}
+.transcript .ft.on{color:var(--seal);font-weight:700}
+.transcript .p{margin:0 0 14px}
+.transcript .mk{font:14px/1.6 "Nanum Gothic",sans-serif;color:var(--muted);margin:0 0 14px;letter-spacing:.5px}
+.transcript .r{background:var(--ink);color:var(--ink)}
+.transcript .erase{padding:10px 0;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);font:14px/1.4 "Nanum Gothic",sans-serif;color:var(--muted);letter-spacing:2px;text-align:center;margin:0 0 14px}
+/* 임시 외형(명세 10절): 후속 디자인 확인 필요 */
+.transcript .h3{font-size:16px;font-weight:700;margin:18px 0 6px}
+.transcript .tbl{border-collapse:collapse;width:100%;margin:0 0 14px}
+.transcript .tbl td{padding:6px 10px;border:1px solid var(--rule)}
+.transcript .fig{margin:0 0 14px}
+.transcript .fig img{max-width:100%}
+.transcript .fig figcaption{font:12px/1.5 "Nanum Gothic",sans-serif;color:var(--muted)}
