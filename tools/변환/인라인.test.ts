@@ -1,0 +1,78 @@
+// 이 파일의 원고 문장은 모두 임시 시험 자료다.
+import { describe, expect, test } from 'vitest';
+import { parseInline, splitCells } from './인라인.ts';
+
+describe('parseInline', () => {
+  test('판 차이·굵게·검열·비침을 서로 구분한다', () => {
+    const result = parseInline('**임시 █** {전산: 앞 | 필름: 뒤} {가림 비침=9: 숨김}',
+      { file: '기록/임시.md', line: 12 });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.value).toEqual([
+      { kind: 'bold', parts: [{ kind: 'text', text: '임시 ' }, { kind: 'redaction', count: 1 }] },
+      { kind: 'text', text: ' ' },
+      { kind: 'variant', digital: [{ kind: 'text', text: '앞' }], film: [{ kind: 'text', text: '뒤' }] },
+      { kind: 'text', text: ' ' },
+      { kind: 'translucent', count: 2, brightness: 9, text: '숨김' },
+    ]);
+  });
+  test('막힌 테이프의 아래 글자는 해석 직후 버린다', () => {
+    expect(parseInline('{가림: 지워질임시글}', { file: '임시.md', line: 8 }).value)
+      .toEqual([{ kind: 'blocked', count: 6 }]);
+  });
+  test.each([
+    ['{가림: 임시', 'UNCLOSED_INLINE', "'{가림'이 닫히지 않았습니다"],
+    ['{미지원: 임시}', 'UNKNOWN_SYMBOL', '모르는 기호입니다: {미지원}'],
+  ])('잘못된 인라인 %s', (text, code, message) => {
+    expect(parseInline(text, { file: '임시.md', line: 24 }).diagnostics)
+      .toContainEqual({ severity: '오류', code, source: { file: '임시.md', line: 24 }, message });
+  });
+
+  test('이어진 █는 길이를 가진 검열 하나가 된다', () => {
+    expect(parseInline('가████나', { file: '임시.md', line: 1 }).value).toEqual([
+      { kind: 'text', text: '가' }, { kind: 'redaction', count: 4 }, { kind: 'text', text: '나' },
+    ]);
+  });
+  test('판 차이 안에도 같은 기호를 해석하고, 안쪽 세로줄로 나누지 않는다', () => {
+    const result = parseInline('{전산: **굵게 █** | 필름: {가림: 임시|글}}', { file: '임시.md', line: 1 });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.value).toEqual([{ kind: 'variant',
+      digital: [{ kind: 'bold', parts: [{ kind: 'text', text: '굵게 ' }, { kind: 'redaction', count: 1 }] }],
+      film: [{ kind: 'blocked', count: 4 }] }]);
+  });
+  test('여러 줄 글에서는 여는 기호가 있는 줄을 가리킨다', () => {
+    const result = parseInline('첫 줄\n둘째 **임시\n셋째', { file: '임시.md', line: 30 });
+    expect(result.diagnostics).toEqual([{ severity: '오류', code: 'UNCLOSED_INLINE',
+      source: { file: '임시.md', line: 31 }, message: "'**'이 닫히지 않았습니다" }]);
+  });
+  test.each([
+    ['{가림 비침=-1: 임시}', '-1'],
+    ['{가림 비침=밝게: 임시}', '밝게'],
+    ['{가림 비침=: 임시}', ''],
+  ])('잘못된 밝기 %s', (text, value) => {
+    expect(parseInline(text, { file: '임시.md', line: 2 }).diagnostics).toEqual([{ severity: '오류',
+      code: 'INVALID_BRIGHTNESS', source: { file: '임시.md', line: 2 },
+      message: `비침 밝기는 0 이상의 숫자여야 합니다: '${value}'` }]);
+  });
+  test('필름 쪽이 없는 판 차이는 오류다', () => {
+    expect(parseInline('{전산: 임시}', { file: '임시.md', line: 3 }).diagnostics).toEqual([{
+      severity: '오류', code: 'VARIANT_MALFORMED', source: { file: '임시.md', line: 3 },
+      message: "판 차이는 '{전산: … | 필름: …}' 형태여야 합니다" }]);
+  });
+  test('HTML처럼 생긴 글은 그대로 글이다', () => {
+    expect(parseInline('<b>임시</b> 끝}', { file: '임시.md', line: 1 }).value)
+      .toEqual([{ kind: 'text', text: '<b>임시</b> 끝}' }]);
+  });
+});
+
+describe('splitCells', () => {
+  test('표 안의 판 차이 세로줄을 칸 구분자로 쓰지 않는다', () => {
+    expect(splitCells('| **임시** | {전산: 앞 | 필름: 뒤} |',
+      { file: '임시.md', line: 15 }).value)
+      .toEqual(['**임시**', '{전산: 앞 | 필름: 뒤}']);
+  });
+  test('세로줄로 시작하고 끝나지 않으면 오류다', () => {
+    expect(splitCells('| 임시 | 임시', { file: '임시.md', line: 4 }).diagnostics).toEqual([{
+      severity: '오류', code: 'TABLE_ROW_MALFORMED', source: { file: '임시.md', line: 4 },
+      message: "표의 줄은 '|'로 시작하고 '|'로 끝나야 합니다" }]);
+  });
+});
