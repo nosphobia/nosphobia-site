@@ -1,4 +1,4 @@
-﻿import { cp, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+﻿import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -82,7 +82,9 @@ describe('Transcript', () => {
       .replace('보존: 전산+필름', '보존: 필름 전용').replace(/^전산입력:.*\r?\n/m, '');
     expect(text).toContain('필름 전용');
     await writeFile(file, text);
+    await rm(join(dir, '_예시', '본국개요-변조.md')); // 전산본이 없는 문서를 바꾸려는 예시는 제외
     const result = compileProject(await readSources(dir, true), 'preview');
+    expect(result.diagnostics.filter(d => d.severity === '오류')).toEqual([]);
     const record = result.data.records.find(r => r.meta.id === 'DOC-1-1')!;
     expect(record.meta.preservation).toBe('필름 전용');
     expect(record.frames.length).toBeGreaterThan(0); // 필름쪽 본문은 있다
@@ -101,5 +103,6 @@ describe('Transcript', () => {
     expect(out).toContain('███');
   });
 });
+
 
 
