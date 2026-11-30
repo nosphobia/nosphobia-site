@@ -1,0 +1,124 @@
+/* 3′ 필름 양식 — design/시안/원고변환/F3mf.dc.html의 <style>에서 복사.
+   원판 부분: 95–98줄(--focus 제외), 106–110줄, 121–124줄(.paper의 filter·text-shadow·transform 제외),
+   131–227줄. 종이 질감 주소만 로컬 SVG로 바꿨다. 프레임.test.tsx가 원판과 대조한다.
+   뺀 것: 99–105줄 뷰포트·캔버스·필름 띠, 112–118줄 조명·입자, 125–130줄 nth-child 종이 기울기. */
+/* ── 원판 부분 시작 ── */
+.mf-wrap{--paper:#f0eee5;--paper-2:#e6e1d2;--ink:#16181a;--ink-dim:#4a4f55;--rule:#8f897c;
+--type:'Courier Prime','Nanum Gothic Coding','Courier New',monospace;--hang:'Nanum Gothic Coding','Courier Prime',monospace;--sealf:'Nanum Myeongjo',serif;
+position:relative;flex:1;min-width:0}
+.mf-wrap .f-mark{position:absolute;font-family:var(--type);font-size:13px;letter-spacing:.2em;color:#d8d4c6;opacity:.55;white-space:nowrap}
+.mf-wrap .f-mark.tl{top:-26px;left:0}
+.mf-wrap .f-mark.tr{top:-26px;right:0}
+.mf-wrap .f-blip{position:absolute;bottom:-30px;left:0;width:26px;height:12px;background:#d8d4c6;opacity:.5}
+.mf-wrap .f-mark.bl{bottom:-32px;left:40px}
+.mf-wrap .paper{position:relative;width:720px;height:1016px;overflow:hidden;padding:96px 76px 104px 96px;
+background:url(./자산/0b250274e8f28c1ded252843877c60cb.svg),radial-gradient(circle at 18% 12%,rgba(0,0,0,.04),transparent 45%),radial-gradient(circle at 85% 90%,rgba(0,0,0,.05),transparent 50%),var(--paper);
+color:var(--ink);font-family:var(--type);font-size:14.5px;line-height:1.95;word-break:keep-all;overflow-wrap:break-word;
+box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.mf-wrap .paper p{margin:0 0 10px}
+.mf-wrap .paper strong{font-weight:700}
+.mf-wrap .paper u{text-underline-offset:4px;text-decoration-thickness:1px}
+
+/* 철 구멍 · 보안 표시 · 쪽번호 */
+.mf-wrap .hole{position:absolute;left:30px;width:18px;height:18px;border-radius:50%;background:#0c0e0e;box-shadow:inset 1px 1px 2px rgba(255,255,255,.15)}
+.mf-wrap .hole.a{top:31%}.mf-wrap .hole.b{top:66%}
+.mf-wrap .cls{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--sealf);font-weight:800;font-size:13px;letter-spacing:.5em;text-indent:.5em;border:1.5px solid var(--ink);padding:0 8px;line-height:1.6;color:#2b2b2b}
+.mf-wrap .cls.t{top:36px}.mf-wrap .cls.b{bottom:30px}
+.mf-wrap .pno{position:absolute;bottom:62px;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.25em;color:var(--ink-dim)}
+
+/* 장 제목 (사식 명조) · 항목 체계 1. → 가. → (1) */
+.mf-wrap .ch{font-family:var(--sealf);font-weight:800;font-size:23px;line-height:1.3;margin:0 0 28px;padding-bottom:10px;border-bottom:2px solid var(--ink);letter-spacing:.04em}
+.mf-wrap .ch small{display:block;font-size:12px;font-weight:700;letter-spacing:.4em;color:var(--ink-dim);margin-bottom:4px}
+.mf-wrap .h2{font-weight:700;margin:18px 0 6px}
+.mf-wrap .h2:first-of-type{margin-top:0}
+.mf-wrap .ind{margin-left:2em}
+.mf-wrap .li{display:grid;grid-template-columns:2.4em 1fr;margin-left:2em}
+.mf-wrap .li > span:first-child{font-weight:700}
+.mf-wrap .note{margin:14px 0 0 2em;display:grid;grid-template-columns:1.6em 1fr;color:var(--ink-dim)}
+.mf-wrap .xref{border-bottom:1px dashed var(--ink-dim)}
+.mf-wrap .mk{display:inline-block;height:1.05em;vertical-align:-.16em;background:#101010;border-radius:2px 4px 2px 3px;transform:rotate(-.8deg)}
+.mf-wrap .end{text-align:right;margin-top:18px;letter-spacing:.3em}
+
+/* 손글씨 메모 (볼펜) */
+.mf-wrap .pen{position:absolute;font-family:'Nanum Pen Script',cursive;font-size:23px;line-height:1.15;color:#1e1e1e;opacity:.85;transform:rotate(-4deg);text-shadow:none}
+
+/* 자로 그은 표 */
+.mf-wrap .paper table{border-collapse:collapse}
+.mf-wrap .rt{width:calc(100% - 2em);margin:12px 0 10px 2em;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);font-size:13.5px;line-height:1.7}
+.mf-wrap .rt th,.mf-wrap .rt td{padding:6px 10px;border-bottom:1px solid var(--ink);border-right:1px solid var(--ink);text-align:left;vertical-align:top}
+.mf-wrap .rt th{font-weight:700;text-align:center;border-bottom:1.5px solid var(--ink)}
+.mf-wrap .rt th:last-child,.mf-wrap .rt td:last-child{border-right:0}
+.mf-wrap .rt tr:last-child td{border-bottom:0}
+.mf-wrap .rt .c{text-align:center;width:54px;font-weight:700}
+
+.mf-wrap .fig{margin:10px 0 6px 2em;height:150px;border:1px dashed var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--ink-dim);line-height:1.7}
+
+/* 기구표 */
+.mf-wrap .orgc{margin:14px 0 18px 2em;position:relative}
+.mf-wrap .orgc .top{width:210px;margin:0 auto;border:1.5px solid var(--ink);text-align:center;padding:6px 0;font-weight:700;line-height:1.5}
+.mf-wrap .orgc .top small{display:block;font-weight:400;font-size:12px}
+.mf-wrap .orgc .stem{width:0;height:22px;margin:0 auto;border-left:1.5px solid var(--ink)}
+.mf-wrap .orgc .bar{margin:0 12.5%;height:18px;border:1.5px solid var(--ink);border-bottom:0;position:relative}
+.mf-wrap .orgc .bar::before,.mf-wrap .orgc .bar::after{content:"";position:absolute;top:-1.5px;height:18px;border-left:1.5px solid var(--ink)}
+.mf-wrap .orgc .bar::before{left:33.3%}.mf-wrap .orgc .bar::after{left:66.6%}
+.mf-wrap .orgc .row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mf-wrap .orgc .box{border:1.5px solid var(--ink);text-align:center;padding:6px 2px 7px;font-size:13px;line-height:1.45}
+.mf-wrap .orgc .box b{display:block;font-size:12px;letter-spacing:.1em}
+
+.mf-wrap .pledge{margin:6px 0 0 2em;padding:14px 18px;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px}
+.mf-wrap .pledge p:last-child{margin-bottom:0}
+
+.mf-wrap .issue{margin-top:30px;text-align:center}
+.mf-wrap .issue .dt{font-family:var(--sealf);font-size:15px;letter-spacing:.1em}
+.mf-wrap .issue .nm{position:relative;display:inline-block;font-family:var(--sealf);font-weight:800;font-size:23px;letter-spacing:.24em;text-indent:.24em;margin-top:10px}
+.mf-wrap .issue .nm .seal-mono{right:-46px;bottom:-14px;width:56px;height:56px}
+.mf-wrap .dist{margin-top:26px;font-size:12.5px;color:var(--ink-dim)}
+
+.mf-wrap .seal-mono{position:absolute;color:#2b2b2b;opacity:.72;mix-blend-mode:multiply;transform:rotate(-6deg)}
+
+/* 표지 */
+.mf-wrap .cover{padding:0}
+.mf-wrap .cover .stamp-cls{position:absolute;top:58px;left:96px;font-family:var(--sealf);font-weight:800;font-size:22px;letter-spacing:.45em;text-indent:.45em;border:3px double #2b2b2b;padding:2px 12px;color:#2b2b2b;transform:rotate(-3deg);opacity:.85}
+.mf-wrap .cover .copy{position:absolute;top:112px;left:96px;font-size:12.5px;letter-spacing:.06em}
+.mf-wrap .cover .gy{position:absolute;top:52px;right:64px}
+.mf-wrap .t-gy{border:1.5px solid var(--ink);font-size:11px;line-height:1.3}
+.mf-wrap .t-gy th,.mf-wrap .t-gy td{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);text-align:center;padding:0}
+.mf-wrap .t-gy th{width:58px;height:21px;letter-spacing:.3em;text-indent:.3em;font-weight:700}
+.mf-wrap .t-gy th.side{width:24px;letter-spacing:0;text-indent:0;line-height:1.5;font-family:var(--sealf)}
+.mf-wrap .t-gy td{height:58px}
+.mf-wrap .t-gy tr:last-child td{border-bottom:0}
+.mf-wrap .t-gy th:last-child,.mf-wrap .t-gy td:last-child{border-right:0}
+.mf-wrap .gc{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mf-wrap .st{width:30px;height:30px;border:2px solid #2b2b2b;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#2b2b2b;opacity:.75;font-family:var(--sealf);font-weight:800;font-size:12px;transform:rotate(-8deg);mix-blend-mode:multiply}
+.mf-wrap .st.sq{border-radius:3px;font-size:10px;transform:rotate(4deg)}
+.mf-wrap .st-x{position:relative;width:30px;height:30px}
+.mf-wrap .st-x .st{position:absolute;inset:0;transform:rotate(12deg)}
+.mf-wrap .st-x::after{content:"";position:absolute;left:-8px;right:-6px;top:6px;height:19px;background:#101010;border-radius:2px 4px 3px 2px;transform:rotate(-2deg)}
+.mf-wrap .gd{font-size:9.5px;color:var(--ink-dim)}
+
+.mf-wrap .cover .mid{position:absolute;left:96px;right:76px;top:300px;text-align:center}
+.mf-wrap .cover .crest{width:84px;height:84px;color:#2b2b2b;display:block;margin:0 auto 26px}
+.mf-wrap .cover h1{font-family:var(--sealf);font-weight:800;font-size:46px;letter-spacing:.5em;text-indent:.5em;margin:0;line-height:1.2}
+.mf-wrap .cover .kr{font-family:var(--sealf);font-size:17px;letter-spacing:.6em;text-indent:.6em;margin-top:12px}
+.mf-wrap .cover .sub{margin-top:18px;font-size:13.5px;letter-spacing:.1em;color:var(--ink-dim)}
+.mf-wrap .cover .yr{margin-top:70px;font-family:var(--sealf);font-size:18px;letter-spacing:.3em;text-indent:.3em}
+.mf-wrap .cover .bot{position:absolute;left:96px;right:76px;bottom:120px;text-align:center}
+.mf-wrap .cover .org{font-family:var(--sealf);font-weight:800;font-size:24px;letter-spacing:.5em;text-indent:.5em}
+.mf-wrap .cover .dept{margin-top:6px;font-size:13px;letter-spacing:.2em;color:var(--ink-dim)}
+.mf-wrap .cover .meta{margin:22px auto 0;font-size:12px;border:1px solid var(--ink)}
+.mf-wrap .cover .meta th,.mf-wrap .cover .meta td{border:1px solid var(--ink);padding:1px 10px}
+.mf-wrap .cover .meta th{font-weight:700}
+.mf-wrap .recv{position:absolute;right:70px;bottom:250px;transform:rotate(7deg);border:2px solid #2b2b2b;color:#2b2b2b;opacity:.72;font-size:11px;line-height:1.5;text-align:center;mix-blend-mode:multiply;text-shadow:none}
+.mf-wrap .recv div{padding:1px 12px;border-bottom:1px solid #2b2b2b}
+.mf-wrap .recv div:last-child{border-bottom:0}
+.mf-wrap .recv .rh{font-family:var(--sealf);font-weight:800;letter-spacing:.3em}
+/* ── 원판 부분 끝 ── */
+
+/* 접합 규칙: 세로 미리보기용 래퍼. 원판의 absolute·left는 필름 띠 배치값이라 가져오지 않는다. */
+.mf-wrap .mf-frame{position:relative;width:720px}
+
+/* 접합 규칙 다음에 두는 임시 도판 외형 */
+.mf-wrap .image-block{margin:10px 0 6px 2em}
+.mf-wrap .image-block img{display:block;max-width:100%;height:auto}
+.mf-wrap .full-image{padding:0}
+.mf-wrap .full-image > img{display:block;width:100%;height:100%;object-fit:contain}
