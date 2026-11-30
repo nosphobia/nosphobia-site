@@ -29,7 +29,7 @@ type Container =
   | { kind: 'approval'; name: string; line: number; rows: { text: string; line: number }[] };
 
 /** 본문 줄을 프레임·블록으로 나눈다. coverFields가 없으면(모르는 양식) 표지 칸을 거르지 않는다. */
-function parseBody(body: FrontMatter['body'], file: string, form: string) {
+export function parseBody(body: FrontMatter['body'], file: string, form: string) {
   const diagnostics: Diagnostic[] = [];
   const frames: RawFrame[] = [];
   const unframed: RawBlock[] = [];

@@ -1,0 +1,271 @@
+// 이 파일의 원고 문장은 모두 임시 시험 자료다.
+import { readFile } from 'node:fs/promises';
+import { beforeAll, describe, expect, test, vi } from 'vitest';
+import type { ContentConfig, ParsedProject } from './구문.ts';
+import { validateRecords, validateReels } from './검사.ts';
+import { parseRecord } from './기록.ts';
+import { readConfig } from './입력.ts';
+import { parseReel } from './릴.ts';
+
+let config: ContentConfig;
+beforeAll(async () => {
+  config = readConfig({ path: '설정.yaml', text: await readFile('content/설정.yaml', 'utf8') }).value!;
+});
+
+const keys = ['문서번호', '제목', '분류', '등록일', '패턴', '보존', '릴', '프레임', '전산입력', '열람구간'];
+const baseFields: Record<string, string> = {
+  문서번호: 'TMP-2', 제목: '임시 시험 자료', 분류: '본국 안내', 등록일: '1987-03-02', 패턴: '본문형',
+  보존: '전산+필름', 릴: 'R-0001', 프레임: '2333-2339', 전산입력: '2333-2337', 열람구간: '2307-2366',
+};
+const baseBody = ['@프레임 2333 표지', '# 임시 시험 자료', '', '@프레임 2334', '임시 본문'];
+type Over = Record<string, string | null>;
+
+/** null이면 그 칸을 뺀다. 기본에 없는 칸은 뒤에 붙인다. */
+function doc(over: Over = {}, body = baseBody) {
+  const merged = { ...baseFields, ...over };
+  const order = [...keys, ...Object.keys(over).filter((k) => !keys.includes(k))];
+  const lines = ['---', ...order.filter((k) => merged[k] != null).map((k) => `${k}: ${merged[k]}`), '---', ...body];
+  return { text: lines.join('\n'), lines };
+}
+/** 줄 번호(1부터). 칸 이름은 `이름:`으로, 본문은 같은 줄 전체로 찾는다. */
+const lineOf = (lines: string[], needle: string) => {
+  const i = lines.findIndex((l) => l === needle || l.startsWith(`${needle}:`));
+  if (i < 0) throw new Error(`시험 원고에 없는 줄: ${needle}`);
+  return i + 1;
+};
+
+const reelHead = ['---', '릴: R-0001', '규격: 16mm', '총프레임: 2400', '촬영일: 1987-04-11',
+  '촬영자: 임시', '확인자: 임시', '---'];
+/** 색인 구역 첫 줄이 9번째, 첫 행이 10번째 줄이다. */
+const reelText = (rows: string[], rest: string[] = []) => [...reelHead, '## 색인', ...rows, ...rest].join('\n');
+const baseRows = ['2333-2339 | TMP-2'];
+
+function build(records: string[], reels: string[]): ParsedProject {
+  return {
+    config,
+    records: records.map((text, i) => parseRecord({ path: `기록/임시${i}.md`, text }, config).value!),
+    reels: reels.map((text, i) => parseReel({ path: `릴/임시${i}.md`, text }).value!),
+    events: [],
+  };
+}
+const check = (records: string[], reels: string[], assetExists: (path: string) => boolean = () => true) => {
+  const project = build(records, reels);
+  return [...validateRecords(project, assetExists), ...validateReels(project)];
+};
+const one = (over: Over = {}, body = baseBody, rows = baseRows) =>
+  check([doc(over, body).text], [reelText(rows)]);
+const recordFile = '기록/임시0.md';
+const reelFile = '릴/임시0.md';
+
+describe('통과해야 하는 입력', () => {
+  test('최소 필름 문서와 릴은 진단이 없다', () => {
+    expect(one()).toEqual([]);
+  });
+
+  test('열람구간 2307-2366은 60개로 통과한다', () => {
+    expect(one({ 열람구간: '2307-2366' })).toEqual([]);
+  });
+
+  test('전산 문서는 필름 칸을 요구하지 않는다', () => {
+    const text = doc({ 보존: '전산', 릴: null, 프레임: null, 전산입력: null, 열람구간: null }, ['# 임시']).text;
+    expect(check([text], [])).toEqual([]);
+  });
+
+  test('필름 전용 문서는 전산입력이 없어도 통과한다', () => {
+    expect(one({ 보존: '필름 전용', 전산입력: null })).toEqual([]);
+  });
+
+  test('시작 프레임이 열람구간 안이면 통과한다', () => {
+    expect(one({ 열람기: '{시작프레임: 2310}' })).toEqual([]);
+  });
+
+  test('예시 기록과 릴은 진단이 없다', async () => {
+    const record = await readFile('content/_예시/DOC-1-1 본국 개요.md', 'utf8');
+    const reel = await readFile('content/_예시/R-0147.md', 'utf8');
+    expect(check([record], [reel])).toEqual([]);
+  });
+
+  test('검열 색인의 문서는 기록 파일이 없어도 된다', () => {
+    expect(check([], [reelText(['2301-2332 | TMP-0 | 검열'])])).toEqual([]);
+  });
+
+  test('기록이 선언한 범위 안에 @프레임이 없는 번호가 있어도 오류가 아니다', () => {
+    expect(one({}, ['@프레임 2333 표지', '# 임시'])).toEqual([]);
+  });
+});
+
+describe('문서 정보 검사', () => {
+  type Row = [string, Over, string, string | 'head', string];
+  test.each<Row>([
+    ['제목 누락', { 제목: null }, 'MISSING_FIELD', 'head', "'제목'"],
+    ['분류 누락', { 분류: null }, 'MISSING_FIELD', 'head', "'분류'"],
+    ['등록일 누락', { 등록일: null }, 'MISSING_FIELD', 'head', "'등록일'"],
+    ['패턴 누락', { 패턴: null }, 'MISSING_FIELD', 'head', "'패턴'"],
+    ['보존 누락(필름 문서)', { 보존: null }, 'MISSING_FIELD', 'head', "'보존'"],
+    ['릴 누락(필름 문서)', { 릴: null }, 'MISSING_FIELD', 'head', "'릴'"],
+    ['프레임 누락(필름 문서)', { 프레임: null }, 'MISSING_FIELD', 'head', "'프레임'"],
+    ['열람구간 누락(필름 문서)', { 열람구간: null }, 'MISSING_FIELD', 'head', "'열람구간'"],
+    ['전산+필름의 전산입력 누락', { 전산입력: null }, 'MISSING_FIELD', 'head', "'전산입력'"],
+    ['없는 분류', { 분류: '없는분류' }, 'UNKNOWN_VALUE', '분류', "'분류'"],
+    ['없는 패턴', { 패턴: '없는패턴' }, 'UNKNOWN_VALUE', '패턴', "'패턴'"],
+    ['없는 보존', { 보존: '없는보존' }, 'UNKNOWN_VALUE', '보존', "'보존'"],
+    ['없는 양식', { 양식: '없는양식' }, 'UNKNOWN_VALUE', '양식', "'양식'"],
+    ['필름 전용에 전산입력', { 보존: '필름 전용' }, 'FILM_ONLY_TRANSCRIBED', '전산입력', '전산본을 만들지 않으므로'],
+    ['프레임 역전', { 프레임: '2339-2333' }, 'INVALID_RANGE', '프레임', '첫 번호가 끝 번호보다 큽니다'],
+    ['릴 총프레임 초과', { 프레임: '2395-2401' }, 'FRAME_OUT_OF_RANGE', '프레임', '총프레임 2400'],
+    ['열람구간 59개', { 열람구간: '2307-2365' }, 'WINDOW_NOT_60', '열람구간', '60프레임이어야'],
+    ['열람구간 61개', { 열람구간: '2307-2367' }, 'WINDOW_NOT_60', '열람구간', '60프레임이어야'],
+    ['전산입력이 문서 범위 밖', { 전산입력: '2333-2340' }, 'TRANSCRIBED_OUT_OF_RANGE', '전산입력', '밖입니다'],
+    ['시작 프레임이 열람구간 밖', { 열람기: '{시작프레임: 2300}' }, 'START_OUT_OF_RANGE', '열람기', '열람구간'],
+  ])('%s', (_name, over, code, where, fragment) => {
+    const { lines } = doc(over);
+    const line = where === 'head' ? 1 : lineOf(lines, where);
+    const found = one(over).filter((d) => d.code === code);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ severity: '오류', source: { file: recordFile, line } });
+    expect(found[0].message).toContain(fragment);
+  });
+
+  test('메시지 전문', () => {
+    expect(one({ 분류: '없는분류' }).filter((d) => d.code === 'UNKNOWN_VALUE')).toEqual([{
+      severity: '오류', code: 'UNKNOWN_VALUE', source: { file: recordFile, line: 4 },
+      message: "설정에 없는 '분류' 값입니다: 없는분류(쓸 수 있는 값: 사상체, 사건기록, 연구기록, 탐사지침, 직무 편람, 본국 안내, 공지)",
+    }]);
+    expect(one({ 제목: null })).toEqual([{
+      severity: '오류', code: 'MISSING_FIELD', source: { file: recordFile, line: 1 },
+      message: "문서 정보에 '제목' 칸이 없습니다",
+    }]);
+  });
+
+  test('필름 전용 문서에서 전산입력 누락 오류는 나오지 않는다', () => {
+    expect(one({ 보존: '필름 전용' }).map((d) => d.code)).toEqual(['FILM_ONLY_TRANSCRIBED']);
+  });
+
+  test('겹치는 문서번호는 뒤의 파일에서 오류다', () => {
+    const a = doc().text;
+    const b = doc({ 프레임: '2340-2345', 전산입력: '2340-2341' }).text;
+    const found = check([a, b], [reelText(baseRows)]).filter((d) => d.code === 'DUPLICATE_ID');
+    expect(found).toEqual([expect.objectContaining({ source: { file: '기록/임시1.md', line: 2 } })]);
+    expect(found[0].message).toBe('문서번호가 겹칩니다: TMP-2');
+  });
+
+  test('같은 릴에서 프레임이 겹치는 문서는 뒤의 문서 프레임 줄에서 오류다', () => {
+    const a = doc().text;
+    const b = doc({ 문서번호: 'TMP-3', 프레임: '2339-2345', 전산입력: '2340-2341' });
+    const found = check([a, b.text], [reelText([...baseRows, '2339-2345 | TMP-3'])])
+      .filter((d) => d.code === 'OVERLAPPING_FRAME' && d.source.file === recordFile.replace('0', '1'));
+    expect(found).toEqual([{ severity: '오류', code: 'OVERLAPPING_FRAME',
+      source: { file: '기록/임시1.md', line: lineOf(b.lines, '프레임') },
+      message: "'프레임' 2339-2345이(가) 문서 TMP-2의 2333-2339와 겹칩니다" }]);
+  });
+});
+
+describe('@프레임 검사', () => {
+  test.each([
+    ['@프레임 2332', 2332],
+    ['@프레임 2340', 2340],
+  ])('%s은 기록의 프레임 범위 밖이면 그 줄에서 오류다', (marker, number) => {
+    const body = ['@프레임 2333 표지', '# 임시', marker, '임시 본문'];
+    const { lines } = doc({}, body);
+    const found = one({}, body).filter((d) => d.code === 'FRAME_OUT_OF_RECORD_RANGE');
+    expect(found).toEqual([{ severity: '오류', code: 'FRAME_OUT_OF_RECORD_RANGE',
+      source: { file: recordFile, line: lineOf(lines, marker) },
+      message: `@프레임 ${number}이(가) 문서의 '프레임' 2333-2339 밖입니다` }]);
+  });
+
+  test('@프레임 2335 다음 @프레임 2334는 뒤의 줄에서 오류다', () => {
+    const body = ['@프레임 2335', '임시 본문', '@프레임 2334', '임시 본문'];
+    const { lines } = doc({}, body);
+    expect(one({}, body)).toEqual([{ severity: '오류', code: 'FRAME_REVERSED',
+      source: { file: recordFile, line: lineOf(lines, '@프레임 2334') },
+      message: '@프레임 2334이(가) 앞의 @프레임 2335보다 작습니다' }]);
+  });
+
+  test('같은 번호를 두 번 쓰면 뒤의 줄에서 오류다', () => {
+    const body = ['@프레임 2334', '임시 본문', '@프레임 2334', '임시 본문'];
+    const { lines } = doc({}, body);
+    expect(one({}, body)).toEqual([expect.objectContaining({ code: 'OVERLAPPING_FRAME',
+      source: { file: recordFile, line: lineOf(lines, '@프레임 2334') + 2 } })]);
+  });
+});
+
+describe('릴 색인 검사', () => {
+  test.each([
+    ['색인 범위 역전', [...baseRows, '2339-2333 | TMP-9 | 검열'], 'INVALID_RANGE', 11],
+    ['색인 범위 중복', [...baseRows, '2335-2340 | TMP-9 | 검열'], 'OVERLAPPING_FRAME', 11],
+    ['색인이 총프레임 초과', [...baseRows, '2395-2401 | TMP-9 | 검열'], 'FRAME_OUT_OF_RANGE', 11],
+  ])('%s은 뒤에서 충돌한 줄에서 오류다', (_name, rows, code, line) => {
+    const found = one({}, baseBody, rows);
+    expect(found).toEqual([expect.objectContaining({ code, severity: '오류', source: { file: reelFile, line } })]);
+  });
+
+  test('메시지 전문', () => {
+    expect(one({}, baseBody, [...baseRows, '2335-2340 | TMP-9 | 검열'])[0].message)
+      .toBe('색인 2335-2340이(가) 앞의 2333-2339와 겹칩니다');
+  });
+
+  test('색인과 기록의 범위가 다르면 기록의 프레임 칸 줄에서 오류다', () => {
+    const { lines } = doc();
+    expect(one({}, baseBody, ['2333-2338 | TMP-2'])).toEqual([{ severity: '오류', code: 'INDEX_MISMATCH',
+      source: { file: recordFile, line: lineOf(lines, '프레임') },
+      message: '릴 R-0001의 색인은 TMP-2를 2333-2338로 적었지만 기록은 R-0001 2333-2339입니다' }]);
+  });
+
+  test('색인에 적힌 검열 없는 문서의 기록이 없으면 색인 줄에서 오류다', () => {
+    expect(check([], [reelText(['2333-2339 | TMP-8'])])).toEqual([{ severity: '오류', code: 'INDEX_MISMATCH',
+      source: { file: reelFile, line: 10 }, message: '색인의 문서 TMP-8이(가) 없습니다' }]);
+  });
+
+  test('릴을 가진 기록이 그 릴의 색인에 없으면 오류다', () => {
+    const { lines } = doc();
+    expect(one({}, baseBody, ['2301-2332 | TMP-0 | 검열'])).toEqual([expect.objectContaining({
+      code: 'INDEX_MISMATCH', source: { file: recordFile, line: lineOf(lines, '프레임') } })]);
+  });
+
+  test('미색인·광도 번호는 총프레임 안이어야 하고 색인 범위와 겹치지 않는다', () => {
+    const reel = [...reelHead, '## 색인', '2333-2339 | TMP-2', '',
+      '## 미색인 2401', '임시 본문', '', '## 미색인 2335', '임시 본문', '',
+      '## 가림판 아래 광도', '2402 | 3', '2340 | 1', '2340 | 2'].join('\n');
+    const found = check([doc().text], [reel]).map((d) => [d.code, d.source.line]);
+    expect(found).toEqual([['FRAME_OUT_OF_RANGE', 12], ['OVERLAPPING_FRAME', 15],
+      ['FRAME_OUT_OF_RANGE', 19], ['OVERLAPPING_FRAME', 21]]);
+  });
+
+  test('릴번호가 겹치면 뒤의 릴에서 오류다', () => {
+    expect(check([], [reelText([]), reelText([])])).toEqual([expect.objectContaining({
+      code: 'DUPLICATE_ID', source: { file: '릴/임시1.md', line: 1 } })]);
+  });
+});
+
+describe('도판 검사', () => {
+  const body = (src: string) => ['@프레임 2334', `![임시 캡션](${src})`];
+
+  test('없는 파일은 도판 줄에서 오류이고 정리한 경로로 조회한다', () => {
+    const exists = vi.fn(() => false);
+    const { lines } = doc({}, body('도판/없는.svg'));
+    expect(check([doc({}, body('도판/없는.svg')).text], [reelText(baseRows)], exists)).toEqual([{
+      severity: '오류', code: 'MISSING_ASSET', source: { file: recordFile, line: lineOf(lines, '![임시 캡션](도판/없는.svg)') },
+      message: '도판 파일이 없습니다: 도판/없는.svg' }]);
+    expect(exists).toHaveBeenCalledWith('도판/없는.svg');
+  });
+
+  test('있는 파일은 통과한다', () => {
+    const exists = (path: string) => path === '도판/있는.svg';
+    expect(check([doc({}, body('도판/./있는.svg')).text], [reelText(baseRows)], exists)).toEqual([]);
+  });
+
+  test.each(['../밖.svg', '도판/../밖.svg', '/절대.svg', 'C:/밖.svg', '도판\\a.svg', '다른/a.svg'])(
+    '도판 폴더 밖 경로 %s는 파일 조회 없이 오류다', (src) => {
+      const exists = vi.fn(() => true);
+      const found = check([doc({}, body(src)).text], [reelText(baseRows)], exists);
+      expect(found).toEqual([expect.objectContaining({ code: 'MISSING_ASSET',
+        message: `도판은 '도판/' 폴더 안의 파일이어야 합니다: ${src}` })]);
+      expect(exists).not.toHaveBeenCalled();
+    });
+
+  test(':::로 감싼 도판과 통째 이미지도 검사한다', () => {
+    const text = doc({}, ['@프레임 2333 이미지=도판/a.svg', '@프레임 2334', '::: 필름만', '![임시](도판/b.svg)', ':::']).text;
+    const found = check([text], [reelText(baseRows)], () => false).map((d) => d.code);
+    expect(found).toEqual(['MISSING_ASSET', 'MISSING_ASSET']);
+  });
+});
