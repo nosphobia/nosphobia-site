@@ -75,28 +75,40 @@ export async function writeOutputs(bundle: SourceBundle, result: CompileResult, 
   const root = checkOutputRoot(outputRoot, bundle.root);
   await clearOutputs(root);
   if (!result.canPublish) throw new OutputBlockedError();
-  const pub = join(root, '공개');
-  const prot = join(root, '보호');
-  await mkdir(pub, { recursive: true });
-  await mkdir(prot, { recursive: true });
-  await writeJson(join(pub, '목록.json'), result.data);
-  await writeJson(join(pub, '자산.json'), await copyAssets(bundle, publicImages(result.data), pub));
-  await writeJson(join(prot, '조각.json'), result.protected);
-  await writeJson(join(prot, '자산.json'), await copyAssets(bundle, protectedImages(result.protected), prot));
+  try {
+    const pub = join(root, '공개');
+    const prot = join(root, '보호');
+    await mkdir(pub, { recursive: true });
+    await mkdir(prot, { recursive: true });
+    await writeJson(join(pub, '목록.json'), result.data);
+    await writeJson(join(pub, '자산.json'), await copyAssets(bundle, publicImages(result.data), pub));
+    await writeJson(join(prot, '조각.json'), result.protected);
+    await writeJson(join(prot, '자산.json'), await copyAssets(bundle, protectedImages(result.protected), prot));
+  } catch (cause) {
+    // 쓰다 만 출력이 남아 빌드에 쓰이지 않게 한다.
+    await clearOutputs(root);
+    throw cause;
+  }
 }
 
 /** 입력을 읽고 변환해 출력한다. 입력 읽기 실패 때도 이전 공개 출력을 지우고 다시 던진다. */
 export async function runConversion(options: {
   inputRoot: string; outputRoot: string; mode: 'publish' | 'preview';
 }): Promise<CompileResult> {
+  // 미리보기는 초안·예시를 포함하므로 사이트 빌드가 읽는 출력에 쓰면 안 된다.
+  if (options.mode !== 'publish') {
+    throw new Error('미리보기 모드는 공개 출력을 만들 수 없습니다(공개 변환은 publish만 가능)');
+  }
+  const root = checkOutputRoot(options.outputRoot, options.inputRoot);
   let bundle: SourceBundle;
+  let result: CompileResult;
   try {
-    bundle = await readSources(options.inputRoot, options.mode === 'preview');
+    bundle = await readSources(options.inputRoot, false);
+    result = compileProject(bundle, options.mode);
   } catch (cause) {
-    await clearOutputs(checkOutputRoot(options.outputRoot, options.inputRoot));
+    await clearOutputs(root);
     throw cause;
   }
-  const result = compileProject(bundle, options.mode);
   try {
     await writeOutputs(bundle, result, options.outputRoot);
   } catch (cause) {
@@ -104,4 +116,3 @@ export async function runConversion(options: {
   }
   return result;
 }
-

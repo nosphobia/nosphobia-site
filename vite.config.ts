@@ -7,5 +7,5 @@ const outputRoot = resolve(process.env.NOSPHOBIA_OUTPUT_ROOT ?? '생성');
 export default defineConfig({
   plugins: [react(), publicDataPlugin(outputRoot)],
   publicDir: false,
-  build: { sourcemap: true, outDir: process.env.NOSPHOBIA_DIST_ROOT ?? 'dist', emptyOutDir: true },
+  build: { sourcemap: true, outDir: process.env.NOSPHOBIA_DIST_ROOT ?? 'dist' },
 });

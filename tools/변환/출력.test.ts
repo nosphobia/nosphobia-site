@@ -166,6 +166,39 @@ describe('runConversion', () => {
   });
 });
 
+describe('실패 뒤 출력 정리', () => {
+  test('목록을 쓴 뒤 도판 경로 오류가 나면 반쯤 쓴 공개 출력을 남기지 않는다', async () => {
+    const tempRoot = await tmp();
+    const root = join(tempRoot, '입력');
+    await mkdir(root, { recursive: true });
+    const out = join(tempRoot, '생성');
+    const escaping = { meta: {}, source: at, frames: [],
+      digital: [{ kind: 'image', src: '도판/../../밖.svg', caption: '', source: at }] } as unknown as RecordData;
+    await expect(writeOutputs({ root, config: { path: '설정.yaml', text: '' }, files: [],
+      assets: ['도판/../../밖.svg'] },
+    { data: { records: [escaping], reels: [] }, protected: {}, entries: [], diagnostics: [], canPublish: true },
+    out)).rejects.toThrow('허용 범위');
+    expect(await exists(join(out, '공개'))).toBe(false);
+    expect(await exists(join(out, '보호'))).toBe(false);
+  });
+
+  test('설정이 깨져도 이전 공개 출력이 남지 않는다', async () => {
+    const { input, output } = await makeInput(goodFiles());
+    const options = { inputRoot: input, outputRoot: output, mode: 'publish' as const };
+    await runConversion(options);
+    await writeFile(join(input, '설정.yaml'), 'a: [');
+    expect((await runConversion(options)).canPublish).toBe(false);
+    expect(await exists(join(output, '공개', '목록.json'))).toBe(false);
+  });
+
+  test('미리보기 모드로는 공개 출력을 만들지 않는다', async () => {
+    const { input, output } = await makeInput(goodFiles());
+    await expect(runConversion({ inputRoot: input, outputRoot: output, mode: 'preview' }))
+      .rejects.toThrow('미리보기');
+    expect(await exists(join(output, '공개'))).toBe(false);
+  });
+});
+
 describe('cli', () => {
   const script = join(repo, 'tools', '변환', 'cli.ts');
   const cli = (args: string[], env: Record<string, string>) =>
