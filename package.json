@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "변환": "node tools/변환/cli.ts",
+    "미리보기": "node tools/미리보기/cli.ts",
     "prebuild": "npm run 변환",
     "build": "npm run typecheck && vite build"
   },
