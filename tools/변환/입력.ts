@@ -58,11 +58,12 @@ export function readFrontMatter(file: SourceFile): ParseResult<FrontMatter> {
   return { value: { fields, body }, diagnostics: [] };
 }
 
-/** 문서 정보의 문서번호·릴·연출로 파일 종류를 구별한다. 하나만 있어야 종류가 정해진다. */
+/** 문서 정보로 파일 종류를 구별한다. 연출은 문서번호·릴과 함께 쓸 수 없고, 필름 기록은 '릴' 칸도 가진다. */
 export function classifyFrontMatter(fm: FrontMatter): 'record' | 'reel' | 'event' | 'unknown' {
-  const kinds = ([['문서번호', 'record'], ['릴', 'reel'], ['연출', 'event']] as const)
-    .filter(([key]) => key in fm.fields);
-  return kinds.length === 1 ? kinds[0][1] : 'unknown';
+  const has = (key: string) => key in fm.fields;
+  if (has('연출')) return has('문서번호') || has('릴') ? 'unknown' : 'event';
+  if (has('문서번호')) return 'record';
+  return has('릴') ? 'reel' : 'unknown';
 }
 
 const stringList = (value: unknown): string[] | undefined =>

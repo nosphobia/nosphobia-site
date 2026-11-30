@@ -54,7 +54,9 @@ describe('readFrontMatter', () => {
     expect(kind('---\n릴: R-1\n---\n')).toBe('reel');
     expect(kind('---\n연출: X\n---\n')).toBe('event');
     expect(kind('---\n제목: X\n---\n')).toBe('unknown');
-    expect(kind('---\n문서번호: A\n릴: R\n---\n')).toBe('unknown');
+    expect(kind('---\n문서번호: A\n릴: R\n---\n')).toBe('record'); // 필름 기록은 '릴' 칸도 가진다
+    expect(kind('---\n연출: X\n문서번호: A\n---\n')).toBe('unknown');
+    expect(kind('---\n연출: X\n릴: R\n---\n')).toBe('unknown');
   });
 });
 
