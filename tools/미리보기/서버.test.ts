@@ -2,6 +2,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { compileProject } from '../변환/변환.ts';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { createServer } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -116,6 +117,35 @@ describe('snapshot 만들기', () => {
     const noConfig = await buildSnapshot(empty, 1);
     expect(noConfig.result.diagnostics[0]).toMatchObject({ code: 'PREVIEW_CONFIG_MISSING' });
     expect(noConfig.result.canPublish).toBe(false);
+  });
+});
+
+describe('변환 중 예외', () => {
+  test('변환이 던져도 진단 snapshot을 배포하고 다음 저장에서 계속 동작한다', async () => {
+    const root = await tempRoot(baseFiles());
+    const published: PreviewSnapshot[] = [];
+    let fail = true;
+    const controller = createPreviewController({
+      root,
+      build: (r, rev) => buildSnapshot(r, rev, (bundle, mode) => {
+        if (fail) throw new Error('임시 시험 예외');
+        return compileProject(bundle, mode);
+      }),
+      onPublish: (s) => published.push(s),
+    });
+    await controller.refresh();
+    expect(published).toHaveLength(1);
+    expect(published[0].result.diagnostics[0]).toMatchObject({ severity: '오류', code: 'PREVIEW_CONVERT_FAILED' });
+    expect(published[0].result.data.records).toEqual([]);
+    fail = false;
+    await controller.refresh();
+    expect(published).toHaveLength(2);
+    expect(published[1].revision).toBeGreaterThan(published[0].revision);
+    expect(errorCount(published[1])).toBe(0);
+    // build 자체가 던져도 refresh는 거절되지 않는다.
+    const throwing = createPreviewController({ root, build: async () => { throw new Error('임시'); }, onPublish: (s) => published.push(s) });
+    await expect(throwing.refresh()).resolves.toBeUndefined();
+    expect(published.at(-1)!.result.diagnostics[0].code).toBe('PREVIEW_CONVERT_FAILED');
   });
 });
 

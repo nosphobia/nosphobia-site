@@ -60,8 +60,13 @@ function referencedImages(result: CompileResult): Set<string> {
   return found;
 }
 
+const convertFailure = (root: string, cause: unknown) => failure(root, 'PREVIEW_CONVERT_FAILED',
+  `원고를 변환하다 오류가 났습니다: ${cause instanceof Error ? cause.message : String(cause)}`);
+
 /** 입력 루트를 읽어 미리보기 모드로 변환한다. 읽기 실패는 진단이 되고 던지지 않는다. */
-export async function buildSnapshot(root: string, revision: number): Promise<PreviewSnapshot> {
+export async function buildSnapshot(
+  root: string, revision: number, compile: typeof compileProject = compileProject,
+): Promise<PreviewSnapshot> {
   let bundle;
   try {
     bundle = await readSources(root, true);
@@ -78,13 +83,18 @@ export async function buildSnapshot(root: string, revision: number): Promise<Pre
     }
     return { result, assetUrls: {}, sources: [], revision };
   }
-  const result = compileProject(bundle, 'preview');
-  const available = new Set(bundle.assets);
+  let result: CompileResult;
   const assetUrls: Record<string, string> = {};
-  for (const src of referencedImages(result)) {
-    if (available.has(src)) {
-      assetUrls[src] = `/__preview/asset?key=${encodeURIComponent(src)}&rev=${revision}`;
+  try {
+    result = compile(bundle, 'preview');
+    const available = new Set(bundle.assets);
+    for (const src of referencedImages(result)) {
+      if (available.has(src)) {
+        assetUrls[src] = `/__preview/asset?key=${encodeURIComponent(src)}&rev=${revision}`;
+      }
     }
+  } catch (cause) {
+    return { result: convertFailure(root, cause), assetUrls: {}, sources: [], revision };
   }
   const sources = [bundle.config, ...bundle.files].map(({ path, text }) => ({ path, text }));
   return { result, assetUrls, sources, revision };
@@ -108,7 +118,13 @@ export function createPreviewController(options: {
   const loop = async () => {
     do {
       pending = false;
-      const snapshot = await build(options.root, ++revision);
+      const next = ++revision;
+      let snapshot: PreviewSnapshot;
+      try {
+        snapshot = await build(options.root, next);
+      } catch (cause) {
+        snapshot = { result: convertFailure(options.root, cause), assetUrls: {}, sources: [], revision: next };
+      }
       if (pending) continue;
       current = snapshot;
       options.onPublish?.(snapshot);
@@ -117,7 +133,8 @@ export function createPreviewController(options: {
   /** 다시 읽기를 요청한다. 반환된 약속은 요청 시점 이후의 최신 snapshot이 나오면 끝난다. */
   const refresh = () => {
     pending = true;
-    if (!running) running = loop().finally(() => { running = undefined; });
+    // 한 번의 실패가 감시 전체를 죽이지 않도록 refresh는 거절되지 않는다.
+    if (!running) running = loop().catch(() => undefined).finally(() => { running = undefined; });
     return running;
   };
   const ready = () => (current ? Promise.resolve(current) : refresh().then(() => current!));
