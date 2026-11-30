@@ -29,7 +29,36 @@ function Piece({ part }: { part: Inline }) {
   );
 }
 
-const CHAPTER_DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const plain = (parts: Inline[]): string =>
+  parts.map((p) => (p.kind === 'text' ? p.text : p.kind === 'bold' ? plain(p.parts) : '█')).join('');
+
+// 도장: █ = 검열된 날인, 두 글자 이상 = 네모 도장, 한 글자 = 둥근 도장.
+function Stamp({ stamp }: { stamp: Inline[] }) {
+  if (stamp.length === 1 && stamp[0].kind === 'redaction') {
+    return <span className="st-x" aria-label="날인 검열됨"><span className="st" aria-hidden="true">□</span></span>;
+  }
+  const length = Array.from(plain(stamp)).length;
+  if (length === 0) return null;
+  return <span className={length >= 2 ? 'st sq' : 'st'}><FilmInline parts={stamp} /></span>;
+}
+
+// 결재란(원판 243–252줄). 표지와 본문 프레임이 같이 쓴다.
+export function ApprovalTable({ block }: { block: Extract<Block, { kind: 'approval' }> }) {
+  return (
+    <div className="gy">
+      <table className="t-gy" aria-label="결재란"><tbody>
+        <tr><th rowSpan={2} className="side">결<br />재</th>{block.columns.map((c, i) => <th key={i}>{c.label}</th>)}</tr>
+        <tr>
+          {block.columns.map((c, i) => (
+            <td key={i}><span className="gc"><Stamp stamp={c.stamp} /><span className="gd">{c.date}</span></span></td>
+          ))}
+        </tr>
+      </tbody></table>
+    </div>
+  );
+}
+
+const CHAPTER_DIGITS =['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 // 원고에 적힌 로마 숫자(1–12) → 第 一 章 … 第 十 二 章
 const chapterMark = (roman: number) =>
   `第 ${roman <= 10 ? CHAPTER_DIGITS[roman] : `十 ${CHAPTER_DIGITS[roman - 10]}`} 章`;
@@ -66,8 +95,11 @@ export function FilmBlock({ block, assetUrls }: { block: Block; assetUrls: Recor
           {block.caption && <figcaption>{block.caption}</figcaption>}
         </figure>
       );
-    // title·approval은 표지가 그린다. protected(음화 메모)는 미리보기 오버레이가 그린다.
-    // deletion은 원판에 필름 마크업이 없어 그리지 않는다(보고의 미결 사항).
+    case 'approval': return <ApprovalTable block={block} />;
+    case 'deletion':
+      // 임시 필름 마크업: 원판에 블록 단위 테이프가 없다. 아래 글자는 넣지 않는다.
+      return <div className="deletion-block"><span className="mk" aria-label="가림" style={{ width: '100%' }} /></div>;
+    // title은 표지가 그린다. protected(음화 메모)는 미리보기 오버레이가 그린다.
     default: return null;
   }
 }

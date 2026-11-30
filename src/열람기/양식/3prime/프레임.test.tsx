@@ -133,6 +133,25 @@ describe('본문 프레임', () => {
     for (const absent of ['hole', 'cls', 'pno', 'figure']) expect(fullHtml).not.toContain(absent);
   });
 
+  test('데이터 말소는 아래 글자 없는 임시 블록 테이프로 그린다', () => {
+    const html = render(body([{ kind: 'deletion', source: src }]));
+    expect(html).toContain('<span class="cls t">對外秘</span>'
+      + '<div class="deletion-block"><span class="mk" aria-label="가림" style="width:100%"></span></div>');
+  });
+
+  test('본문 프레임의 결재란도 표지와 같은 .gy > table.t-gy 원판 마크업을 쓴다', () => {
+    const html = render(body([{ kind: 'approval', source: src, columns: [
+      { label: '담당', stamp: [{ kind: 'redaction', count: 1 }], date: '87.6.1' },
+      { label: '국장', stamp: [t('局長')], date: '87.6.2' },
+    ] }]));
+    expect(html).toContain('<span class="cls t">對外秘</span><div class="gy"><table class="t-gy" aria-label="결재란"><tbody>'
+      + '<tr><th rowSpan="2" class="side">결<br/>재</th><th>담당</th><th>국장</th></tr><tr>'
+      + '<td><span class="gc"><span class="st-x" aria-label="날인 검열됨"><span class="st" aria-hidden="true">□</span></span>'
+      + '<span class="gd">87.6.1</span></span></td>'
+      + '<td><span class="gc"><span class="st sq">局長</span><span class="gd">87.6.2</span></span></td>'
+      + '</tr></tbody></table></div>');
+  });
+
   test('쪽번호는 문서 첫 프레임과 표지 유무를 따르고, 미색인에는 없다', () => {
     const cover: Frame = { number: 2333, kind: '표지', source: src, cover: {}, blocks: [] };
     const second = body([], 2334);
@@ -195,6 +214,15 @@ describe('표지', () => {
     for (const absent of ['<h1>', 'class="yr"', 'class="bot"', 'pno']) expect(html).not.toContain(absent);
     expect(html).toContain('<svg class="crest"');
   });
+
+  test('표지의 일반 메모는 같은 .pen 마크업·위치로 cls b 앞에 그린다', () => {
+    const frame: Frame = { number: 2333, kind: '표지', source: src, cover: {},
+      blocks: [{ kind: 'memo', position: '왼쪽아래', parts: [t('임시\n메모')], source: src }] };
+    const html = render(frame);
+    expect(html).toContain('<div class="pen" style="left:64px;bottom:150px">임시<br/>메모</div>'
+      + '<span class="cls b">對外秘</span></div>');
+    expect(html).toContain('<div class="paper cover">');
+  });
 });
 
 test('예시 원고의 필름 면은 필름 판을 쓰고 보호 내용을 담지 않는다', async () => {
@@ -206,6 +234,8 @@ test('예시 원고의 필름 면은 필름 판을 쓰고 보호 내용을 담�
   expect(html).not.toContain('기록보존과');
   expect(html).not.toContain('이 부서는 왜 지웠나');
   expect(html).toContain('<h2 class="ch"><small>第 二 章</small>Ⅱ. 조직</h2>');
+  const frame2335 = render(record.frames.find(f => f.number === 2335)!, record);
+  expect(frame2335).toContain('<div class="deletion-block"><span class="mk" aria-label="가림" style="width:100%"></span></div>');
 });
 
 describe('양식 CSS', () => {
@@ -234,6 +264,8 @@ describe('양식 CSS', () => {
     const rest = css.slice(css.indexOf(end) + end.length);
     expect(rest).toContain('.mf-wrap .mf-frame{position:relative;width:720px}');
     expect(rest).toContain('.mf-wrap .full-image > img{display:block;width:100%;height:100%;object-fit:contain}');
+    expect(rest).toContain('.mf-wrap .deletion-block{margin:10px 0 12px}');
+    expect(rest).toContain('.mf-wrap .deletion-block .mk{display:block;height:1.4em}');
     expect(rest).not.toMatch(/filter|text-shadow|transform|nth-child/);
   });
 

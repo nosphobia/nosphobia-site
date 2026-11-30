@@ -1,5 +1,5 @@
 import type { Block, Frame, Inline, RecordData } from '../../../공통/문서데이터.ts';
-import { FilmInline } from './블록.tsx';
+import { ApprovalTable, FilmBlock, FilmInline } from './블록.tsx';
 
 type Approval = Extract<Block, { kind: 'approval' }>;
 
@@ -15,34 +15,6 @@ function spaced(parts: Inline[]): Inline[] {
     p.kind === 'text' ? { kind: 'text', text: Array.from(p.text.replace(/\s/gu, '')).join(' ') }
       : p.kind === 'bold' ? { kind: 'bold', parts: spaced(p.parts) }
       : p);
-}
-
-const plain = (parts: Inline[]): string =>
-  parts.map((p) => (p.kind === 'text' ? p.text : p.kind === 'bold' ? plain(p.parts) : '█')).join('');
-
-// 도장: █ = 검열된 날인, 두 글자 이상 = 네모 도장, 한 글자 = 둥근 도장.
-function Stamp({ stamp }: { stamp: Inline[] }) {
-  if (stamp.length === 1 && stamp[0].kind === 'redaction') {
-    return <span className="st-x" aria-label="날인 검열됨"><span className="st" aria-hidden="true">□</span></span>;
-  }
-  const length = Array.from(plain(stamp)).length;
-  if (length === 0) return null;
-  return <span className={length >= 2 ? 'st sq' : 'st'}><FilmInline parts={stamp} /></span>;
-}
-
-function ApprovalTable({ block }: { block: Approval }) {
-  return (
-    <div className="gy">
-      <table className="t-gy" aria-label="결재란"><tbody>
-        <tr><th rowSpan={2} className="side">결<br />재</th>{block.columns.map((c, i) => <th key={i}>{c.label}</th>)}</tr>
-        <tr>
-          {block.columns.map((c, i) => (
-            <td key={i}><span className="gc"><Stamp stamp={c.stamp} /><span className="gd">{c.date}</span></span></td>
-          ))}
-        </tr>
-      </tbody></table>
-    </div>
-  );
 }
 
 export function FilmCover({ record, frame }: { record?: RecordData; frame: Frame }) {
@@ -84,6 +56,7 @@ export function FilmCover({ record, frame }: { record?: RecordData; frame: Frame
           )}
         </div>
       )}
+      {frame.blocks.filter((b) => b.kind === 'memo').map((b, i) => <FilmBlock key={i} block={b} assetUrls={{}} />)}
       <span className="cls b">對外秘</span>
     </div>
   );
