@@ -19,13 +19,14 @@ export function parseTriggerValue(value: string, source: Source):
   for (let i = 0; i < words.length; i++) {
     if (words[i].startsWith('DOC-')) documents.push(words[i]);
     else if (words[i] === '프레임' && /^\d+$/u.test(words[i + 1] ?? '')) {
-      nameWords.push(words[i]);
+      if (frames.length === 0) nameWords.push(words[i]); // 표지 낱말은 한 번만 이름에 남긴다
       frames.push(Number(words[++i]));
     } else nameWords.push(words[i]);
   }
   const name = nameWords.join(' ');
   const fail = (code: string, message: string) => ({ diagnostics: [error(source, code, message)] });
 
+  if (frames.length >= 2) return fail('INVALID_TRIGGER_ARGUMENTS', `계기 인자가 맞지 않습니다: ${name}`);
   if (!(triggerNames as readonly string[]).includes(name)) {
     return fail('UNKNOWN_TRIGGER', `모르는 계기입니다: ${name}`);
   }

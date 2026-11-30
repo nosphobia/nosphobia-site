@@ -36,7 +36,7 @@ test.each([
   ['프레임 봄', 'INVALID_TRIGGER_ARGUMENTS', '계기 인자가 맞지 않습니다: 프레임 봄'],
   ['DOC-1-1 프레임 2335 봄', 'INVALID_TRIGGER_ARGUMENTS', '계기 인자가 맞지 않습니다: 프레임 봄'],
   ['DOC-1-1 DOC-1-2 끝까지 읽음', 'INVALID_TRIGGER_ARGUMENTS', '계기 인자가 맞지 않습니다: 끝까지 읽음'],
-  ['프레임 1 프레임 2 봄', 'UNKNOWN_TRIGGER', '모르는 계기입니다: 프레임 프레임 봄'],
+  ['프레임 1 프레임 2 봄', 'INVALID_TRIGGER_ARGUMENTS', '계기 인자가 맞지 않습니다: 프레임 봄'],
   ['DOC-1-1 끝까지 읽음 어쩌면', 'UNKNOWN_TRIGGER', '모르는 계기입니다: 끝까지 읽음 어쩌면'],
   ['DOC-1-1 몰래 읽음', 'UNKNOWN_TRIGGER', '모르는 계기입니다: 몰래 읽음'],
   ['다른 연출이 끝남', 'UNSUPPORTED_TRIGGER_FORM', '아직 지원하지 않는 계기 형식입니다: 다른 연출이 끝남'],
