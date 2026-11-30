@@ -189,6 +189,21 @@ describe('@프레임 검사', () => {
     expect(one({}, body)).toEqual([expect.objectContaining({ code: 'OVERLAPPING_FRAME',
       source: { file: recordFile, line: lineOf(lines, '@프레임 2334') + 2 } })]);
   });
+
+  test('필름 문서에서 첫 @프레임 앞의 블록은 블록마다 그 줄에서 오류다', () => {
+    const body = ['# 앞 제목 임시', '', '앞 문단 임시', '', '@프레임 2333 표지', '# 임시'];
+    const { lines } = doc({}, body);
+    const message = '필름 문서의 본문은 @프레임 아래에 있어야 합니다';
+    expect(one({}, body)).toEqual([
+      { severity: '오류', code: 'BLOCK_OUTSIDE_FRAME', source: { file: recordFile, line: lineOf(lines, '# 앞 제목 임시') }, message },
+      { severity: '오류', code: 'BLOCK_OUTSIDE_FRAME', source: { file: recordFile, line: lineOf(lines, '앞 문단 임시') }, message },
+    ]);
+  });
+
+  test('전산 문서는 @프레임 없는 본문이 정상이다', () => {
+    const over = { 보존: '전산', 릴: null, 프레임: null, 전산입력: null, 열람구간: null };
+    expect(check([doc(over, ['# 임시', '임시 본문']).text], [])).toEqual([]);
+  });
 });
 
 describe('릴 색인 검사', () => {
@@ -313,6 +328,14 @@ describe('연출·관련 문서 참조 검사', () => {
     }
   });
 
+  test('제목(#)을 겨눈 바꿀 문장은 전산본에 없으므로 오류다', () => {
+    const b = [...body, '', '@프레임 2335', '# 본문 제목임시'];
+    for (const from of ['임시 시험 자료', '본문 제목임시']) {
+      const found = links([eventText(`전산본 바꾸기: DOC-2 | "${from}" → "x"`)], {}, b);
+      expect(found.map((d) => d.code)).toEqual(['REPLACEMENT_NOT_FOUND']);
+    }
+  });
+
   test('빈 바꿀 문장·없는 문서·없는 프레임·없는 관련 번호는 원본 줄에서 오류다', () => {
     const found = links([
       eventText('전산본 바꾸기: DOC-2 | "" → "x"'),
@@ -363,12 +386,13 @@ describe('digitalText', () => {
       '', '::: 필름만', '필름글', ':::', '', '::: 전산만', '전산글', ':::',
       '', '!메모 왼쪽위 | 메모글', '!메모 오른쪽위 음화 | 음화글', '[데이터 말소]',
       '', '@프레임 2338', '밖의 글'];
-    expect(text({}, b)).toBe('제목 ██\n앞 가 뒤 ██ 굵게\n둘째 줄\n전산글');
+    expect(text({}, b)).toBe('앞 가 뒤 ██ 굵게\n둘째 줄\n전산글'); // 제목은 머리글이 보여 주므로 뺀다
   });
 
   test('필름 전용은 빈 글이고, 전산 문서는 프레임 없는 본문을 쓴다', () => {
     expect(text({ 보존: '필름 전용', 전산입력: null }, body0())).toBe('');
-    expect(text({ 보존: '전산', 릴: null, 프레임: null, 전산입력: null, 열람구간: null }, ['본문 하나', '', '※ 주'])).toBe('본문 하나\n주');
+    expect(text({ 보존: '전산', 릴: null, 프레임: null, 전산입력: null, 열람구간: null },
+      ['# 전산 제목', '본문 하나', '', '※ 주'])).toBe('본문 하나\n주');
   });
   const body0 = () => ['@프레임 2333 표지', '# 임시'];
 });

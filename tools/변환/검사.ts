@@ -16,12 +16,12 @@ const inlineText = (parts: RawInline[]): string => parts.map((p): string => {
 
 function blockText(block: RawBlock): string {
   switch (block.kind) {
-    case 'title': case 'subheading': case 'paragraph': case 'note': case 'chapter':
+    case 'subheading': case 'paragraph': case 'note': case 'chapter':
       return inlineText(block.parts);
     case 'item': return `${block.label} ${inlineText(block.parts)}`;
     case 'table': return block.rows.map((row) => row.map(inlineText).join(' ')).join('\n');
     case 'only': return block.channel === '전산' ? blocksText(block.blocks) : '';
-    default: return ''; // 메모(음화 포함)·삭제·도판·결재란·끝
+    default: return ''; // 제목(머리글이 보여 줌)·메모(음화 포함)·삭제·도판·결재란·끝
   }
 }
 const blocksText = (blocks: RawBlock[]): string =>
@@ -151,6 +151,9 @@ export function validateRecords(project: ParsedProject, assetExists: (path: stri
       || preservation === '전산+필름' || preservation === '필름 전용';
     if (film) {
       for (const key of ['보존', '릴', '프레임', '열람구간']) if (!present(key)) missing(key);
+      for (const block of record.unframed) {
+        out.push(error(block.source, 'BLOCK_OUTSIDE_FRAME', '필름 문서의 본문은 @프레임 아래에 있어야 합니다'));
+      }
       if (preservation === '전산+필름' && !present('전산입력')) missing('전산입력');
       if (preservation === '필름 전용' && present('전산입력')) {
         out.push(error(at('전산입력'), 'FILM_ONLY_TRANSCRIBED',
