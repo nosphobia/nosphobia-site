@@ -15,14 +15,22 @@ export const isExample = (file: string) => file.startsWith('_예시/');
 export const isExcludedRecord = (record: ParsedRecord) =>
   isExample(record.source.file) || record.meta.status === '초안';
 
-/** 내용과 무관한 일련번호로 보호 자리를 만든다. 호출 순서가 곧 번호 순서다. */
+/**
+ * 내용과 무관한 일련번호로 보호 자리를 만든다. 공개 데이터에 자리가 남는 것(now)이 호출 순서대로 먼저
+ * 번호를 받고, 보호값 안에만 있는 것(later)은 finish()에서 그 뒤 번호를 받는다. 그래서 숨은 내용의
+ * 개수가 공개 번호를 밀지 않고, 공개 번호는 p000001부터 빈틈없이 이어진다.
+ */
 function createProtector(store: ProtectedStore) {
   let next = 1;
-  return (value: ProtectedValue): ProtectedRef => {
-    const key = `p${String(next++).padStart(6, '0')}`;
-    store[key] = value;
-    return { 보호: key };
+  const deferred: [ProtectedRef, ProtectedValue][] = [];
+  const assign = (ref: ProtectedRef, value: ProtectedValue) => {
+    ref.보호 = `p${String(next++).padStart(6, '0')}`;
+    store[ref.보호] = value;
   };
+  const now: Protect = (value) => { const ref = { 보호: '' }; assign(ref, value); return ref; };
+  const later: Protect = (value) => { const ref = { 보호: '' }; deferred.push([ref, value]); return ref; };
+  const finish = () => { for (const [ref, value] of deferred) assign(ref, value); };
+  return { now, later, finish };
 }
 
 const pad = (n: number) => String(n).padStart(4, '0');
@@ -188,15 +196,15 @@ function splitRecord(record: ParsedRecord, protect: Protect): RecordData {
   };
 }
 
-/** 1부터 총프레임까지의 공개 상태. 미색인 내용과 광도는 보호 저장소에만 둔다. */
-function splitReel(reel: ParsedReel, protect: Protect): ReelData {
+/** 1부터 총프레임까지의 공개 상태. 미색인 내용과 광도는 보호 저장소에만 둔다(안쪽 번호는 later). */
+function splitReel(reel: ParsedReel, protect: Protect, later: Protect): ReelData {
   const id = reel.meta.id;
   const hidden = new Map<number, ProtectedRef>();
   for (const frame of reel.unindexed) {
     if (reelFrameStatus(reel, frame.number) !== '미색인' || hidden.has(frame.number)) continue;
-    hidden.set(frame.number, protect({ kind: 'unindexed', reel: id, frame: filmFrame(frame, protect) }));
+    hidden.set(frame.number, protect({ kind: 'unindexed', reel: id, frame: filmFrame(frame, later) }));
   }
-  for (const row of reel.brightness) protect({ kind: 'brightness', reel: id, frame: row.frame, value: row.value });
+  for (const row of reel.brightness) later({ kind: 'brightness', reel: id, frame: row.frame, value: row.value });
 
   const frames: ReelData['frames'] = Array.from({ length: reel.meta.total }, (_, i) => {
     const number = i + 1;
@@ -217,11 +225,15 @@ const byFile = <T>(source: (item: T) => { file: string; line: number }) => (a: T
   return x.file < y.file ? -1 : x.file > y.file ? 1 : x.line - y.line;
 };
 
-/** 해석된 원고를 공개 데이터와 보호 저장소로 나눈다. 일련번호는 파일 경로 순·원고 순으로 발급한다. */
+/**
+ * 해석된 원고를 공개 데이터와 보호 저장소로 나눈다. 공개 데이터에 자리가 남는 보호 조각(기록의 비침·음화,
+ * 릴의 미색인 자리)이 기록·릴을 함께 파일 경로 순·원고 순으로 먼저 번호를 받고, 나머지(미색인 안쪽,
+ * 광도, 연출)가 그 뒤를 받는다.
+ */
 export function splitProject(project: ParsedProject, mode: 'publish' | 'preview'):
   { data: SiteData; protected: ProtectedStore } {
   const store: ProtectedStore = {};
-  const protect = createProtector(store);
+  const { now, later, finish } = createProtector(store);
   const publish = mode === 'publish';
   const records = project.records.filter((r) => !publish || !isExcludedRecord(r))
     .sort(byFile((r) => r.source));
@@ -230,10 +242,13 @@ export function splitProject(project: ParsedProject, mode: 'publish' | 'preview'
   const events = project.events.filter((e) => !publish || !isExample(e.source.file))
     .sort(byFile((e) => e.source));
 
-  const data: SiteData = {
-    records: records.map((r) => splitRecord(r, protect)),
-    reels: reels.map((r) => splitReel(r, protect)),
-  };
-  for (const event of events) protect({ kind: 'event', event });
+  const data: SiteData = { records: [], reels: [] };
+  const work = [
+    ...records.map((r) => ({ source: r.source, run: () => data.records.push(splitRecord(r, now)) })),
+    ...reels.map((r) => ({ source: r.meta.source, run: () => data.reels.push(splitReel(r, now, later)) })),
+  ].sort(byFile((w) => w.source)); // 정렬은 안정적이므로 기록끼리·릴끼리의 순서는 그대로다.
+  for (const { run } of work) run();
+  for (const event of events) later({ kind: 'event', event });
+  finish();
   return { data, protected: store };
 }

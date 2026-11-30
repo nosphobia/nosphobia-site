@@ -258,6 +258,26 @@ describe('공개·보호 분리', () => {
     expect(splitProject(reversed, 'preview').protected.p000001).toEqual({ kind: 'tape', text: '다른임시' });
   });
 
+  test('미색인 안의 보호 조각 수는 공개 번호를 밀지 않는다(공개 번호는 p000001부터 이어진다)', () => {
+    const files = (tapes: number) => ({
+      '기록/임시.md': filmDoc(['@프레임 11', '{가림 비침=1: 앞기록임시}']),
+      '릴/가.md': reelDoc(['## 색인', '11-15 | DOC-T6', '', '## 미색인 30', '미색인글자임시',
+        ...Array.from({ length: tapes }, (_, i) => `{가림 비침=1: 미색인비침${i}임시}`)]),
+      '릴/나.md': reelDoc(['## 미색인 5', '다른미색인임시']).replace('릴: R-0006', '릴: R-0007'),
+      // '마…'는 '릴/' 뒤에 오는 파일이다. 릴을 지난 뒤의 기록 번호도 숨은 조각 수에 따라 바뀌지 않아야 한다.
+      '마기록/뒤.md': filmDoc(['@프레임 11', '{가림 비침=1: 뒤기록임시}'],
+        { 문서번호: 'DOC-T5', 릴: 'R-0007', 프레임: '11-11', 전산입력: '11-11' }),
+    });
+    const many = split(files(3));
+    const none = split(files(0));
+    expect(many.data).toEqual(none.data);
+    const publicRefs = [...JSON.stringify(many.data).matchAll(/"보호":"(p\d+)"/gu)].map((m) => m[1]).sort();
+    expect(publicRefs).toEqual(['p000001', 'p000002', 'p000003', 'p000004']);
+    expect(many.protected.p000004).toEqual({ kind: 'tape', text: '뒤기록임시' });
+    expect(Object.keys(many.protected)).toHaveLength(4 + 3);
+    expect(Object.values(many.protected)).toContainEqual({ kind: 'tape', text: '미색인비침2임시' });
+  });
+
   test('공개 모드는 _예시와 초안을 두 출력에서 모두 뺀다', () => {
     const files = {
       '_예시/임시.md': filmDoc(['@프레임 11', '{가림 비침=1: 예시글자임시}']),
