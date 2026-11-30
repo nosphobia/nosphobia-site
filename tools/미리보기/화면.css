@@ -1,0 +1,71 @@
+/* 로컬 미리보기 화면(개발 도구). Design System 대상이 아니다. 양식 CSS·종이 치수는 여기서 바꾸지 않는다. */
+.preview{display:grid;grid-template-columns:240px minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);height:100vh;
+font:12px/1.5 "Nanum Gothic",sans-serif;color:#222;background:#f2f2f2}
+.preview button{font:inherit;color:inherit}
+.preview h2,.preview h3{font-size:12px;margin:10px 0 4px;color:#555}
+
+.preview-list{grid-row:1/3;overflow:auto;padding:6px 8px;border-right:1px solid #c8c8c8;background:#e6e6e6}
+.preview-entry{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%;text-align:left;margin:0 0 3px;padding:4px 6px;
+border:1px solid #bbb;background:#fafafa;cursor:pointer}
+.preview-entry[aria-pressed="true"]{border-color:#333;background:#fff;font-weight:700}
+.preview-entry.invalid .preview-entry-id{color:#a00;text-decoration:underline dotted}
+.preview-tag{padding:0 4px;border:1px solid #777;color:#555;font-size:11px;font-weight:400}
+.preview-count{font-size:11px;font-weight:400}
+.preview-count.error{color:#a00}
+.preview-count.warning{color:#8a6100}
+
+.preview-top{grid-column:2/4;max-height:30vh;overflow:auto;padding:6px 10px;border-bottom:1px solid #c8c8c8;background:#fafafa}
+.preview-top-row{display:flex;gap:16px;align-items:center}
+.preview-total{font-weight:700}
+.preview-diagnostics{list-style:none;margin:6px 0 0;padding:0}
+.preview-diagnostics li{display:flex;gap:8px;align-items:baseline;padding:1px 0}
+.preview-diagnostics li button{border:0;background:none;padding:0;text-align:left;cursor:pointer}
+.preview-diagnostics li.error button{color:#a00}
+.preview-diagnostics li.warning button{color:#8a6100}
+.preview-diagnostics a{color:#555;font-size:11px}
+.preview-code{color:#888;font-size:11px}
+
+.preview-main{overflow:auto;min-height:0;min-width:0}
+.preview-empty{padding:12px;color:#666}
+.preview-note{color:#666}
+.preview-file{color:#888;margin-left:8px}
+
+.preview-record{display:flex;flex-direction:column;height:100%}
+.preview-record-head{padding:6px 10px;border-bottom:1px solid #c8c8c8}
+.preview-sides{display:flex;flex:1;min-height:0}
+.preview-transcript-column{flex:1 1 0;min-width:0;overflow:auto;background:#fff}
+.preview-sides > .preview-film-column{flex:0 0 auto}
+.preview-film-column{background:#0c0e0e;padding:40px;overflow:auto}
+.preview-film-stack{display:flex;flex-direction:column;gap:80px}
+
+/* 종이 래퍼: 크기가 종이와 같아 오버레이 좌표가 종이 기준이 된다. */
+.preview-frame{position:relative;width:max-content}
+.preview-overflow{position:absolute;top:-30px;left:50%;transform:translateX(-50%);padding:1px 8px;background:#d00;color:#fff;
+font:700 12px/1.5 "Nanum Gothic",sans-serif}
+.preview-hidden-layer{position:absolute;inset:0;pointer-events:none}
+.preview-hidden-tape{position:absolute;display:flex;align-items:center;justify-content:center;padding:0 2px;white-space:nowrap;
+font:13px/1 "Nanum Gothic Coding",monospace;color:#b00020;background:rgba(255,255,255,.88);outline:1px dashed #b00020}
+.preview-hidden-memo{position:absolute;padding:2px 6px;white-space:pre-line;font:23px/1.15 "Nanum Pen Script",cursive;color:#b00020;
+background:rgba(255,255,255,.6);border:1px dashed #b00020}
+
+.preview-reel,.preview-event{padding:8px 10px}
+.preview-legend{margin-left:10px;padding:0 6px;border:1px solid #999}
+.preview-legend-note{margin-left:10px;color:#666}
+.preview-reel-grid{display:flex;flex-wrap:wrap;gap:2px;max-height:45vh;overflow:auto;padding:4px;border:1px solid #c8c8c8;background:#fff}
+.preview-reel-cell{width:58px;padding:1px 2px;border:1px solid #aaa;font-size:10px;line-height:1.4;text-align:left;cursor:pointer}
+.preview-reel-cell[aria-pressed="true"]{outline:2px solid #000}
+.preview-reel-status{margin-left:3px;font-weight:700}
+[data-status="색인"],[data-legend="색인"]{background:#cfe3cf}
+[data-status="미색인"],[data-legend="미색인"]{background:#f3e3b5}
+[data-status="가림판"],[data-legend="가림판"]{background:#555;color:#fff}
+.preview-reel-detail{margin-top:8px}
+.preview-replace{margin-top:2px;font-weight:700}
+
+.preview-source{width:440px;overflow:auto;border-left:1px solid #c8c8c8;background:#fff;
+font:12px/1.6 "Nanum Gothic Coding",monospace}
+.preview-source-head{position:sticky;top:0;display:flex;gap:8px;align-items:center;padding:4px 8px;background:#e6e6e6;
+font-family:"Nanum Gothic",sans-serif}
+.preview-source-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview-src-line{display:flex;white-space:pre-wrap;word-break:break-all}
+.preview-src-line.current{background:#ffe8a8}
+.preview-src-no{flex:0 0 40px;padding-right:8px;text-align:right;color:#999;user-select:none}
