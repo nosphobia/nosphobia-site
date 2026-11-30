@@ -55,7 +55,8 @@ export function parseInline(text: string, source: Source): ParseResult<RawInline
         const close = matchBrace(cs, i, to);
         const colon = cs.indexOf(':', i);
         if (close < 0) {
-          const head = colon >= 0 && colon < to ? str(i + 1, colon).trim() : '';
+          // 알림 한 줄에 들어가도록 기호 이름은 첫 공백·줄바꿈에서 자른다.
+          const head = colon >= 0 && colon < to ? str(i + 1, colon).trim().split(/\s/u)[0] : '';
           fail(i, 'UNCLOSED_INLINE', `'{${head}'이 닫히지 않았습니다`);
           i = to;
           break;

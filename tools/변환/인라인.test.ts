@@ -44,6 +44,12 @@ describe('parseInline', () => {
     expect(result.diagnostics).toEqual([{ severity: '오류', code: 'UNCLOSED_INLINE',
       source: { file: '임시.md', line: 31 }, message: "'**'이 닫히지 않았습니다" }]);
   });
+  test('닫히지 않은 { 알림의 기호 이름은 한 줄이다(첫 공백·줄바꿈에서 자른다)', () => {
+    const result = parseInline('둘째 {가림\n셋째 줄: 임시\n넷째', { file: '임시.md', line: 40 });
+    expect(result.diagnostics).toEqual([{ severity: '오류', code: 'UNCLOSED_INLINE',
+      source: { file: '임시.md', line: 40 }, message: "'{가림'이 닫히지 않았습니다" }]);
+    expect(result.diagnostics[0].message).not.toContain('\n');
+  });
   test.each([
     ['{가림 비침=-1: 임시}', '-1'],
     ['{가림 비침=밝게: 임시}', '밝게'],
