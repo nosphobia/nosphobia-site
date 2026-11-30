@@ -55,6 +55,16 @@ describe('릴 읽기', () => {
     expect(result.value!.brightness[0].source.line).toBe(14);
   });
 
+  test('광도는 소수도 숫자로 저장하고 음수·문자는 오류다', () => {
+    const ok = reel(['## 가림판 아래 광도', '2340 | 3.14159265358979']);
+    expect(ok.diagnostics).toEqual([]);
+    expect(ok.value!.brightness[0].value).toBe(3.14159265358979);
+    for (const bad of ['2340 | -1', '2340 | 1.', '2340 | .5', '2340 | abc', '2340 | 1e3']) {
+      expect(reel(['## 가림판 아래 광도', bad]).diagnostics.map((d) => d.code))
+        .toEqual(['BRIGHTNESS_ROW_MALFORMED']);
+    }
+  });
+
   test('BOM이 있어도 줄 번호가 맞다', () => {
     const result = parseReel({ path: '릴/임시.md', text: '﻿' + [...head, '## 색인', '1-2 | TMP-1'].join('\n') });
     expect(result.value!.index[0].source.line).toBe(10);

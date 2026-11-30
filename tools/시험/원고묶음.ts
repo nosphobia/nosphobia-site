@@ -39,7 +39,7 @@ export async function createLeakFixture() {
   await put(root, '릴/R-0009.md', ['---', '릴: R-0009', '규격: 16mm', '총프레임: 100', '촬영일: 1987-04-11',
     '촬영자: 임시', '확인자: 임시', '---', '## 색인', '11-12 | DOC-T1', '',
     '## 미색인 30', 'SECRET_UNINDEXED_817263', '![임시 시험 자료](도판/보호.svg)', '',
-    '## 가림판 아래 광도', '13 | 3141592653589'].join('\n'));
+    '## 가림판 아래 광도', '13 | 3.14159265358979'].join('\n'));
   await put(root, '연출/임시.md', ['---', '연출: SECRET_EVENT_817264', '---', '계기: DOC-T1 끝까지 읽음', '',
     '연출:', '- 전산본 바꾸기: DOC-T1 | "PUBLIC_BEFORE_817260" → "SECRET_REPLACEMENT_817265"'].join('\n'));
   await put(root, '도판/보호.svg',
@@ -49,7 +49,7 @@ export async function createLeakFixture() {
     publicMarker: 'PUBLIC_BEFORE_817260',
     forbidden: ['SECRET_TAPE_817261', 'SECRET_NEGATIVE_817262', 'SECRET_UNINDEXED_817263', 'SECRET_EVENT_817264',
       'SECRET_REPLACEMENT_817265', 'DISCARD_BLOCKED_817266', 'EXCLUDED_DRAFT_817267', 'EXCLUDED_EXAMPLE_817268',
-      'SECRET_ASSET_817269', '3141592653589'],
+      'SECRET_ASSET_817269', '3.14159265358979'],
   };
 }
 

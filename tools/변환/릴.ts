@@ -92,7 +92,7 @@ export function parseReel(file: SourceFile): ParseResult<ParsedReel> {
           source: src(row.line) });
       }
     } else if (section.kind === 'brightness') {
-      const m = /^(\d+)\s*\|\s*(\d+)$/u.exec(t);
+      const m = /^(\d+)\s*\|\s*(\d+(?:\.\d+)?)$/u.exec(t);
       if (m) brightness.push({ frame: Number(m[1]), value: Number(m[2]), source: src(row.line) });
       else fail(row.line, 'BRIGHTNESS_ROW_MALFORMED', "광도 줄은 '2340 | 3' 형태여야 합니다");
     }

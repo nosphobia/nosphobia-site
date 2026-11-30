@@ -1,10 +1,14 @@
 // 이 파일의 원고 문장은 모두 임시 시험 자료다.
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { readSources } from '../변환/입력.ts';
 import { compileProject } from '../변환/변환.ts';
 
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
 test('원본 예시 3개를 미리보기로 변환하면 오류가 없고 양쪽 판과 변조 규칙이 보존된다', async () => {
-  const result = compileProject(await readSources('content', true), 'preview');
+  const result = compileProject(await readSources(join(repoRoot, 'content'), true), 'preview');
   expect(result.diagnostics.filter(d => d.severity === '오류')).toEqual([]);
   expect(result.entries.map(e => e.kind).sort()).toEqual(['event', 'record', 'reel']);
   expect(result.data.records).toHaveLength(1);
@@ -25,7 +29,7 @@ test('원본 예시 3개를 미리보기로 변환하면 오류가 없고 양쪽
 });
 
 test('일반 공개 변환은 예시와 초안을 제외하면서 해석 오류는 0이다', async () => {
-  const result = compileProject(await readSources('content', false), 'publish');
+  const result = compileProject(await readSources(join(repoRoot, 'content'), false), 'publish');
   expect(result.diagnostics).toEqual([]);
   expect(result.entries).toEqual([]);
   expect(result.data).toEqual({ records: [], reels: [] });

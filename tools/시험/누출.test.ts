@@ -22,6 +22,16 @@ test('소스맵과 확장자 없는 중첩 파일도 검사한다', async () => 
     .map(hit => hit.marker).sort()).toEqual(['SECRET_MAP_817263', 'SECRET_RAW_817264']);
 });
 
+test('중첩 .js 파일과 UTF-8이 아닌 바이트로 둘러싸인 이진 파일도 검사한다', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'nosphobia-scan-'));
+  await mkdir(join(root, 'a', 'b'), { recursive: true });
+  await writeFile(join(root, 'a', 'b', 'chunk.js'), 'var x="SECRET_JS_817270";');
+  await writeFile(join(root, 'a', 'blob.bin'), Buffer.concat([
+    Buffer.from([0xff, 0xfe, 0x00, 0x80]), Buffer.from('SECRET_BIN_817271'), Buffer.from([0xc3, 0x28, 0x00])]));
+  const hits = await scanDist(root, ['SECRET_JS_817270', 'SECRET_BIN_817271']);
+  expect(hits.map(h => h.marker).sort()).toEqual(['SECRET_BIN_817271', 'SECRET_JS_817270']);
+});
+
 test('JSON·JS의 유니코드 이스케이프 안의 표식도 찾고, 없으면 빈 결과다', async () => {
   const root = await mkdtemp(join(tmpdir(), 'nosphobia-scan-'));
   await writeFile(join(root, 'data'), '{"a":"\\uae30\\ub85d\\ubcf4\\uc874\\uacfc","b":"\\x41BC"}');
@@ -59,7 +69,7 @@ test('실제 사이트 산출물 전체와 소스맵에서 모든 보호 표식�
   expect(protectedText).toContain('SECRET_UNINDEXED_817263');
   expect(protectedText).toContain('SECRET_EVENT_817264');
   expect(protectedText).toContain('SECRET_REPLACEMENT_817265');
-  expect(protectedText).toContain('3141592653589');
+  expect(protectedText).toContain('3.14159265358979');
   expect(protectedText).not.toContain('DISCARD_BLOCKED_817266');
   expect(protectedText).not.toContain('EXCLUDED_');
   const protectedAssets = await listFiles(join(generatedRoot, '보호', '도판'));
@@ -67,7 +77,14 @@ test('실제 사이트 산출물 전체와 소스맵에서 모든 보호 표식�
   expect(await readFile(protectedAssets[0], 'utf8')).toContain('SECRET_ASSET_817269');
   const publicText = await readFile(join(generatedRoot, '공개', '목록.json'), 'utf8');
   expect(publicText).toContain(fixture.publicMarker);
+  const store = JSON.parse(protectedText) as ProtectedStore;
+  expect(Object.values(store)).toContainEqual(
+    { kind: 'brightness', reel: 'R-0009', frame: 13, value: 3.14159265358979 });
+  expect(JSON.stringify(JSON.parse(publicText) as SiteData)).not.toContain('3.14159265358979');
+  expect(publicText).not.toContain('"kind":"brightness"');
   expect(await scanDist(join(generatedRoot, '공개'), fixture.forbidden)).toEqual([]);
+  const discardOrExcluded = ['DISCARD_BLOCKED_817266', 'EXCLUDED_DRAFT_817267', 'EXCLUDED_EXAMPLE_817268'];
+  expect(await scanDist(join(generatedRoot, '보호'), discardOrExcluded)).toEqual([]);
   const files = await listFiles(distRoot);
   expect(files.some(file => file.endsWith('.map'))).toBe(true);
   expect(files.some(file => file.endsWith('index.html'))).toBe(true);
@@ -89,7 +106,10 @@ test('원본 예시를 복사한 묶음의 실제 빌드에도 보호 문구가 
   expect(site.records.map(r => r.meta.id)).toEqual(['DOC-1-1']);
   expect(publicText).not.toContain('"kind":"brightness"');
   expect(publicText).not.toContain('"kind":"event"');
-  expect((await listFiles(distRoot)).some(file => file.endsWith('.map'))).toBe(true);
+  const files = await listFiles(distRoot);
+  expect(files.some(file => file.endsWith('.map'))).toBe(true);
+  expect(files.some(file => file.endsWith('index.html'))).toBe(true);
+  expect((await scanDist(distRoot, ['DOC-1-1', '본국 개요'])).length).toBeGreaterThan(0);
   expect(await scanDist(distRoot, fixture.forbidden)).toEqual([]);
 }, 180_000);
 
