@@ -222,7 +222,11 @@ export function validateRecords(project: ParsedProject, assetExists: (path: stri
 
     const reel = project.reels.find((r) => r.meta.id === meta.reel);
     if (meta.reel !== undefined && !reel) {
-      out.push(error(at('릴'), 'MISSING_REEL', `릴 ${meta.reel}의 원고가 없어 범위를 검사할 수 없습니다`));
+      // 초안은 릴 원고보다 먼저 쓸 수 있으므로 경고로만 알린다(공개 빌드에서는 초안이 빠진다).
+      const message = `릴 ${meta.reel}의 원고가 없어 범위를 검사할 수 없습니다`;
+      out.push(meta.status === '초안'
+        ? { severity: '경고', code: 'MISSING_REEL', source: at('릴'), message }
+        : error(at('릴'), 'MISSING_REEL', message));
     }
     if (reel && reel.meta.total > 0) {
       for (const [key, r] of [['프레임', frames], ['열람구간', window]] as const) {

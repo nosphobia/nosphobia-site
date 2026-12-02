@@ -332,6 +332,13 @@ describe('릴 원고와 도판 검사', () => {
       source: { file: recordFile, line: lineOf(lines, '릴') },
       message: '릴 R-0001의 원고가 없어 범위를 검사할 수 없습니다' }]);
   });
+
+  test('초안 기록의 릴 원고가 없으면 경고로만 알린다', () => {
+    const { text, lines } = doc({ 상태: '초안' });
+    expect(check([text], [])).toEqual([{ severity: '경고', code: 'MISSING_REEL',
+      source: { file: recordFile, line: lineOf(lines, '릴') },
+      message: '릴 R-0001의 원고가 없어 범위를 검사할 수 없습니다' }]);
+  });
   test('릴 미색인 본문의 없는 도판도 그 줄에서 오류다', () => {
     const reel = reelText(baseRows, ['', '## 미색인 2345', '![임시 캡션](도판/없는.svg)']);
     expect(check([doc().text], [reel], () => false)).toEqual([{ severity: '오류', code: 'MISSING_ASSET',
