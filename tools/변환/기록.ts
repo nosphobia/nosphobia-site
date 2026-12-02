@@ -24,9 +24,11 @@ function romanOf(title: string): number | null {
   return index >= 0 ? index + 1 : null;
 }
 
+type Rows = { name: string; line: number; rows: { text: string; line: number }[] };
 type Container =
   | { kind: 'blocks'; name: string; line: number; blocks: RawBlock[] }
-  | { kind: 'approval'; name: string; line: number; rows: { text: string; line: number }[] };
+  | ({ kind: 'approval' } & Rows)
+  | ({ kind: 'attachment' } & Rows);
 
 /** 본문 줄을 프레임·블록으로 나눈다. coverFields가 없으면(모르는 양식) 표지 칸을 거르지 않는다. */
 export function parseBody(body: FrontMatter['body'], file: string, form: string) {
@@ -88,6 +90,12 @@ export function parseBody(body: FrontMatter['body'], file: string, form: string)
     frames.push(frame);
   }
 
+  /** 별첨 자리: 안의 줄을 그대로 한 상자에 담는다(줄마다 줄바꿈). */
+  function closeAttachment(c: Extract<Container, { kind: 'attachment' }>) {
+    const parts = c.rows.length > 0 ? inline(c.rows.map((r) => r.text).join('\n'), c.rows[0].line) : [];
+    push({ kind: 'attachment', parts, source: src(c.line) });
+  }
+
   function closeApproval(c: Extract<Container, { kind: 'approval' }>) {
     if (c.rows.length !== 3) {
       fail(c.line, 'APPROVAL_ROWS', `결재란은 칸 이름·도장·날짜 3줄이어야 합니다(지금 ${c.rows.length}줄)`);
@@ -139,8 +147,10 @@ export function parseBody(body: FrontMatter['body'], file: string, form: string)
       openFrame(t, line);
       continue;
     }
-    if (top?.kind === 'approval') {
-      if (t === ':::') { stack.pop(); closeApproval(top); } else if (t) top.rows.push({ text: t, line });
+    if (top?.kind === 'approval' || top?.kind === 'attachment') {
+      if (t !== ':::') { if (t) top.rows.push({ text: t, line }); continue; }
+      stack.pop();
+      if (top.kind === 'approval') closeApproval(top); else closeAttachment(top);
       continue;
     }
     if (t === '') { flush(); continue; }
@@ -163,8 +173,8 @@ export function parseBody(body: FrontMatter['body'], file: string, form: string)
           blocks: [] as RawBlock[], source: src(line) };
         target().push(block);
         stack.push({ kind: 'blocks', name, line, blocks: block.blocks });
-      } else if (name === '결재란') {
-        stack.push({ kind: 'approval', name, line, rows: [] });
+      } else if (name === '결재란' || name === '별첨') {
+        stack.push({ kind: name === '결재란' ? 'approval' : 'attachment', name, line, rows: [] });
       } else {
         fail(line, 'UNKNOWN_CONTAINER', `모르는 ':::' 종류입니다: ${name}`);
         stack.push({ kind: 'blocks', name, line, blocks: [] }); // 짝이 되는 ':::'까지의 내용은 버린다

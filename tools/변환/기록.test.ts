@@ -133,6 +133,16 @@ describe('parseRecord 프레임·전용 블록', () => {
         { label: '국장', stamp: [{ kind: 'text', text: '局長' }], date: '87.5.28' },
       ] }]);
   });
+  test('별첨은 안쪽 줄을 줄바꿈으로 이어 한 상자에 담고, 글 기호를 쓸 수 있다', () => {
+    const result = parse(filmDoc(['@프레임 2334', '::: 별첨', '[ 임시 별첨 ]', '', '임시 █ 줄', ':::',
+      '::: 별첨', ':::']));
+    expect(result.diagnostics).toEqual([]);
+    expect(result.value?.frames[0].blocks).toEqual([
+      { kind: 'attachment', source: { file: '기록/임시.md', line: 14 }, parts: [
+        { kind: 'text', text: '[ 임시 별첨 ]\n임시 ' }, { kind: 'redaction', count: 1 }, { kind: 'text', text: ' 줄' }] },
+      { kind: 'attachment', source: { file: '기록/임시.md', line: 19 }, parts: [] },
+    ]);
+  });
   test.each([['필름만', '필름'], ['전산만', '전산']] as const)('::: %s 컨테이너', (name, channel) => {
     const result = parse(filmDoc(['@프레임 2334', '앞 문단', `::: ${name}`, '임시 안쪽',
       '!메모 왼쪽위 | 임시', ':::', '뒤 문단']));
@@ -195,6 +205,7 @@ describe('parseRecord 오류', () => {
   test.each([
     [['::: 필름만', '임시'], 9, 'UNCLOSED_CONTAINER', "'::: 필름만'이 닫히지 않았습니다"],
     [['::: 결재란', '가 | 나'], 9, 'UNCLOSED_CONTAINER', "'::: 결재란'이 닫히지 않았습니다"],
+    [['::: 별첨', '임시'], 9, 'UNCLOSED_CONTAINER', "'::: 별첨'이 닫히지 않았습니다"],
     [['임시', '둘째 {가림: 임시', '셋째'], 10, 'UNCLOSED_INLINE', "'{가림'이 닫히지 않았습니다"],
     [['', '**임시'], 10, 'UNCLOSED_INLINE', "'**'이 닫히지 않았습니다"],
     [[':::'], 9, 'UNOPENED_CONTAINER', "여는 ':::' 없이 닫는 ':::'가 있습니다"],

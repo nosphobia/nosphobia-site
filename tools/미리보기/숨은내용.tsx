@@ -17,6 +17,7 @@ function tapeIds(parts: Inline[], into: string[]) {
 function blockParts(block: Block): Inline[][] {
   switch (block.kind) {
     case 'title': case 'subheading': case 'paragraph': case 'note': case 'chapter': case 'item': case 'memo':
+    case 'attachment':
       return [block.parts];
     case 'table': return block.rows.flat();
     case 'approval': return block.columns.map((c) => c.stamp);

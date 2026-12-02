@@ -1,6 +1,7 @@
 import type {
   Block, Frame, Inline, ProtectedRef, ProtectedStore, ProtectedValue, RecordData, ReelData, SiteData,
 } from '../../src/공통/문서데이터.ts';
+import { textWidth } from '../../src/열람기/양식/3prime/글자폭.ts';
 import { digitalCoverFields } from '../../src/인트라넷/전산본/표지칸.ts';
 import type { ParsedProject, ParsedRecord, ParsedReel, RawBlock, RawFrame, RawInline } from './구문.ts';
 import { contains, reelFrameStatus } from './릴.ts';
@@ -57,23 +58,14 @@ function inlines(parts: RawInline[], side: Side): Inline[] {
 /** 전산본: 모든 가림은 글자 수만큼 █. 숨은 글자는 찾지 않는다. */
 const digitalSide: Side = { variant: 'digital', masked: (part) => ({ kind: 'redaction', count: part.count }) };
 
-/**
- * 비침 테이프가 덮은 글자 자리의 폭(em). RW1처럼 테이프가 실제 글자 폭에 맞춰 앉게 한다.
- * 양식 활자(Courier Prime)의 영문·숫자는 0.6em, 한글·한자 등 넓은 글자는 1em으로 어림한다.
- * 글자 자체는 넣지 않는다(테이프 폭은 화면에 보이는 정보다).
- */
-function tapeWidth(text: string): number {
-  const width = Array.from(text).reduce((sum, ch) => sum + (/[\u0000-ɏ -⁯]/u.test(ch) ? 0.6 : 1), 0);
-  return Math.round(width * 100) / 100;
-}
-
 /** 필름 면: 막힌 테이프는 길이만, 비침 테이프는 밝기·글자 자리 폭·보호 자리만 둔다. */
 const filmSide = (protect: Protect): Side => ({
   variant: 'film',
   masked: (part) => {
     if (part.kind === 'redaction') return { kind: 'redaction', count: part.count };
     if (part.kind === 'blocked') return { kind: 'tape', count: part.count };
-    return { kind: 'tape', count: part.count, brightness: part.brightness, width: tapeWidth(part.text),
+    // 비침 테이프는 실제 글자 폭에 앉는다(RW1). 폭은 화면에 보이는 정보라 넣고, 글자는 넣지 않는다.
+    return { kind: 'tape', count: part.count, brightness: part.brightness, width: textWidth(part.text),
       hidden: protect({ kind: 'tape', text: part.text }) };
   },
 });
@@ -108,6 +100,8 @@ function filmBlocks(blocks: RawBlock[], protect: Protect): Block[] {
       out.push({ kind: 'protected', hidden: protect(value), source });
     } else if (block.kind === 'memo') {
       out.push({ kind: 'memo', position: block.position, parts: inlines(block.parts, side), source });
+    } else if (block.kind === 'attachment') {
+      out.push({ kind: 'attachment', parts: inlines(block.parts, side), source });
     } else if (block.kind === 'image') {
       out.push({ ...block });
     } else if (block.kind === 'approval') {
@@ -145,6 +139,9 @@ function digitalBlocks(blocks: RawBlock[], frame?: number): Block[] {
         : { kind: 'notice', text: `[도판 — 원본 필름 ${pad(frame)} 참조]`, source });
     } else if (block.kind === 'approval') {
       out.push({ kind: 'notice', text: '[필적·날인 생략]', source });
+    } else if (block.kind === 'attachment') {
+      out.push({ kind: 'notice', source,
+        text: frame === undefined ? '[별첨 — 본 전산본 미수록]' : `[별첨 — 원본 필름 ${pad(frame)} 참조]` });
     } else {
       const common = commonBlock(block, digitalSide);
       if (common?.kind === 'chapter' && frame !== undefined) common.frame = frame;

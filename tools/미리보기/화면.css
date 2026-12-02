@@ -36,7 +36,8 @@ border:1px solid #bbb;background:#fafafa;cursor:pointer}
 .preview-transcript-column{flex:1 1 0;min-width:0;overflow:auto;background:#fff}
 .preview-sides > .preview-film-column{flex:0 0 auto}
 .preview-film-column{background:#0c0e0e;padding:40px;overflow:auto}
-.preview-film-stack{display:flex;flex-direction:column;gap:80px}
+/* 프레임 사이 필름 면 140px(열람기 작동 시안 4절 프레임 간격 1016 + 140). 앞뒤 프레임 표기가 겹치지 않는다. */
+.preview-film-stack{display:flex;flex-direction:column;gap:140px}
 
 /* 종이 래퍼: 크기가 종이와 같아 오버레이 좌표가 종이 기준이 된다. */
 .preview-frame{position:relative;width:max-content}

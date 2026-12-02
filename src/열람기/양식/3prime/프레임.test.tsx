@@ -78,7 +78,7 @@ describe('본문 프레임', () => {
     expect(html).toContain('<div class="h2">1. 임시</div>');
     expect(html).toContain('<p class="ind"><strong>굵게</strong>가<br/>나</p>');
     expect(html).toContain('<div class="li"><span>가.</span><span>항목</span></div>');
-    expect(html).toContain('<table class="rt"><tbody><tr><th>머리1</th><th>머리2</th></tr>'
+    expect(html).toContain('<table class="rt"><tbody><tr><th style="width:calc(4em + 20px)">머리1</th><th>머리2</th></tr>'
       + '<tr><td>칸1</td><td>칸2</td></tr></tbody></table>');
     expect(html).toContain('<div class="note"><span>※</span><span>주석</span></div>');
     expect(html).toContain('<div class="end">끝.</div>');
@@ -190,7 +190,7 @@ describe('표지', () => {
     expect(html).toContain('</svg><h1>臨時</h1><div class="kr">임 시 시 험</div>'
       + '<div class="sub">― 임시 부제 ―</div><div class="yr">1987. 3.</div></div>');
     expect(html).toContain('<div class="bot"><div class="org">初像現象管理局</div><div class="dept">임 시 부 서</div>'
-      + '<table class="meta" aria-label="문서 정보"><tbody><tr><th>문서번호</th><td>TMP-1</td></tr></tbody></table></div>'
+      + '<table class="meta" aria-label="문서 정보"><tbody><tr><th>문서번호</th><td>APMB-TMP-1</td></tr></tbody></table></div>'
       + '<span class="cls b">對外秘</span></div>');
     const order = ['stamp-cls', 'class="gy"', 'class="mid"', 'class="bot"', 'cls b'].map(s => html.indexOf(s));
     expect(order).toEqual([...order].sort((a, b) => a - b));
@@ -203,10 +203,11 @@ describe('표지', () => {
       blocks: [{ kind: 'title', parts: [t('다른 임시 문서')], source: src }] };
     const html = render(frame, recordOf([frame], { id: 'TMP-9', registeredAt: '1991-11-20' }));
     expect(html).toContain('<h1>다른 임시 문서</h1><div class="yr">1991. 11.</div>');
-    expect(html).toContain('<td>TMP-9</td>');
+    // 문서번호 앞머리 APMB-는 양식이 붙이고, 원판의 임시 번호(DOC-1-1)는 남지 않는다.
+    expect(html).toContain('<td>APMB-TMP-9</td>');
     for (const absent of ['class="kr"', 'class="sub"', 'class="gy"', 'class="dept"', 'class="copy"',
       'class="recv"', '本局槪要', '본 국 개 요', '기관 안내', '1987',
-      '보 안 통 제 부', 'APMB', '보존기간', '영구', '배부', '접수']) {
+      '보 안 통 제 부', 'DOC-1-1', '보존기간', '영구', '배부', '접수']) {
       expect(html).not.toContain(absent);
     }
     // 기관명은 양식에 고정된 글자라 어느 표지에나 찍힌다.
@@ -294,7 +295,37 @@ describe('표의 가운데 정렬 칸', () => {
       kind: 'table', center: [true, true, false], source: src,
       rows: [[[t('부호')], [t('구 분')], [t('관 할')]], [[t('GEO')], [t('지 역')], [t('임시')]]] }] };
     const html = render(frame);
-    expect(html).toContain('<tr><th class="c">부호</th><th style="text-align:center;white-space:nowrap">구 분</th><th>관 할</th></tr>');
+    expect(html).toContain('<tr><th class="c">부호</th><th style="text-align:center;white-space:nowrap;width:calc(4em + 20px)">구 분</th><th>관 할</th></tr>');
     expect(html).toContain('<tr><td class="c">GEO</td><td style="text-align:center;white-space:nowrap">지 역</td><td>임시</td></tr>');
   });
+});
+
+describe('표 칸 폭', () => {
+  const table = (center: boolean[] | undefined, ...rows: string[][]): Frame => body([{ kind: 'table', source: src,
+    rows: rows.map((row) => row.map((cell) => [t(cell)])), ...(center ? { center } : {}) }]);
+
+  test('가장 긴 칸을 뺀 칸은 두 번째로 긴 글이 한 줄에 드는 폭(+반 글자)을 머리 칸에 둔다', () => {
+    const html = render(table([true, false, false], ['번호', '임 무', '세 부'],
+      ['1', '가'.repeat(14), '나'.repeat(40)], ['2', '가'.repeat(10), '나'], ['3', '가'.repeat(12), '나']));
+    // 번호 칸은 원판 .c 폭, 가장 긴 칸은 남는 폭이라 정하지 않는다.
+    expect(html).toContain('<tr><th class="c">번호</th><th style="width:calc(12.5em + 20px)">임 무</th><th>세 부</th></tr>');
+  });
+
+  test('영문·숫자·공백은 0.6글자로 세고, 최소 4글자 폭을 둔다', () => {
+    const html = render(table(undefined, ['머리', '본문'], ['AB 12', '나'.repeat(30)], ['가', '나']));
+    expect(html).toContain('<th style="width:calc(4em + 20px)">머리</th>');
+    // '가가 ABCDE' = 2 + 0.6 × 6 = 5.6글자(두 번째로 긴 글). 가장 긴 '가가가가가 AB'(6.8)는 꺾인다.
+    const wide = render(table(undefined, ['머리', '본문'], ['가가 ABCDE', '나'.repeat(30)], ['가가가가가 AB', '나']));
+    expect(wide).toContain('<th style="width:calc(6.1em + 20px)">머리</th>');
+  });
+
+  test('16글자를 넘는 칸은 폭을 정하지 않는다', () => {
+    const html = render(table(undefined, ['머리', '본문'], ['가'.repeat(18), '나'.repeat(40)], ['가'.repeat(17), '나']));
+    expect(html).toContain('<tr><th>머리</th><th>본문</th></tr>');
+  });
+});
+
+test('별첨 자리는 원판 2337의 점선 상자 .fig에 줄마다 꺾어 적는다', () => {
+  const html = render(body([{ kind: 'attachment', parts: [t('[ 임시 별첨 ]\n임시 둘째 줄')], source: src }]));
+  expect(html).toContain('<div class="fig">[ 임시 별첨 ]<br/>임시 둘째 줄</div>');
 });

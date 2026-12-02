@@ -19,6 +19,7 @@ export type Block<I = Inline> = { source: Source } & (
   | { kind: 'image'; src: string; caption: string; frame?: number }
   | { kind: 'approval'; columns: { label: string; stamp: I[]; date: string }[] }
   | { kind: 'memo'; position: MemoPosition; parts: I[] }
+  | { kind: 'attachment'; parts: I[] } // 별첨 자리(점선 상자). 줄바꿈은 글 조각의 줄바꿈 문자
   | { kind: 'notice'; text: string }
   | { kind: 'protected'; hidden: ProtectedRef }
 );

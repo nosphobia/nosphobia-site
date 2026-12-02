@@ -97,6 +97,18 @@ describe('자동 사무적 표기', () => {
         { label: '과장', stamp: [{ kind: 'redaction', count: 1 }], date: '87.5.27' }] });
   });
 
+  test("별첨은 전산본에 '[별첨 — 원본 필름 NNNN 참조]', 필름 면에는 상자 그대로", () => {
+    const { data } = one(filmDoc(['@프레임 12', '::: 별첨', '[ 임시 별첨 ]', '임시 둘째 줄', ':::']));
+    expect(bare(data.records[0].digital)).toEqual([{ kind: 'notice', text: '[별첨 — 원본 필름 0012 참조]' }]);
+    expect(data.records[0].frames[0].blocks[0]).toMatchObject({ kind: 'attachment',
+      parts: [t('[ 임시 별첨 ]\n임시 둘째 줄')] });
+  });
+
+  test("필름이 없는 '전산' 문서의 별첨은 '[별첨 — 본 전산본 미수록]'", () => {
+    const { data } = one(digitalDoc(['::: 별첨', '임시', ':::']));
+    expect(bare(data.records[0].digital)).toEqual([{ kind: 'notice', text: '[별첨 — 본 전산본 미수록]' }]);
+  });
+
   test('가림·비침 가림은 전산본에 글자 수만큼 █, 필름 테이프 count도 같다', () => {
     const { data } = one(filmDoc(['@프레임 11', '{가림: 임시}와 {가림 비침=9: 임시}']));
     const record = data.records[0];

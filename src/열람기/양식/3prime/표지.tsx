@@ -7,6 +7,10 @@ type Approval = Extract<Block, { kind: 'approval' }>;
 // 임시: 한자 표기(初像/超常)는 세계관에서 확인할 때까지 RW1·F3mf 원판의 표기를 쓴다.
 export const 기관명 = '初像現象管理局';
 
+// 표지 문서번호 앞머리도 양식이 붙인다(원고의 문서 번호 DOC-1-1 → APMB-DOC-1-1, 2026-12-02 사용자 결정).
+// 임시: 문서 번호 형식이 정해질 때까지 RW1·F3mf 원판의 표기를 쓴다.
+export const 문서번호머리 = 'APMB-';
+
 // 등록일 1987-03-02 → 1987. 3.
 function yearMonth(date: string) {
   const m = /^(\d{4})-(\d{1,2})/u.exec(date);
@@ -55,7 +59,7 @@ export function FilmCover({ record, frame }: { record?: RecordData; frame: Frame
         {writer && <div className="dept"><FilmInline parts={spaced(writer)} /></div>}
         {record && (
           <table className="meta" aria-label="문서 정보"><tbody>
-            <tr><th>문서번호</th><td>{record.meta.id}</td></tr>
+            <tr><th>문서번호</th><td>{문서번호머리}{record.meta.id}</td></tr>
           </tbody></table>
         )}
       </div>

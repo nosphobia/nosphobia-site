@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import type { CSSProperties } from 'react';
 import type { Block, Inline, MemoPosition } from '../../../공통/문서데이터.ts';
+import { textWidth } from './글자폭.ts';
 
 // 손글씨 메모 위치. 원판 401줄의 오른쪽아래(right:64px; bottom:150px)를 기준으로 반대편은 같은 여백.
 // 미리보기의 음화 메모 오버레이도 이 값을 읽는다.
@@ -36,6 +37,33 @@ function Piece({ part }: { part: Inline }) {
       data-protected={part.kind === 'tape' ? part.hidden?.보호 : undefined}
       style={{ width: `${part.count}em` }} />
   );
+}
+
+type Table = Extract<Block, { kind: 'table' }>;
+
+const width = (parts: Inline[]): number => parts.reduce((sum, p) =>
+  sum + (p.kind === 'text' ? textWidth(p.text) : p.kind === 'bold' ? width(p.parts)
+    : p.kind === 'tape' ? p.width ?? p.count : p.count), 0);
+
+/**
+ * 표 칸 폭(RW1 2336의 36%, 2337의 70px를 원고 표기 없이 어림). 가장 긴 글이 든 칸이 남는 폭을 받고,
+ * 나머지 칸은 그 칸에서 두 번째로 긴 글이 한 줄에 드는 폭(최소 4글자)으로 둔다. 가장 긴 한 줄만 꺾이고
+ * 짧은 칸이 표를 차지하지 않는다. 16글자를 넘는 칸·첫 번호 칸(.c, 원판 폭)은 정하지 않는다.
+ * 어림 오차 여유 반 글자, 20px = .rt 칸의 좌우 여백(box-sizing:border-box).
+ */
+function columnWidths(block: Table): (string | undefined)[] {
+  const [head = [], ...rows] = block.rows;
+  const columns = head.map((cell, i) => ({
+    head: width(cell),
+    body: rows.map((row) => width(row[i] ?? [])).sort((a, b) => b - a),
+  }));
+  const longest = columns.map((c) => Math.max(c.head, ...c.body));
+  const wide = longest.lastIndexOf(Math.max(...longest));
+  return columns.map((c, i) => {
+    if (i === wide || (i === 0 && block.center?.[0])) return undefined;
+    const text = Math.max(c.head, c.body[1] ?? c.body[0] ?? 0);
+    return text > 16 ? undefined : `calc(${Math.max(text + 0.5, 4)}em + 20px)`;
+  });
 }
 
 const plain = (parts: Inline[]): string =>
@@ -89,9 +117,15 @@ export function FilmBlock({ block, assetUrls }: { block: Block; assetUrls: Recor
       // 가운데 정렬 칸(`:---:`): 첫 칸이면 원판의 번호 칸 .c, 그 밖은 원판처럼 가운데 정렬하고 줄을 꺾지 않는다.
       const cellProps = (i: number) => !block.center?.[i] ? {}
         : i === 0 ? { className: 'c' } : { style: { textAlign: 'center', whiteSpace: 'nowrap' } as CSSProperties };
+      // 칸 폭은 원판처럼 머리 칸에 둔다.
+      const widths = columnWidths(block);
+      const headProps = (i: number) => {
+        const props = cellProps(i);
+        return widths[i] ? { ...props, style: { ...props.style, width: widths[i] } } : props;
+      };
       return (
         <table className="rt"><tbody>
-          {head && <tr>{head.map((cell, i) => <th key={i} {...cellProps(i)}><FilmInline parts={cell} /></th>)}</tr>}
+          {head && <tr>{head.map((cell, i) => <th key={i} {...headProps(i)}><FilmInline parts={cell} /></th>)}</tr>}
           {rows.map((row, r) => <tr key={r}>{row.map((cell, i) => <td key={i} {...cellProps(i)}><FilmInline parts={cell} /></td>)}</tr>)}
         </tbody></table>
       );
@@ -108,6 +142,8 @@ export function FilmBlock({ block, assetUrls }: { block: Block; assetUrls: Recor
         </figure>
       );
     case 'approval': return <ApprovalTable block={block} />;
+    // 별첨 자리: RW1 2337의 점선 상자(.fig). 줄마다 줄바꿈해 가운데에 적는다.
+    case 'attachment': return <div className="fig"><FilmInline parts={block.parts} /></div>;
     case 'deletion':
       // 임시 필름 마크업: 원판에 블록 단위 테이프가 없다. 아래 글자는 넣지 않는다.
       return <div className="deletion-block"><span className="mk" aria-label="가림" style={{ width: '100%' }} /></div>;
