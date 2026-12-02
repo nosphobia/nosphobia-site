@@ -19,7 +19,7 @@ test('예시 3개를 미리보기로 변환하고 보호 문구는 공개에서 
   expect(publicText).not.toContain('본국개요-변조');
   expect(Object.values(result.protected).some(v => v.kind === 'event')).toBe(true);
   expect(result.data.reels[0].frames.find(f => f.number === 2340)?.status).toBe('미색인');
-  expect(Object.values(result.protected)).toContainEqual({ kind: 'brightness', reel: 'R-0147', frame: 2340, value: 3 });
+  expect(Object.values(result.protected)).toContainEqual({ kind: 'brightness', reel: 'R-0147', frame: 2350, value: 3 });
 });
 
 test('예시 DOC-1-1의 전산본: 표지·장 제목 프레임 번호·도판 없는 범위 표기', async () => {

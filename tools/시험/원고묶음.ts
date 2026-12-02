@@ -37,7 +37,7 @@ export async function createLeakFixture() {
   await put(root, '기록/초안.md', record('DOC-T3', ['보존: 전산', '상태: 초안'], ['EXCLUDED_DRAFT_817267']));
   await put(root, '_예시/예시.md', record('DOC-T4', ['보존: 전산'], ['EXCLUDED_EXAMPLE_817268']));
   await put(root, '릴/R-0009.md', ['---', '릴: R-0009', '규격: 16mm', '총프레임: 100', '촬영일: 1987-04-11',
-    '촬영자: 임시', '확인자: 임시', '---', '## 색인', '11-12 | DOC-T1', '',
+    '촬영자: 임시', '확인자: 임시', '---', '## 색인', '11-12 | DOC-T1', '13-14 | DOC-T9 | 검열', '',
     '## 미색인 30', 'SECRET_UNINDEXED_817263', '![임시 시험 자료](도판/보호.svg)', '',
     '## 가림판 아래 광도', '13 | 3.14159265358979'].join('\n'));
   await put(root, '연출/임시.md', ['---', '연출: SECRET_EVENT_817264', '---', '계기: DOC-T1 끝까지 읽음', '',

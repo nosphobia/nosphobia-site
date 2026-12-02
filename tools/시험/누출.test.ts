@@ -100,7 +100,7 @@ test('원본 예시를 복사한 묶음의 실제 빌드에도 보호 문구가 
   for (const kind of ['tape', 'negativeMemo', 'unindexed', 'brightness', 'event'] as const) {
     expect(kinds).toContain(kind);
   }
-  expect(Object.values(store)).toContainEqual({ kind: 'brightness', reel: 'R-0147', frame: 2340, value: 3 });
+  expect(Object.values(store)).toContainEqual({ kind: 'brightness', reel: 'R-0147', frame: 2350, value: 3 });
   const publicText = await readFile(join(generatedRoot, '공개', '목록.json'), 'utf8');
   const site = JSON.parse(publicText) as SiteData;
   expect(site.records.map(r => r.meta.id)).toEqual(['DOC-1-1']);

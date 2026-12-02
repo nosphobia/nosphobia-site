@@ -304,7 +304,19 @@ describe('릴 색인 검사', () => {
       '## 가림판 아래 광도', '2402 | 3', '2340 | 1', '2340 | 2'].join('\n');
     const found = check([doc().text], [reel]).map((d) => [d.code, d.source.line]);
     expect(found).toEqual([['FRAME_OUT_OF_RANGE', 12], ['OVERLAPPING_FRAME', 15],
-      ['FRAME_OUT_OF_RANGE', 19], ['OVERLAPPING_FRAME', 21]]);
+      ['FRAME_OUT_OF_RANGE', 19], ['BRIGHTNESS_NOT_CENSORED', 20],
+      ['OVERLAPPING_FRAME', 21], ['BRIGHTNESS_NOT_CENSORED', 21]]);
+  });
+
+  test('광도는 가림판(검열 색인) 프레임에만 적을 수 있다', () => {
+    const reel = (row: string) => [...reelHead, '## 색인', '2333-2339 | TMP-2', '2346-2366 | TMP-8 | 검열', '',
+      '## 미색인 2345', '임시 본문', '', '## 가림판 아래 광도', row].join('\n');
+    expect(check([doc().text], [reel('2350 | 3')])).toEqual([]);
+    for (const row of ['2340 | 3', '2345 | 3', '2335 | 3']) {
+      expect(check([doc().text], [reel(row)])).toEqual([{ severity: '오류', code: 'BRIGHTNESS_NOT_CENSORED',
+        source: { file: '릴/임시0.md', line: 17 },
+        message: `광도는 가림판(검열 색인) 프레임에만 적을 수 있습니다: ${row.split(' ')[0]}` }]);
+    }
   });
 
   test('릴번호가 겹치면 뒤의 릴에서 오류다', () => {
@@ -320,7 +332,6 @@ describe('릴 원고와 도판 검사', () => {
       source: { file: recordFile, line: lineOf(lines, '릴') },
       message: '릴 R-0001의 원고가 없어 범위를 검사할 수 없습니다' }]);
   });
-
   test('릴 미색인 본문의 없는 도판도 그 줄에서 오류다', () => {
     const reel = reelText(baseRows, ['', '## 미색인 2345', '![임시 캡션](도판/없는.svg)']);
     expect(check([doc().text], [reel], () => false)).toEqual([{ severity: '오류', code: 'MISSING_ASSET',

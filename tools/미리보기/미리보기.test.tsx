@@ -123,7 +123,7 @@ describe('릴 화면', () => {
     expect(unindexed).toContain('(내용은 기록 원고와 같은 기호로)');
     expect(unindexed).toContain('class="mf-wrap"');
     expect(unindexed).toContain('class="preview-film-column"');
-    expect(detail(2340)).toContain('가림판 아래 광도 3');
+    expect(detail(2350)).toContain('가림판 아래 광도 3');
     expect(detail(2301)).toContain('가림판 아래 광도 0');
     expect(detail(2333)).toContain('DOC-1-1');
     // 공개 데이터의 릴에는 광도 값을 역으로 쓰지 않는다.

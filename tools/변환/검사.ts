@@ -329,6 +329,11 @@ export function validateReels(project: ParsedProject): Diagnostic[] {
       if (kind === '미색인' && valid.some((v) => contains(v.range, number))) {
         out.push(error(source, 'OVERLAPPING_FRAME', `미색인 프레임 ${number}이(가) 색인 범위 안에 있습니다`));
       }
+      // 광도는 가림판 아래에만 있다(기술 설계 4-4).
+      if (kind === '광도' && !outside(number) && !valid.some((v) => v.censored && contains(v.range, number))) {
+        out.push(error(source, 'BRIGHTNESS_NOT_CENSORED',
+          `광도는 가림판(검열 색인) 프레임에만 적을 수 있습니다: ${number}`));
+      }
     }
 
     for (const row of reel.index) {

@@ -20,7 +20,7 @@ test('예시 릴의 색인·미색인·광도를 각 원본 줄과 함께 읽는
   expect(result.value?.index.map(i => i.source.line)).toEqual([10, 11, 12]);
   expect(result.value?.unindexed[0].number).toBe(2345);
   expect(result.value?.unindexed[0].source.line).toBe(14);
-  expect(result.value?.brightness[0]).toMatchObject({ frame: 2340, value: 3 });
+  expect(result.value?.brightness[0]).toMatchObject({ frame: 2350, value: 3 });
   expect(result.value?.brightness[0].source.line).toBe(18);
   expect(result.value?.meta).toMatchObject({ id: 'R-0147', gauge: '16mm', total: 2400,
     shotOn: '1987-04-11', operator: '박○○', checker: '█' });
