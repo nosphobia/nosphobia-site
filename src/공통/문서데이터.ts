@@ -9,7 +9,7 @@ export type Inline =
   | { kind: 'text'; text: string }
   | { kind: 'bold'; parts: Inline[] }
   | { kind: 'redaction'; count: number }
-  | { kind: 'tape'; count: number; brightness?: number; hidden?: ProtectedRef };
+  | { kind: 'tape'; count: number; brightness?: number; hidden?: ProtectedRef; width?: number };
 export type Block<I = Inline> = { source: Source } & (
   | { kind: 'title' | 'subheading' | 'paragraph' | 'note'; parts: I[] }
   | { kind: 'chapter'; parts: I[]; roman: number | null; frame?: number }

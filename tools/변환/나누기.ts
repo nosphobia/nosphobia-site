@@ -57,13 +57,23 @@ function inlines(parts: RawInline[], side: Side): Inline[] {
 /** 전산본: 모든 가림은 글자 수만큼 █. 숨은 글자는 찾지 않는다. */
 const digitalSide: Side = { variant: 'digital', masked: (part) => ({ kind: 'redaction', count: part.count }) };
 
-/** 필름 면: 막힌 테이프는 길이만, 비침 테이프는 밝기와 보호 자리만 둔다. */
+/**
+ * 비침 테이프가 덮은 글자 자리의 폭(em). RW1처럼 테이프가 실제 글자 폭에 맞춰 앉게 한다.
+ * 양식 활자(Courier Prime)의 영문·숫자는 0.6em, 한글·한자 등 넓은 글자는 1em으로 어림한다.
+ * 글자 자체는 넣지 않는다(테이프 폭은 화면에 보이는 정보다).
+ */
+function tapeWidth(text: string): number {
+  const width = Array.from(text).reduce((sum, ch) => sum + (/[\u0000-ɏ -⁯]/u.test(ch) ? 0.6 : 1), 0);
+  return Math.round(width * 100) / 100;
+}
+
+/** 필름 면: 막힌 테이프는 길이만, 비침 테이프는 밝기·글자 자리 폭·보호 자리만 둔다. */
 const filmSide = (protect: Protect): Side => ({
   variant: 'film',
   masked: (part) => {
     if (part.kind === 'redaction') return { kind: 'redaction', count: part.count };
     if (part.kind === 'blocked') return { kind: 'tape', count: part.count };
-    return { kind: 'tape', count: part.count, brightness: part.brightness,
+    return { kind: 'tape', count: part.count, brightness: part.brightness, width: tapeWidth(part.text),
       hidden: protect({ kind: 'tape', text: part.text }) };
   },
 });

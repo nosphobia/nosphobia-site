@@ -201,7 +201,7 @@ describe('공개·보호 분리', () => {
 
     const film = data.records[0].frames[0].blocks;
     const tape = partsOf(film[0])[3];
-    expect(tape).toEqual({ kind: 'tape', count: 6, brightness: 4, hidden: ref('p000001') });
+    expect(tape).toEqual({ kind: 'tape', count: 6, brightness: 4, width: 6, hidden: ref('p000001') });
     expect(store.p000001).toEqual({ kind: 'tape', text: '비침글자임시' });
     expect(film[1]).toEqual({ kind: 'protected', hidden: ref('p000002'), source: { file: '기록/임시.md', line: 15 } });
     expect(store.p000002).toEqual({ kind: 'negativeMemo', position: '왼쪽아래', parts: [t('음화글자임시')],
@@ -291,4 +291,12 @@ describe('공개·보호 분리', () => {
     expect(all).not.toContain('초안글자임시');
     expect(split(files, 'preview').data.records).toHaveLength(3);
   });
+});
+
+test('비치는 테이프의 글자 자리 폭은 영문·숫자 0.6em, 한글 1em으로 어림하고 글자는 넣지 않는다', () => {
+  const { data } = one(filmDoc(['@프레임 11', '임시 {가림 비침=9: 2214} {가림 비침=3: 임시값} {가림 비침=1: 임시A12}']));
+  const tapes = partsOf(data.records[0].frames[0].blocks[0]).filter((p) => p.kind === 'tape');
+  expect(tapes.map((p) => (p.kind === 'tape' ? p.width : undefined))).toEqual([2.4, 3, 3.8]);
+  const publicText = JSON.stringify(data);
+  for (const secret of ['2214', '임시값', '임시A12']) expect(publicText).not.toContain(secret);
 });

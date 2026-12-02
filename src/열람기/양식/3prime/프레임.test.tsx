@@ -84,13 +84,16 @@ describe('본문 프레임', () => {
     expect(html).toContain('<div class="end">끝.</div>');
   });
 
-  test('검열과 테이프는 count만큼 폭을 갖고 아래 글자를 담지 않는다', () => {
+  test('검열·막힌 테이프는 count만큼 폭, 비치는 테이프는 RW1 .tp로 글자 자리 폭을 갖고 아래 글자를 담지 않는다', () => {
     const html = render(body([{ kind: 'paragraph', source: src, parts: [
       { kind: 'redaction', count: 2 },
-      { kind: 'tape', count: 3, brightness: 9, hidden: { 보호: 'p000001' } },
+      { kind: 'tape', count: 4 },
+      { kind: 'tape', count: 3, brightness: 9, width: 2.6, hidden: { 보호: 'p000001' } },
     ] }]));
     expect(html).toContain('<span class="mk" aria-label="가림" style="width:2em"></span>');
-    expect(html).toContain('<span class="mk" aria-label="가림" data-protected="p000001" style="width:3em"></span>');
+    expect(html).toContain('<span class="mk" aria-label="가림" style="width:4em"></span>');
+    expect(html).toContain('<span class="tp" aria-label="가림" data-protected="p000001">'
+      + '<span class="tu" style="display:inline-block;width:2.6em"></span><span class="tc"></span></span>');
     expect(html).not.toContain('class="r"');
     expect(html).not.toContain('█');
   });
@@ -269,7 +272,13 @@ describe('양식 CSS', () => {
     expect(rest).toContain('.mf-wrap .full-image > img{display:block;width:100%;height:100%;object-fit:contain}');
     expect(rest).toContain('.mf-wrap .deletion-block{margin:10px 0 12px}');
     expect(rest).toContain('.mf-wrap .deletion-block .mk{display:block;height:1.4em}');
-    expect(rest).not.toMatch(/filter|text-shadow|transform|nth-child/);
+    // 비치는 테이프 두 줄은 RW1 원판 774–775줄과 글자까지 같다(테이프 자체의 기울기는 양식 외형).
+    const rw1 = (await readFile('design/시안/열람기/RW1.dc.html', 'utf8')).replace(/\r\n/g, '\n').split('\n');
+    const tapeRules = rw1.slice(773, 775);
+    expect(tapeRules[0]).toBe('.mf-wrap .tp{position:relative;display:inline-block}');
+    for (const rule of tapeRules) expect(rest).toContain(rule);
+    const withoutTape = tapeRules.reduce((s, rule) => s.replace(rule, ''), rest);
+    expect(withoutTape).not.toMatch(/filter|text-shadow|transform|nth-child/);
   });
 
   test('종이 질감 SVG는 원판 자산과 같은 파일이다', async () => {

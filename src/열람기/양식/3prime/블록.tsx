@@ -22,6 +22,15 @@ function Piece({ part }: { part: Inline }) {
     return <>{lines.map((line, i) => <Fragment key={i}>{i > 0 && <br />}{line}</Fragment>)}</>;
   }
   if (part.kind === 'bold') return <strong><FilmInline parts={part.parts} /></strong>;
+  if (part.kind === 'tape' && part.brightness !== undefined) {
+    // 비치는 테이프: RW1 원판의 .tp(아래 글자 .tu + 덮개 .tc). 아래 글자는 넣지 않고 자리 폭만 둔다.
+    return (
+      <span className="tp" aria-label="가림" data-protected={part.hidden?.보호}>
+        <span className="tu" style={{ display: 'inline-block', width: `${part.width ?? part.count}em` }} />
+        <span className="tc" />
+      </span>
+    );
+  }
   return (
     <span className="mk" aria-label="가림"
       data-protected={part.kind === 'tape' ? part.hidden?.보호 : undefined}

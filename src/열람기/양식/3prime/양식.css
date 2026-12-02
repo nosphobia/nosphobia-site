@@ -123,6 +123,10 @@ box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .mf-wrap .full-image{padding:0}
 .mf-wrap .full-image > img{display:block;width:100%;height:100%;object-fit:contain}
 
+/* 비치는 테이프: RW1 원판(열람기/RW1.dc.html 774–775줄)에서 그대로 옮김. 판독 효과(밝기에 따른 비침)는 열람기 몫 */
+.mf-wrap .tp{position:relative;display:inline-block}
+.mf-wrap .tp .tc{position:absolute;left:-6px;right:-7px;top:4px;bottom:3px;background:#101010;border-radius:2px 4px 2px 3px;transform:rotate(-.6deg)}
+
 /* 임시 블록 테이프([데이터 말소]): 원판에 없음 */
 .mf-wrap .deletion-block{margin:10px 0 12px}
 .mf-wrap .deletion-block .mk{display:block;height:1.4em}
