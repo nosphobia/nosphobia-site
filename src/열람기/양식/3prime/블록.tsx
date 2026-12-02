@@ -77,10 +77,13 @@ export function FilmBlock({ block, assetUrls }: { block: Block; assetUrls: Recor
     case 'item': return <div className="li"><span>{block.label}</span><span><FilmInline parts={block.parts} /></span></div>;
     case 'table': {
       const [head, ...rows] = block.rows;
+      // 가운데 정렬 칸(`:---:`): 첫 칸이면 원판의 번호 칸 .c, 그 밖은 원판처럼 가운데 정렬하고 줄을 꺾지 않는다.
+      const cellProps = (i: number) => !block.center?.[i] ? {}
+        : i === 0 ? { className: 'c' } : { style: { textAlign: 'center', whiteSpace: 'nowrap' } as CSSProperties };
       return (
         <table className="rt"><tbody>
-          {head && <tr>{head.map((cell, i) => <th key={i}><FilmInline parts={cell} /></th>)}</tr>}
-          {rows.map((row, r) => <tr key={r}>{row.map((cell, i) => <td key={i}><FilmInline parts={cell} /></td>)}</tr>)}
+          {head && <tr>{head.map((cell, i) => <th key={i} {...cellProps(i)}><FilmInline parts={cell} /></th>)}</tr>}
+          {rows.map((row, r) => <tr key={r}>{row.map((cell, i) => <td key={i} {...cellProps(i)}><FilmInline parts={cell} /></td>)}</tr>)}
         </tbody></table>
       );
     }

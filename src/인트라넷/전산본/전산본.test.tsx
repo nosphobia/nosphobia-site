@@ -106,3 +106,9 @@ describe('Transcript', () => {
 
 
 
+
+test('가운데 정렬 칸은 전산본 표에서도 가운데 정렬한다', () => {
+  const out = html([{ kind: 'table', center: [true, false], source: src,
+    rows: [[[t('번호')], [t('임시')]], [[t('1')], [t('임시 내용')]]] }]);
+  expect(out).toContain('<td style="text-align:center">번호</td><td>임시</td>');
+});

@@ -278,3 +278,14 @@ describe('양식 CSS', () => {
     }
   });
 });
+
+describe('표의 가운데 정렬 칸', () => {
+  test('첫 칸은 원판 번호 칸 .c, 그 밖의 가운데 칸은 가운데 정렬·줄 꺾지 않음', () => {
+    const frame: Frame = { number: 2336, kind: '본문', source: src, cover: {}, blocks: [{
+      kind: 'table', center: [true, true, false], source: src,
+      rows: [[[t('부호')], [t('구 분')], [t('관 할')]], [[t('GEO')], [t('지 역')], [t('임시')]]] }] };
+    const html = render(frame);
+    expect(html).toContain('<tr><th class="c">부호</th><th style="text-align:center;white-space:nowrap">구 분</th><th>관 할</th></tr>');
+    expect(html).toContain('<tr><td class="c">GEO</td><td style="text-align:center;white-space:nowrap">지 역</td><td>임시</td></tr>');
+  });
+});

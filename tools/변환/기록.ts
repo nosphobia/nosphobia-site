@@ -216,7 +216,9 @@ export function parseBody(body: FrontMatter['body'], file: string, form: string)
       flush();
       const header = cells(t, line);
       const rows = [header];
-      k++; // 구분선
+      k++; // 구분선. `:---:`는 가운데 정렬 칸이다.
+      const rule = body[k].text.trim().slice(1, -1).split('|').map((c) => /^:-+:$/u.test(c.trim()));
+      const center = rule.some(Boolean) ? header.map((_, i) => rule[i] ?? false) : undefined;
       while (k + 1 < body.length && body[k + 1].text.trim().startsWith('|')) {
         k++;
         const row = cells(body[k].text, body[k].line);
@@ -226,7 +228,7 @@ export function parseBody(body: FrontMatter['body'], file: string, form: string)
         }
         rows.push(row);
       }
-      target().push({ kind: 'table', rows, source: src(line) });
+      target().push({ kind: 'table', rows, ...(center ? { center } : {}), source: src(line) });
       continue;
     }
     if (paragraph) paragraph.lines.push(t);

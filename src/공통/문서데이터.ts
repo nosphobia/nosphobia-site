@@ -14,7 +14,7 @@ export type Block<I = Inline> = { source: Source } & (
   | { kind: 'title' | 'subheading' | 'paragraph' | 'note'; parts: I[] }
   | { kind: 'chapter'; parts: I[]; roman: number | null; frame?: number }
   | { kind: 'item'; label: string; parts: I[] }
-  | { kind: 'table'; rows: I[][][] }
+  | { kind: 'table'; rows: I[][][]; center?: boolean[] }
   | { kind: 'end' | 'deletion' }
   | { kind: 'image'; src: string; caption: string; frame?: number }
   | { kind: 'approval'; columns: { label: string; stamp: I[]; date: string }[] }

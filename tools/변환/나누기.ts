@@ -77,7 +77,8 @@ function commonBlock(block: RawBlock, side: Side): Block | undefined {
       return { kind: block.kind, parts: f(block.parts), source };
     case 'chapter': return { kind: 'chapter', parts: f(block.parts), roman: block.roman, source };
     case 'item': return { kind: 'item', label: block.label, parts: f(block.parts), source };
-    case 'table': return { kind: 'table', rows: block.rows.map((row) => row.map(f)), source };
+    case 'table': return { kind: 'table', rows: block.rows.map((row) => row.map(f)),
+      ...(block.center ? { center: block.center } : {}), source };
     case 'end': case 'deletion': return { kind: block.kind, source };
     case 'notice': return { kind: 'notice', text: block.text, source };
     default: return undefined;

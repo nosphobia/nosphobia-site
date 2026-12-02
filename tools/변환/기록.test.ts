@@ -311,3 +311,13 @@ describe('parseRecord 문서 정보', () => {
     expect(result.diagnostics[0].code).toBe('FRONT_MATTER_MISSING');
   });
 });
+
+describe('표의 가운데 정렬 칸', () => {
+  test('구분선의 `:---:` 칸을 가운데 정렬로 표시하고, 없으면 center를 두지 않는다', () => {
+    const centered = parse(digitalDoc(['| 번호 | 임시 | 내용 |', '|:---:|:--:|---|', '| 1 | 가 | 임시 |']));
+    expect(centered.diagnostics).toEqual([]);
+    expect(centered.value?.unframed[0]).toMatchObject({ kind: 'table', center: [true, true, false] });
+    const plain = parse(digitalDoc(['| 번호 | 내용 |', '|---|---:|', '| 1 | 임시 |']));
+    expect(plain.value?.unframed[0]).not.toHaveProperty('center');
+  });
+});

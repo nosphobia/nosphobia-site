@@ -22,8 +22,10 @@ function group(blocks: Block[]): Group[] {
   return out;
 }
 
-function Row({ cell }: { cell: Inline[][] }) {
-  return <>{cell.map((c, i) => <td key={i}><InlineText parts={c} /></td>)}</>;
+function Row({ cell, center }: { cell: Inline[][]; center?: boolean[] }) {
+  return <>{cell.map((c, i) => (
+    <td key={i} style={center?.[i] ? { textAlign: 'center' } : undefined}><InlineText parts={c} /></td>
+  ))}</>;
 }
 
 function TranscriptBlock({ block, assetUrls }: { block: Group; assetUrls: Record<string, string> }) {
@@ -51,7 +53,7 @@ function TranscriptBlock({ block, assetUrls }: { block: Group; assetUrls: Record
     case 'table':
       return (
         <table className="tbl"><tbody>
-          {block.rows.map((row, i) => <tr key={i}><Row cell={row} /></tr>)}
+          {block.rows.map((row, i) => <tr key={i}><Row cell={row} center={block.center} /></tr>)}
         </tbody></table>
       );
     case 'image':
