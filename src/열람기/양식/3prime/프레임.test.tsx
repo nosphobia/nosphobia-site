@@ -186,7 +186,7 @@ describe('표지', () => {
     expect(html).toContain('<svg class="crest" viewBox="0 0 64 64" fill="none" aria-hidden="true">');
     expect(html).toContain('</svg><h1>臨時</h1><div class="kr">임 시 시 험</div>'
       + '<div class="sub">― 임시 부제 ―</div><div class="yr">1987. 3.</div></div>');
-    expect(html).toContain('<div class="bot"><div class="dept">임 시 부 서</div>'
+    expect(html).toContain('<div class="bot"><div class="org">初像現象管理局</div><div class="dept">임 시 부 서</div>'
       + '<table class="meta" aria-label="문서 정보"><tbody><tr><th>문서번호</th><td>TMP-1</td></tr></tbody></table></div>'
       + '<span class="cls b">對外秘</span></div>');
     const order = ['stamp-cls', 'class="gy"', 'class="mid"', 'class="bot"', 'cls b'].map(s => html.indexOf(s));
@@ -202,16 +202,19 @@ describe('표지', () => {
     expect(html).toContain('<h1>다른 임시 문서</h1><div class="yr">1991. 11.</div>');
     expect(html).toContain('<td>TMP-9</td>');
     for (const absent of ['class="kr"', 'class="sub"', 'class="gy"', 'class="dept"', 'class="copy"',
-      'class="recv"', 'class="org"', '本局槪要', '본 국 개 요', '기관 안내', '1987', '初像現象管理局',
+      'class="recv"', '本局槪要', '본 국 개 요', '기관 안내', '1987',
       '보 안 통 제 부', 'APMB', '보존기간', '영구', '배부', '접수']) {
       expect(html).not.toContain(absent);
     }
+    // 기관명은 양식에 고정된 글자라 어느 표지에나 찍힌다.
+    expect(html).toContain('<div class="bot"><div class="org">初像現象管理局</div><table class="meta"');
   });
 
-  test('미색인 표지는 문서 정보를 만들어 넣지 않는다', () => {
+  test('미색인 표지는 문서 정보를 만들어 넣지 않고 양식의 기관명만 찍는다', () => {
     const frame: Frame = { number: 2350, kind: '표지', source: src, cover: {}, blocks: [] };
     const html = render(frame);
-    for (const absent of ['<h1>', 'class="yr"', 'class="bot"', 'pno']) expect(html).not.toContain(absent);
+    for (const absent of ['<h1>', 'class="yr"', 'class="meta"', 'class="dept"', 'pno']) expect(html).not.toContain(absent);
+    expect(html).toContain('<div class="bot"><div class="org">初像現象管理局</div></div>');
     expect(html).toContain('<svg class="crest"');
   });
 

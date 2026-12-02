@@ -3,6 +3,10 @@ import { ApprovalTable, FilmBlock, FilmInline } from './블록.tsx';
 
 type Approval = Extract<Block, { kind: 'approval' }>;
 
+// 표지 아래쪽 기관명은 원고 칸이 아니라 양식에 고정한다(2026-12-02 사용자 결정).
+// 임시: 한자 표기(初像/超常)는 세계관에서 확인할 때까지 RW1·F3mf 원판의 표기를 쓴다.
+export const 기관명 = '初像現象管理局';
+
 // 등록일 1987-03-02 → 1987. 3.
 function yearMonth(date: string) {
   const m = /^(\d{4})-(\d{1,2})/u.exec(date);
@@ -46,16 +50,15 @@ export function FilmCover({ record, frame }: { record?: RecordData; frame: Frame
         {subtitle && <div className="sub">― <FilmInline parts={subtitle} /> ―</div>}
         {yr && <div className="yr">{yr}</div>}
       </div>
-      {(writer || record) && (
-        <div className="bot">
-          {writer && <div className="dept"><FilmInline parts={spaced(writer)} /></div>}
-          {record && (
-            <table className="meta" aria-label="문서 정보"><tbody>
-              <tr><th>문서번호</th><td>{record.meta.id}</td></tr>
-            </tbody></table>
-          )}
-        </div>
-      )}
+      <div className="bot">
+        <div className="org">{기관명}</div>
+        {writer && <div className="dept"><FilmInline parts={spaced(writer)} /></div>}
+        {record && (
+          <table className="meta" aria-label="문서 정보"><tbody>
+            <tr><th>문서번호</th><td>{record.meta.id}</td></tr>
+          </tbody></table>
+        )}
+      </div>
       {frame.blocks.filter((b) => b.kind === 'memo').map((b, i) => <FilmBlock key={i} block={b} assetUrls={{}} />)}
       <span className="cls b">對外秘</span>
     </div>
