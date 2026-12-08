@@ -12,7 +12,8 @@
     "변환": "node tools/변환/cli.ts",
     "미리보기": "node tools/미리보기/cli.ts",
     "prebuild": "npm run 변환",
-    "build": "npm run typecheck && vite build"
+    "build": "npm run typecheck && vite build",
+    "캡처": "node tools/화면캡처/cli.ts"
   },
   "dependencies": {
     "@fontsource/courier-prime": "^5.3.0",
