@@ -34,3 +34,46 @@ describe('화면 흐름', () => {
     expect(s.getState().단계).toBe('콘솔');
   });
 });
+
+describe('창 관리 조각', () => {
+  const FHD = { W: 1920, H: 1080 };
+  async function 바탕까지(저장소 = 메모리()) {
+    const s = 상태만들기(가짜서버(저장소));
+    await s.getState().시작();
+    await s.getState().로그인('홍길동', 'x');
+    s.getState().화면맞춤(FHD);
+    return s;
+  }
+  it('첫 접속에는 수칙 메모장이 저절로 열린다', async () => {
+    const s = await 바탕까지();
+    await s.getState().첫접속확인();
+    expect(s.getState().창들.textfile?.열림).toBe(true);
+  });
+  it('다시 접속하면 열지 않는다(계정당 처음 한 번)', async () => {
+    const 저장소 = 메모리();
+    await (await 바탕까지(저장소)).getState().첫접속확인();
+    const s2 = await 바탕까지(저장소);
+    await s2.getState().첫접속확인();
+    expect(s2.getState().창들.textfile).toBeUndefined();
+  });
+  it('창 동작은 지금 화면을 쓴다', async () => {
+    const s = await 바탕까지();
+    s.getState().창열기('intranet');
+    expect(s.getState().창들.intranet).toMatchObject({ x: 240, y: 88, w: 1440, h: 864 });
+    s.getState().창옮기기('intranet', 5000, 5000);
+    expect(s.getState().창들.intranet).toMatchObject({ x: 1820, y: 1020 });
+  });
+  it('화면이 줄면 창을 화면 안으로', async () => {
+    const s = await 바탕까지();
+    s.getState().창열기('intranet');
+    s.getState().화면맞춤({ W: 1280, H: 600 });
+    expect(s.getState().창들.intranet).toMatchObject({ w: 1280, h: 560 });
+  });
+  it('로그아웃하면 창이 모두 닫힌다', async () => {
+    const s = await 바탕까지();
+    s.getState().창열기('intranet');
+    await s.getState().로그아웃();
+    expect(s.getState().순서).toEqual([]);
+    expect(s.getState().창들).toEqual({});
+  });
+});

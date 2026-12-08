@@ -1,6 +1,9 @@
-// 화면 상태는 저장소 하나(기술 설계 1절). 조각: 흐름(이 파일) · 창 관리 · 인트라넷.
+// 화면 상태는 저장소 하나(기술 설계 1절). 조각: 흐름 · 창 관리 · 인트라넷.
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
 import type { 로그인결과, 서버창구, 세션 } from './서버/창구';
+import type { 화면 } from '../os/화면맞춤/배율';
+import type { 자리, 창id } from '../os/창관리/창정의';
+import * as 창 from '../os/창관리/창동작';
 
 export type 흐름조각 = {
   단계: '확인중' | '콘솔' | '바탕화면';
@@ -9,19 +12,65 @@ export type 흐름조각 = {
   로그인(이름: string, 비밀번호: string): Promise<로그인결과>;
   로그아웃(): Promise<void>;
 };
-export type 관리국상태 = 흐름조각;
+
+export type 창관리조각 = 창.창관리 & {
+  화면: 화면 | null; // 논리 px — 화면 맞춤 층이 알려 줌
+  화면맞춤(화면: 화면): void;
+  첫접속확인(): Promise<void>;
+  창열기(id: 창id): void;
+  창닫기(id: 창id): void;
+  앞으로(id: 창id): void;
+  최소화(id: 창id): void;
+  최대화바꾸기(id: 창id): void;
+  작업단추누름(id: 창id): void;
+  창옮기기(id: 창id, x: number, y: number): void;
+  창크기바꾸기(id: 창id, 방향: 창.크기방향, 시작: 자리, dx: number, dy: number): void;
+};
+
+export type 관리국상태 = 흐름조각 & 창관리조각;
 export type 관리국저장소 = UseBoundStore<StoreApi<관리국상태>>;
 
+const 빈창관리: 창.창관리 = { 창들: {}, 순서: [], 작업단추: [] };
+const 수칙열쇠 = '수칙열림';
+
 export function 상태만들기(서버: 서버창구): 관리국저장소 {
-  return create<관리국상태>()((set) => ({
-    단계: '확인중',
-    세션: null,
-    async 시작() { const 세션 = await 서버.지금세션(); set({ 세션, 단계: 세션 ? '바탕화면' : '콘솔' }); },
-    async 로그인(이름, 비밀번호) {
-      const r = await 서버.로그인(이름, 비밀번호);
-      if (r.성공) set({ 세션: r.세션, 단계: '바탕화면' });
-      return r;
-    },
-    async 로그아웃() { await 서버.로그아웃(); set({ 세션: null, 단계: '콘솔' }); },
-  }));
+  return create<관리국상태>()((set, get) => {
+    // 창 동작은 지금 화면이 있어야 한다(바탕화면에서만 부름).
+    const 화면 = () => get().화면 ?? { W: 1920, H: 1080 };
+    const 바꿈 = (f: (s: 창.창관리) => 창.창관리) => set((s) => f(s));
+    return {
+      단계: '확인중',
+      세션: null,
+      async 시작() { const 세션 = await 서버.지금세션(); set({ 세션, 단계: 세션 ? '바탕화면' : '콘솔' }); },
+      async 로그인(이름, 비밀번호) {
+        const r = await 서버.로그인(이름, 비밀번호);
+        if (r.성공) set({ 세션: r.세션, 단계: '바탕화면' });
+        return r;
+      },
+      async 로그아웃() { await 서버.로그아웃(); set({ 세션: null, 단계: '콘솔', ...빈창관리 }); },
+
+      ...빈창관리,
+      화면: null,
+      화면맞춤(새화면) {
+        const 지금 = get().화면;
+        if (지금 && 지금.W === 새화면.W && 지금.H === 새화면.H) return;
+        set((s) => ({ 화면: 새화면, ...창.창자리맞추기(s, 새화면) }));
+      },
+      async 첫접속확인() {
+        // 처음 접속하면 단말 이용 수칙.txt가 저절로 열린다 — 계정당 한 번(바탕화면 설계 7절).
+        const 기록 = await 서버.진행기록읽기();
+        if (기록[수칙열쇠]) return;
+        바꿈((s) => 창.창열기(s, 'textfile', 화면()));
+        await 서버.진행기록쓰기({ [수칙열쇠]: true });
+      },
+      창열기: (id) => 바꿈((s) => 창.창열기(s, id, 화면())),
+      창닫기: (id) => 바꿈((s) => 창.창닫기(s, id)),
+      앞으로: (id) => 바꿈((s) => 창.앞으로(s, id)),
+      최소화: (id) => 바꿈((s) => 창.최소화(s, id)),
+      최대화바꾸기: (id) => 바꿈((s) => 창.최대화바꾸기(s, id)),
+      작업단추누름: (id) => 바꿈((s) => 창.작업단추누름(s, id)),
+      창옮기기: (id, x, y) => 바꿈((s) => 창.창옮기기(s, id, x, y, 화면())),
+      창크기바꾸기: (id, 방향, 시작, dx, dy) => 바꿈((s) => 창.창크기바꾸기(s, id, 방향, 시작, dx, dy, 화면())),
+    };
+  });
 }
