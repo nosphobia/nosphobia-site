@@ -7,6 +7,7 @@
 .임시화면 button[aria-pressed="true"]{border-color:#a3302a;color:#a3302a;font-weight:700}
 /* 원판(시안)을 옮긴 영역은 브라우저 기본 box-sizing을 전제로 그렸다 */
 .원판틀,.원판틀 *{box-sizing:content-box}
+.원판틀 button{box-sizing:border-box} /* 단추는 브라우저 기본이 border-box */
 .임시콘솔{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#2b2b2b;color:#ddd;font:14px/1.5 "Noto Sans KR",sans-serif}
 .임시콘솔-표시{position:absolute;left:16px;top:8px;margin:0;color:#999;font-size:12px}
 .임시콘솔 form{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:260px}

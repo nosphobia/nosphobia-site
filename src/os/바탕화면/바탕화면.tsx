@@ -1,5 +1,5 @@
 // 바탕화면 — 원판 Tabs-base 23~57줄(바탕 · 워터마크 · 단말 정보 · 아이콘 열)과 창들.
-// 작업 표시줄 · 업무 메뉴 · 서랍은 따로(작업표시줄.tsx · 업무메뉴.tsx · 서랍.tsx).
+// 작업 표시줄 · 업무 메뉴 · 서랍은 따로(작업표시줄.tsx · 업무메뉴.tsx · 서랍.tsx) 만들어 여기서 놓는다.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { use관리국 } from '../../공통/저장소';
 import { 오늘글 } from '../../공통/오늘';
@@ -8,9 +8,11 @@ import { 창정의들, type 창id } from '../창관리/창정의';
 import { 창틀 } from '../창관리/창틀';
 import { 그림배수 } from '../화면맞춤/배율';
 import type { 맞춤값 } from '../화면맞춤/화면맞춤층';
-import { 보통화소 } from '../화면맞춤/보통화소';
 import { 글, 색, 서체만 } from './모양';
 import { 픽셀그림 } from './픽셀그림';
+import { 서랍 } from './서랍';
+import { 업무메뉴 } from './업무메뉴';
+import { 작업표시줄 } from './작업표시줄';
 import './바탕화면.css';
 
 const 아이콘들: { id: Exclude<창id, 'deny'>; 이름: string[] }[] = [
@@ -35,10 +37,11 @@ export function use창열기() {
   return { 기다림, 열기 };
 }
 
-export function 바탕화면({ m, 인트라넷, 아래 }: { m: 맞춤값; 인트라넷: ReactNode; 아래?: (열기: (id: 창id) => void) => ReactNode }) {
+export function 바탕화면({ m, 인트라넷 }: { m: 맞춤값; 인트라넷: ReactNode }) {
   const { p, k } = m;
   const 상태 = use관리국();
-  const { 기다림, 열기 } = use창열기();
+  const { 기다림, 열기: 창열기 } = use창열기();
+  const 열기 = (id: 창id) => { 상태.메뉴닫기(); 창열기(id); }; // 원판 open — 업무 메뉴를 닫고 연다
   const [고른, 고르기] = useState<창id | null>(null);
 
   useEffect(() => { 상태.화면맞춤(m.화면); }, [m.화면.W, m.화면.H]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -71,7 +74,7 @@ export function 바탕화면({ m, 인트라넷, 아래 }: { m: 맞춤값; 인트
         {아이콘들.map(({ id, 이름 }) => {
           const 골라짐 = 고른 === id;
           return (
-            <button key={id} type="button" onClick={() => 고르기(id)} onDoubleClick={() => { 고르기(id); 열기(id); }}
+            <button key={id} type="button" onClick={() => { 고르기(id); 상태.메뉴닫기(); }} onDoubleClick={() => { 고르기(id); 열기(id); }}
               style={{ background: 'none', border: 0, padding: 0, height: p(76), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: p(5), font: 'inherit', color: 'inherit' }}>
               <span style={{ position: 'relative', display: 'block', width: 아이콘폭, height: 아이콘폭 }}>
                 <픽셀그림 이름={id} 기본배수={2} k={k} />
@@ -85,7 +88,9 @@ export function 바탕화면({ m, 인트라넷, 아래 }: { m: 맞춤값; 인트
       {보이는창.map((id, i) => (
         <창틀 key={id} id={id} m={m} 활성={id === 위} z={10 + i} 인트라넷={인트라넷} />
       ))}
-      {아래?.(열기)}
+      <서랍 m={m} />
+      <업무메뉴 m={m} 열기={열기} />
+      <작업표시줄 m={m} />
     </div>
   );
 }

@@ -27,10 +27,20 @@ export type 창관리조각 = 창.창관리 & {
   창크기바꾸기(id: 창id, 방향: 창.크기방향, 시작: 자리, dx: number, dy: number): void;
 };
 
-export type 관리국상태 = 흐름조각 & 창관리조각;
+// 업무 메뉴 · 업무 서랍(원판 menu · sub · drawer · tab). 움직임줄임 = prefers-reduced-motion.
+export type 메뉴서랍조각 = {
+  메뉴: boolean; 하위: boolean;
+  서랍: '닫힘' | '열림' | '닫는중'; 탭: '알림' | '연락';
+  메뉴바꾸기(): void; 하위바꾸기(): void; 메뉴닫기(): void;
+  서랍탭(탭: '알림' | '연락', 움직임줄임: boolean): void;
+  서랍닫기(움직임줄임: boolean): void;
+};
+
+export type 관리국상태 = 흐름조각 & 창관리조각 & 메뉴서랍조각;
 export type 관리국저장소 = UseBoundStore<StoreApi<관리국상태>>;
 
 const 빈창관리: 창.창관리 = { 창들: {}, 순서: [], 작업단추: [] };
+const 처음메뉴서랍 = { 메뉴: false, 하위: false, 서랍: '닫힘' as const, 탭: '알림' as const };
 const 수칙열쇠 = '수칙열림';
 
 export function 상태만들기(서버: 서버창구): 관리국저장소 {
@@ -40,6 +50,7 @@ export function 상태만들기(서버: 서버창구): 관리국저장소 {
     // 창 관리 부분만 꺼내 넘기고 돌려받는다(다른 조각의 값이 섞여 덮어쓰지 않게).
     const 창부분 = (s: 창.창관리): 창.창관리 => ({ 창들: s.창들, 순서: s.순서, 작업단추: s.작업단추 });
     const 바꿈 = (f: (s: 창.창관리) => 창.창관리) => set((s) => 창부분(f(창부분(s))));
+    let 닫기타이머: ReturnType<typeof setTimeout> | undefined;
     return {
       단계: '확인중',
       세션: null,
@@ -49,7 +60,24 @@ export function 상태만들기(서버: 서버창구): 관리국저장소 {
         if (r.성공) set({ 세션: r.세션, 단계: '바탕화면' });
         return r;
       },
-      async 로그아웃() { await 서버.로그아웃(); set({ 세션: null, 단계: '콘솔', ...빈창관리 }); },
+      async 로그아웃() { await 서버.로그아웃(); set({ 세션: null, 단계: '콘솔', ...빈창관리, ...처음메뉴서랍 }); },
+
+      ...처음메뉴서랍,
+      메뉴바꾸기: () => set((s) => ({ 메뉴: !s.메뉴, 하위: false })),
+      하위바꾸기: () => set((s) => ({ 하위: !s.하위 })),
+      메뉴닫기: () => set({ 메뉴: false, 하위: false }),
+      서랍탭(탭, 움직임줄임) {
+        const s = get();
+        if (s.서랍 === '열림' && s.탭 === 탭) { s.서랍닫기(움직임줄임); return; }
+        clearTimeout(닫기타이머);
+        set({ 서랍: '열림', 탭, 메뉴: false, 하위: false });
+      },
+      서랍닫기(움직임줄임) {
+        if (움직임줄임) { set({ 서랍: '닫힘' }); return; }
+        set({ 서랍: '닫는중' });
+        clearTimeout(닫기타이머);
+        닫기타이머 = setTimeout(() => set({ 서랍: '닫힘' }), 210); // 들어감 0.2초 steps(4) 뒤
+      },
 
       ...빈창관리,
       화면: null,

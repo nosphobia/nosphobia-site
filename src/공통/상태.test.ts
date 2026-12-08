@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { 가짜서버, type 작은저장소 } from './서버/가짜';
 import { 상태만들기 } from './상태';
 
@@ -82,5 +82,50 @@ describe('창 관리 조각', () => {
     await s.getState().로그아웃();
     expect(s.getState().순서).toEqual([]);
     expect(s.getState().창들).toEqual({});
+  });
+});
+
+describe('업무 메뉴 · 서랍(바탕화면 설계 10-2 서랍 동작)', () => {
+  async function 바탕() {
+    const s = 상태만들기(가짜서버(메모리()));
+    await s.getState().시작(); await s.getState().로그인('홍', 'x');
+    return s;
+  }
+  it('닫힌 탭을 누르면 그 탭으로 열린다', async () => {
+    const s = await 바탕();
+    s.getState().서랍탭('연락', false);
+    expect(s.getState()).toMatchObject({ 서랍: '열림', 탭: '연락' });
+  });
+  it('열린 서랍에서 다른 탭은 내용만 바뀐다', async () => {
+    const s = await 바탕();
+    s.getState().서랍탭('알림', false); s.getState().서랍탭('연락', false);
+    expect(s.getState()).toMatchObject({ 서랍: '열림', 탭: '연락' });
+  });
+  it('열린 서랍에서 같은 탭은 닫힌다 — 0.21초 들어감 뒤 닫힘', async () => {
+    vi.useFakeTimers();
+    try {
+      const s = await 바탕();
+      s.getState().서랍탭('알림', false); s.getState().서랍탭('알림', false);
+      expect(s.getState().서랍).toBe('닫는중');
+      vi.advanceTimersByTime(210);
+      expect(s.getState().서랍).toBe('닫힘');
+    } finally { vi.useRealTimers(); }
+  });
+  it('움직임 줄이기면 바로 닫힌다', async () => {
+    const s = await 바탕();
+    s.getState().서랍탭('알림', true); s.getState().서랍닫기(true);
+    expect(s.getState().서랍).toBe('닫힘');
+  });
+  it('서랍 탭을 누르면 업무 메뉴가 닫힌다', async () => {
+    const s = await 바탕();
+    s.getState().메뉴바꾸기(); s.getState().하위바꾸기();
+    expect(s.getState()).toMatchObject({ 메뉴: true, 하위: true });
+    s.getState().서랍탭('알림', false);
+    expect(s.getState()).toMatchObject({ 메뉴: false, 하위: false });
+  });
+  it('메뉴를 닫으면 하위 판도 닫힌다', async () => {
+    const s = await 바탕();
+    s.getState().메뉴바꾸기(); s.getState().하위바꾸기(); s.getState().메뉴바꾸기();
+    expect(s.getState()).toMatchObject({ 메뉴: false, 하위: false });
   });
 });
