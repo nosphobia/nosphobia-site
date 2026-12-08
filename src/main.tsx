@@ -2,6 +2,7 @@
 import { createRoot } from 'react-dom/client';
 import { siteData, assetUrls } from 'virtual:공개원고';
 import { Transcript } from './인트라넷/전산본/전산본';
+import 'virtual:토큰.css';
 import './공통/글꼴.css';
 import './공통/기본.css';
 
