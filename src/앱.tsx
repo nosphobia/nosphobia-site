@@ -5,6 +5,7 @@ import { 임시콘솔 } from './os/콘솔/임시콘솔';
 import { 화면맞춤층 } from './os/화면맞춤/화면맞춤층';
 import { 보통화소 } from './os/화면맞춤/보통화소';
 import { 바탕화면 } from './os/바탕화면/바탕화면';
+import { 인트라넷 } from './인트라넷/인트라넷';
 
 export function 앱() {
   const 단계 = use관리국((s) => s.단계);
@@ -16,11 +17,7 @@ export function 앱() {
   return (
     <화면맞춤층>
       {(m) => (
-        <바탕화면 m={m} 인트라넷={
-          <보통화소 dpr={m.dpr}>
-            <div style={{ padding: 16, font: '14px "Noto Sans KR", sans-serif', color: '#5c5546' }}>인트라넷 화면 자리(다음 작업)</div>
-          </보통화소>
-        } />
+        <바탕화면 m={m} 인트라넷={<보통화소 dpr={m.dpr}><인트라넷 /></보통화소>} />
       )}
     </화면맞춤층>
   );

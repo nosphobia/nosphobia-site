@@ -26,7 +26,8 @@ mkdirSync(나갈곳, { recursive: true });
 const 고른 = 인자.화면 ? 화면들.filter((h) => 인자.화면!.split(',').includes(h.이름)) : 화면들;
 
 let 브라우저;
-try { 브라우저 = await chromium.launch({ channel: 'chrome' }); }
+// --hide-scrollbars(Playwright 기본)를 빼야 실제 브라우저처럼 스크롤 막대가 자리를 차지한다
+try { 브라우저 = await chromium.launch({ channel: 'chrome', ignoreDefaultArgs: ['--hide-scrollbars'] }); }
 catch { console.error('Chrome을 찾지 못했습니다.'); process.exit(1); }
 
 for (const h of 고른) {

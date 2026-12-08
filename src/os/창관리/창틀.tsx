@@ -8,6 +8,7 @@ import { 픽셀그림 } from '../바탕화면/픽셀그림';
 import { 수칙글 } from '../바탕화면/메모장';
 import { 최대화자리, type 크기방향 } from './창동작';
 import { 창정의들, type 창id } from './창정의';
+import { 인트라넷창제목 } from '../../인트라넷/인트라넷';
 
 type 속성 = { id: 창id; m: 맞춤값; 활성: boolean; z: number; 인트라넷: ReactNode };
 
@@ -16,6 +17,8 @@ export function 창틀({ id, m, 활성, z, 인트라넷 }: 속성) {
   const w = use관리국((s) => s.창들[id])!;
   const 동작 = use관리국.getState();
   const 정의 = 창정의들[id];
+  const 인트라넷위치 = use관리국((s) => s.인트라넷위치);
+  const 제목 = id === 'intranet' ? 인트라넷창제목(인트라넷위치) : 정의.제목; // 인트라넷은 지금 화면 이름
   const R = w.최대화 ? 최대화자리(m.화면) : w;
   const 크기조절 = !!정의.최소 && !w.최대화;
   const 점 = (e: ReactPointerEvent) => ({ x: (e.clientX * m.dpr) / k, y: (e.clientY * m.dpr) / k });
@@ -62,7 +65,7 @@ export function 창틀({ id, m, 활성, z, 인트라넷 }: 속성) {
   const 본문칸: CSSProperties = { flexGrow: 1, minHeight: 0, margin: `0 ${p(1)}px`, background: 색.종이, boxShadow: 오목(p), padding: p(2) };
 
   return (
-    <section aria-label={정의.제목} onPointerDown={() => 활성 || 동작.앞으로(id)}
+    <section aria-label={제목} onPointerDown={() => 활성 || 동작.앞으로(id)}
       style={{ position: 'absolute', left: p(R.x), top: p(R.y), width: p(R.w), height: p(R.h), zIndex: z, boxSizing: 'border-box', padding: p(4), display: 'flex', flexDirection: 'column', background: 색.면, boxShadow: `${볼록(p)}, ${창그림자(p)}` }}>
       {크기조절 && <>
         {잡는자리('n', { left: p(12), right: p(12), top: 0, height: p(4) }, 'ns-resize')}
@@ -81,7 +84,7 @@ export function 창틀({ id, m, 활성, z, 인트라넷 }: 속성) {
       <header onPointerDown={끌기시작} onDoubleClick={() => 동작.최대화바꾸기(id)}
         style={{ height: p(22), flexShrink: 0, position: 'relative', background: 계단('90deg', 활성), color: 색.막대글, display: 'flex', alignItems: 'center', gap: p(6), padding: `0 ${p(2)}px 0 ${p(4)}px`, cursor: 'inherit' }}>
         <픽셀그림 이름={정의.아이콘} k={k} />
-        <span style={{ flexGrow: 1, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{정의.제목}</span>
+        <span style={{ flexGrow: 1, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{제목}</span>
         {정의.종류 !== '경고' && <>
           <button type="button" aria-label="최소화" onClick={() => 동작.최소화(id)} style={창단추}><픽셀그림 이름="최소화" k={k} /></button>
           {정의.최소
