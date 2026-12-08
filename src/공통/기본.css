@@ -5,3 +5,11 @@
 .임시화면 ul{list-style:none;margin:0 0 12px;padding:0;display:flex;gap:8px;flex-wrap:wrap}
 .임시화면 button{font:inherit;padding:4px 10px;border:1px solid #857c68;background:#fbf8f1;cursor:pointer}
 .임시화면 button[aria-pressed="true"]{border-color:#a3302a;color:#a3302a;font-weight:700}
+/* 원판(시안)을 옮긴 영역은 브라우저 기본 box-sizing을 전제로 그렸다 */
+.원판틀,.원판틀 *{box-sizing:content-box}
+.임시콘솔{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#2b2b2b;color:#ddd;font:14px/1.5 "Noto Sans KR",sans-serif}
+.임시콘솔-표시{position:absolute;left:16px;top:8px;margin:0;color:#999;font-size:12px}
+.임시콘솔 form{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:260px}
+.임시콘솔 label{display:flex;justify-content:space-between;gap:8px}
+.임시콘솔 input{width:160px}
+.임시콘솔 [role=alert]{min-height:1.5em;margin:0;color:#e3a857}
