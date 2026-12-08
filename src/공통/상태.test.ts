@@ -129,3 +129,41 @@ describe('업무 메뉴 · 서랍(바탕화면 설계 10-2 서랍 동작)', () =
     expect(s.getState()).toMatchObject({ 메뉴: false, 하위: false });
   });
 });
+
+describe('인트라넷 위치 · 펼친 메뉴', () => {
+  it('처음은 홈, 펼친 메뉴 없음', () => {
+    const s = 상태만들기(가짜서버(메모리())).getState();
+    expect(s.인트라넷위치).toBe('홈');
+    expect(s.펼친메뉴).toBeNull();
+  });
+  it('이동하면 위치가 바뀌고 펼친 메뉴가 닫힌다', () => {
+    const s = 상태만들기(가짜서버(메모리()));
+    s.getState().메뉴펼치기('1');
+    s.getState().이동('1-1');
+    expect(s.getState().인트라넷위치).toBe('1-1');
+    expect(s.getState().펼친메뉴).toBeNull();
+  });
+  it('같은 메뉴를 다시 펼치면 닫힌다', () => {
+    const s = 상태만들기(가짜서버(메모리()));
+    s.getState().메뉴펼치기('2');
+    expect(s.getState().펼친메뉴).toBe('2');
+    s.getState().메뉴펼치기('3');
+    expect(s.getState().펼친메뉴).toBe('3');
+    s.getState().메뉴펼치기('3');
+    expect(s.getState().펼친메뉴).toBeNull();
+  });
+  it('인트라넷 창을 닫으면 다음엔 홈부터(실행 직후 = 홈)', () => {
+    const s = 상태만들기(가짜서버(메모리()));
+    s.getState().화면맞춤({ W: 1920, H: 1080 });
+    s.getState().창열기('intranet');
+    s.getState().이동('3-1');
+    s.getState().창닫기('intranet');
+    expect(s.getState().인트라넷위치).toBe('홈');
+  });
+  it('로그아웃하면 홈으로', async () => {
+    const s = 상태만들기(가짜서버(메모리()));
+    s.getState().이동('3-1');
+    await s.getState().로그아웃();
+    expect(s.getState().인트라넷위치).toBe('홈');
+  });
+});
