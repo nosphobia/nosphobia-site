@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { use관리국 } from './공통/저장소';
 import { 임시콘솔 } from './os/콘솔/임시콘솔';
 import { 화면맞춤층 } from './os/화면맞춤/화면맞춤층';
+import { 보통화소 } from './os/화면맞춤/보통화소';
+import { 바탕화면 } from './os/바탕화면/바탕화면';
 
 export function 앱() {
   const 단계 = use관리국((s) => s.단계);
@@ -14,9 +16,11 @@ export function 앱() {
   return (
     <화면맞춤층>
       {(m) => (
-        <div style={{ width: m.화면.W * m.k, height: m.화면.H * m.k, background: '#e6dfcf', borderRadius: m.p(10), font: `${m.p(12)}px Galmuri11`, padding: m.p(20), boxSizing: 'border-box' }}>
-          빈 바탕화면 · k={m.k} · 화면 {m.화면.W} × {m.화면.H}
-        </div>
+        <바탕화면 m={m} 인트라넷={
+          <보통화소 dpr={m.dpr}>
+            <div style={{ padding: 16, font: '14px "Noto Sans KR", sans-serif', color: '#5c5546' }}>인트라넷 화면 자리(다음 작업)</div>
+          </보통화소>
+        } />
       )}
     </화면맞춤층>
   );

@@ -1,0 +1,13 @@
+/* 원판 Tabs-base 13~19줄 중 바탕화면 층에 필요한 규칙 */
+.픽셀층{-webkit-font-smoothing:none;-moz-osx-font-smoothing:grayscale;font-smooth:never;text-rendering:optimizeSpeed}
+.픽셀층 a{color:var(--os-outline)}.픽셀층 a:hover{color:var(--seal)}
+/* 기다림 커서 — 인트라넷을 열 때만 0.6초. 픽셀 커서 PNG 4장이 들어오면 프레임(data-기다림 0~3)마다 바꾼다 */
+[data-기다림],[data-기다림] *{cursor:var(--커서-기다림,wait)!important}
+@keyframes apmbRec{0%,64%{opacity:1}65%,100%{opacity:.18}} .apmb-rec{animation:apmbRec 1.8s steps(1,end) infinite}
+@media (prefers-reduced-motion: reduce){.apmb-rec{animation:none}}
+.mi{background:none;color:var(--os-outline)}.mi:hover{background:var(--os-titlebar);color:var(--os-titlebar-ink)}.mi:hover svg rect[fill='#2a2722']{fill:#f3eee2}
+@keyframes stepUp{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}} .anim-up{animation:stepUp .2s steps(4,end) both}
+@keyframes stepRight{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}} .anim-right{animation:stepRight .16s steps(4,end) both}
+@keyframes drawIn{from{transform:translateX(100%)}to{transform:none}} .anim-in{animation:drawIn .25s steps(4,end) both}
+@keyframes drawOut{from{transform:none}to{transform:translateX(100%)}} .anim-out{animation:drawOut .2s steps(4,end) both}
+@media (prefers-reduced-motion: reduce){.anim-up,.anim-right,.anim-in,.anim-out{animation:none}}

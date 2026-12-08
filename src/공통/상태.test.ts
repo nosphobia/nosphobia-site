@@ -69,6 +69,13 @@ describe('창 관리 조각', () => {
     s.getState().화면맞춤({ W: 1280, H: 600 });
     expect(s.getState().창들.intranet).toMatchObject({ w: 1280, h: 560 });
   });
+  it('화면맞춤한 화면이 남고 창 동작이 그 화면을 쓴다', async () => {
+    const s = await 바탕까지();
+    s.getState().화면맞춤({ W: 1280, H: 600 });
+    expect(s.getState().화면).toEqual({ W: 1280, H: 600 });
+    s.getState().창열기('intranet');
+    expect(s.getState().창들.intranet).toMatchObject({ x: 132, y: 0, w: 1064, h: 560 });
+  });
   it('로그아웃하면 창이 모두 닫힌다', async () => {
     const s = await 바탕까지();
     s.getState().창열기('intranet');
