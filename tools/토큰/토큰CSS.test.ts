@@ -9,6 +9,7 @@ describe('토큰CSS', () => {
   it(':root 한 덩어리', () => { expect(css.startsWith(':root{')).toBe(true); expect(css.trim().endsWith('}')).toBe(true); });
   it('색', () => { expect(css).toContain('--con-bg:#14110c;'); });
   it('테마별 색은 정상 테마 값', () => { expect(css).toContain('--os-titlebar:#2b2925;'); expect(css).toContain('--paper:#fbf8f1;'); expect(css).not.toContain('[object Object]'); });
+  it('다른 토큰을 가리키는 값은 그 변수로', () => { expect(css).toContain('--intra-band:var(--os-titlebar);'); expect(css).toContain('--os-titlebar-off-1:var(--os-bevel-dark);'); expect(css).not.toMatch(/:[{]/); });
   it('치수', () => { expect(css).toContain('--size-titlebar:22px;'); expect(css).toContain('--size-screen-min-w:1280px;'); });
   it('그림자', () => { expect(css).toMatch(/--shadow-bevel-raised:inset [^;]+;/); });
   it('서체', () => { expect(css).toContain('--font-ui:"Galmuri11", "Nanum Gothic", sans-serif;'); });

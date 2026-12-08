@@ -8,10 +8,13 @@ export type 토큰파일 = {
   type: { families: Record<string, string>; groups: { family: string; styles: 짜임[] }[] };
 };
 
+// 값이 {다른-토큰}이면 그 변수를 가리킨다.
+const 참조풀기 = (값: string) => 값.replace(/[{]([\w-]+)[}]/g, 'var(--$1)');
+
 export function 토큰CSS(t: 토큰파일): string {
   const 줄: string[] = [];
   for (const 묶음 of [t.color, t.spacing, t.radius, t.shadow, t.size])
-    for (const { name, value } of 묶음.tokens) 줄.push(`--${name}:${typeof value === 'string' ? value : value.normal};`);
+    for (const { name, value } of 묶음.tokens) 줄.push(`--${name}:${참조풀기(typeof value === 'string' ? value : value.normal)};`);
   for (const [키, 값] of Object.entries(t.type.families)) 줄.push(`--font-${키}:${값};`);
   for (const 묶음 of t.type.groups)
     for (const s of 묶음.styles) {
