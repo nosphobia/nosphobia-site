@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>19차 · 전산본 이력</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Sans:wght@400;500;700&amp;family=Nanum+Gothic+Coding:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.dc{box-sizing:border-box;width:800px;background:#fbf8f1;color:#2a2722;font-family:'Noto Serif KR',serif;font-size:16px;line-height:1.85;word-break:keep-all;overflow-wrap:break-word;padding:0 60px 64px;position:relative;overflow:hidden}
+.g{font-family:'Noto Sans KR',sans-serif}
+.m,.mono{font-family:'Nanum Gothic Coding',monospace}
+a{color:#2a2722;text-decoration:underline;text-decoration-color:#b3aa95;text-underline-offset:3px}
+a:hover{color:#a3302a}
+.ph{margin:0 -60px 30px;height:40px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR',sans-serif;font-size:11.5px;color:#5c5546;background:repeating-linear-gradient(135deg,#ece6d8 0 6px,#e6dfcf 6px 12px);border-bottom:1px solid #d6cfbf}
+.wm{position:absolute;left:0;right:0;top:40px;bottom:0;overflow:hidden;pointer-events:none;z-index:0}
+.wm div{position:absolute;left:-200px;top:-140px;width:1500px;transform:rotate(-24deg);transform-origin:0 0;font-family:'Nanum Gothic Coding',monospace;font-size:14px;line-height:110px;color:rgba(42,39,34,.045);white-space:nowrap}
+.wrap{position:relative;z-index:1}
+.crumb{font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.5;color:#5c5546;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:0 7px;align-items:baseline}
+.crumb a{color:#5c5546}
+.crumb .sep{color:#857c68}
+.crumb .cur{color:#2a2722;font-weight:500}
+.cB{text-align:center;margin:0 0 14px;padding:14px 0 12px;border-top:3px double #2a2722;border-bottom:3px double #2a2722;background:rgba(251,248,241,.85)}
+.cB .k1{font-weight:700;font-size:13px;letter-spacing:.6em;text-indent:.6em;color:#5c5546;margin-bottom:6px}
+.cB .num{font-family:'Nanum Gothic Coding',monospace;font-size:14.5px;letter-spacing:.08em;margin:8px 0 0;line-height:1.4}
+.cB h1{font-size:34px;font-weight:700;letter-spacing:.2em;text-indent:.2em;margin:6px 0 2px;line-height:1.3}
+.cB .ed{font-family:'Noto Sans KR',sans-serif;font-size:12.5px;color:#5c5546;margin-top:6px;letter-spacing:.04em}
+.cB .py{display:inline-block;margin:10px 0 2px;border-top:1px solid #2a2722;border-bottom:1px solid #2a2722;padding:1px 22px;font-weight:700;font-size:16px;letter-spacing:.08em}
+.keep{font-family:'Noto Sans KR',sans-serif;font-size:12.5px;line-height:1.5;color:#2a2722;background:#ece6d8;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:7px 12px;margin:12px 0 28px}
+.keep b{font-weight:700;letter-spacing:.06em}
+.keep .sep{color:#857c68}
+.keep .r{margin-left:auto;white-space:nowrap}
+.keep .r a{font-weight:500}
+.lead{text-indent:1em;margin:0 0 8px}
+.sub{font-size:20px;font-weight:700;display:flex;align-items:baseline;gap:9px;letter-spacing:.03em;margin:34px 0 10px;line-height:1.45}
+.sub>span:first-child{font-family:'Noto Sans KR',sans-serif;font-size:13.5px;font-weight:500;color:#5c5546;letter-spacing:0}
+.in{margin-left:1.4em}
+.in>p{margin:0 0 8px}
+.li{display:grid;grid-template-columns:1.9em 1fr;margin:0 0 4px}
+.ex2{text-align:center;margin:0 0 16px}
+.ex2 span{display:inline-block;border-top:1px solid #2a2722;border-bottom:1px solid #2a2722;padding:2px 24px;font-weight:700;letter-spacing:.08em}
+.nt,.hk{width:100%;border-collapse:collapse;font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.6;border-top:1.5px solid #2a2722;border-bottom:1.5px solid #2a2722;margin:6px 0 0}
+.nt th{font-weight:500;font-size:12.5px;color:#5c5546;text-align:left;border-bottom:1px solid #2a2722;padding:6px 9px;white-space:nowrap}
+.nt td{border-bottom:1px solid #e6dfcf;padding:8px 9px;vertical-align:top}
+.nt tr:last-child td{border-bottom:0}
+.nt .code{font-family:'Nanum Gothic Coding',monospace;font-weight:700;white-space:nowrap}
+.nt .nw{white-space:nowrap}
+.hk{margin:0 0 6px}
+.hk th{width:92px;font-weight:500;font-size:13px;color:#5c5546;border-bottom:1px solid #e6dfcf;border-right:1px solid #d6cfbf;padding:6px 9px;text-align:center;letter-spacing:.1em;text-indent:.1em;white-space:nowrap}
+.hk td{border-bottom:1px solid #e6dfcf;padding:6px 10px}
+.hk tr:last-child th,.hk tr:last-child td{border-bottom:0}
+.hk .code{font-family:'Nanum Gothic Coding',monospace;font-weight:700;letter-spacing:.03em}
+.cap{font-family:'Noto Sans KR',sans-serif;font-size:12.5px;color:#5c5546;margin:7px 0 0}
+.off{font-family:'Noto Sans KR',sans-serif;font-size:14px;color:#5c5546}
+.fb{display:flex;align-items:center;gap:10px;margin:26px 0 4px;font-family:'Noto Sans KR',sans-serif;font-size:12px;line-height:1.4;color:#5c5546}
+.fb::before{content:"";flex:1;border-top:1px dashed #b3aa95}
+.fb a{color:#2a2722;white-space:nowrap}
+.rd{display:inline-block;height:.82em;background:#2a2722;vertical-align:-.08em}
+.log{margin-top:40px;padding-top:10px;border-top:2px solid #2a2722;font-family:'Noto Sans KR',sans-serif;font-size:12.5px;line-height:1.7;color:#5c5546;display:flex;gap:14px;flex-wrap:wrap}
+.log b{color:#2a2722;font-weight:700}
+</style>
+</helmet>
+<div class="dc" style="width: 800px; min-height: 1118px">
+<div class="ph" aria-hidden="true">창 머리 배너 · 정보 띠 — 페이지 틀은 인트라넷 작업 몫 (여기서는 본문만)</div><div class="wm" aria-hidden="true"><div>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53<br>APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53　　　　APMB-WS-0417 · 특수 인가 · 12. 6. 14:53</div></div><div class="wrap"><nav class="crumb" aria-label="문서 경로"><span>자료실</span><span class="sep">›</span><a href="#">3-1 사상체 목록</a><span class="sep">›</span><span>MT-Ag-01-0127</span><span class="sep">›</span><span class="cur" aria-current="page">이력</span></nav><div class="cB"><div class="k1">記錄綴 · 제 1 철</div><div class="num">MT-Ag-01-0127</div><h1>이력</h1><div class="ed">『사상체 기록철』 제1철 · 2001. 1. 12. 등록</div></div><div class="keep"><b>[전산본]</b><span class="sep">│</span><span>원본 필름 릴 <span class="mono">R-0158</span> · 프레임 <span class="mono">0624–0625</span></span><span class="r"><a href="#">[원본 필름] 열람 ▸</a></span></div><h2 class="sub"><span>가.</span><span>분류 변경</span></h2><div class="in"><table class="nt"><thead><tr><th>일자</th><th>항목</th><th>변경 전</th><th>변경 후</th><th>근거</th></tr></thead><tbody><tr><td class="nw">1998. 2. 3.</td><td>근원</td><td>미확인</td><td>나방(잠정)</td><td class="nw">사건 기록 <a href="#">0127-1284</a></td></tr><tr><td class="nw">1998. 6. 15.</td><td>위해 등급</td><td>Bh(잠정)</td><td>Ag</td><td class="nw">연구 기록 <a href="#">0127-0388</a></td></tr><tr><td class="nw">2000. 4. 3.</td><td>통제 등급</td><td>미확인</td><td>주의</td><td class="nw">연구 기록 <a href="#">0127-0402</a></td></tr></tbody></table><div class="cap">※ 식별 번호 UN-Bh-01-0127 → MT-Ag-01-0127 (등록 번호 유지)</div></div><h2 class="sub"><span>나.</span><span>사건 기록</span></h2><div class="in"><table class="nt"><thead><tr><th>기록 번호</th><th>일시</th><th>제목</th></tr></thead><tbody><tr><td class="code"><a href="#">0127-1284</a></td><td class="nw">1998. 1. 27.</td><td>관측 인원 정동 재해 발생</td></tr><tr><td class="code"><a href="#">0127-1291</a></td><td class="nw">1999. 3. 12.</td><td><span class="rd" style="width: 12em" aria-label="검열 12자"></span></td></tr><tr><td class="code"><a href="#">0127-1317</a></td><td class="nw">2000. 11. 21.</td><td>격리 구역 출입 기록 불일치</td></tr></tbody></table></div><h2 class="sub"><span>다.</span><span>연구 기록</span></h2><div class="in"><table class="nt"><thead><tr><th>기록 번호</th><th>기간</th><th>제목</th></tr></thead><tbody><tr><td class="code"><a href="#">0127-0388</a></td><td class="nw">1998. 3. 2. ~ 5. 29.</td><td>정동 반응 지속 시간 측정</td></tr><tr><td class="code"><a href="#">0127-0402</a></td><td class="nw">1999. 9. 1. ~ 2000. 3. 31.</td><td>통제 조건 검증</td></tr></tbody></table></div><div class="log"><b>열람 기록</b><span>MT-Ag-01-0127 · 이력</span><span>단말 APMB-WS-0417 · 특수 인가 · 20██. 12. 6. 14:53</span></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":1118}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

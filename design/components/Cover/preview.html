@@ -1,0 +1,37 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:var(--paper)}
+.wrap{position:relative;width:960px;height:288px;overflow:hidden;background:var(--paper)}
+.face{fill:var(--os-face)}.con{fill:var(--con-bg)}.amber{fill:var(--con-amber)}.seal{fill:var(--seal)}.desk{fill:var(--os-desktop)}
+.rule{stroke:var(--ink);stroke-width:1}
+.name{position:absolute;left:48px;bottom:58px;margin:0;font:700 64px/0.95 var(--font-serif);color:var(--ink);letter-spacing:2px}
+.tag{position:absolute;left:48px;bottom:28px;margin:0;font:400 14px/1.4 var(--font-serif);color:var(--ink-muted);max-width:440px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<!--
+blocks: os-face 336×108, con-bg 264×108, os-desktop 168×108, con-amber 120×108, seal 72×108 (widths in 24px steps, radius-none)
+arrangement: top-band skeleton (name too wide for the 440px zone): one strip of unequal bands bleeding off both edges, like a document header ribbon
+pattern: editorial row — the README's 관보 double rule (3px double ink) drawn as hairlines under the band, plus one rule crossing the band at the seal; serif, borders not shadows
+scales: space-4/space-6 multiples for widths, radius-none corners, ink hairline at 1px
+-->
+<svg width="960" height="140" viewBox="0 0 960 140" aria-hidden="true" style="position:absolute;left:0;top:0">
+<rect class="face" x="0" y="0" width="336" height="108"/>
+<rect class="con" x="336" y="0" width="264" height="108"/>
+<rect class="desk" x="600" y="0" width="168" height="108"/>
+<rect class="amber" x="768" y="0" width="120" height="108"/>
+<rect class="seal" x="888" y="0" width="72" height="108"/>
+<line class="rule" x1="0" y1="116.5" x2="960" y2="116.5"/>
+<line class="rule" x1="0" y1="120.5" x2="960" y2="120.5"/>
+<line class="rule" x1="888.5" y1="0" x2="888.5" y2="120"/>
+</svg>
+<p class="name">관리국 Design System</p>
+<p class="tag">초상현상관리국 인트라넷의 콘솔·단말·문서 기준</p>
+</div>
+</body>
+</html>
