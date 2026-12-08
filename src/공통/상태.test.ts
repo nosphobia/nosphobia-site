@@ -152,6 +152,14 @@ describe('인트라넷 위치 · 펼친 메뉴', () => {
     s.getState().메뉴펼치기('3');
     expect(s.getState().펼친메뉴).toBeNull();
   });
+  it('번호 칸의 펼침만 번호는 그 번호가 든 맨 윗단계 판을 열기만 한다(2-3 → 2, 이미 열린 1은 그대로)', () => {
+    const s = 상태만들기(가짜서버(메모리()));
+    s.getState().메뉴열기('2-3');
+    expect(s.getState().펼친메뉴).toBe('2');
+    s.getState().메뉴열기('1');
+    s.getState().메뉴열기('1');
+    expect(s.getState().펼친메뉴).toBe('1');
+  });
   it('인트라넷 창을 닫으면 다음엔 홈부터(실행 직후 = 홈)', () => {
     const s = 상태만들기(가짜서버(메모리()));
     s.getState().화면맞춤({ W: 1920, H: 1080 });

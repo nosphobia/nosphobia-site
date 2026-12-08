@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import { use관리국 } from '../공통/저장소';
 import type { 메뉴항목 } from './메뉴/메뉴설정';
+import { 보이는항목 } from './메뉴/이동';
 import { 꺾쇠, 자물쇠 } from './그림';
 
 function 판항목({ m, 지금, 작은, 넷째 }: { m: 메뉴항목; 지금: string; 작은?: boolean; 넷째?: boolean }) {
@@ -60,7 +61,7 @@ export function 메뉴줄({ 설정, 지금, 판자리 }: { 설정: 메뉴항목[
   const 지금메뉴 = 지금 === '홈' ? null : 지금.split('-')[0];
   return (
     <nav aria-label="인트라넷 메뉴" className="인-메뉴줄">
-      {설정.map((m) => {
+      {보이는항목(설정).map((m) => { /* 비공개는 메뉴 줄 · 펼침 판에 나오지 않는다 */
         const 펼침 = 펼친메뉴 === m.번호, 이곳 = 지금메뉴 === m.번호, 펼칠수있음 = !!m.아래?.length;
         return (
           <div key={m.번호} className={`인-탭${펼침 ? ' 켜짐' : ''}${이곳 ? ' 지금' : ''}`}>

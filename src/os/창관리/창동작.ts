@@ -78,7 +78,7 @@ export function 창크기바꾸기(s: 창관리, id: 창id, 방향: 크기방향
 }
 
 // 화면이 바뀔 때(배율 · 모니터 · 창 크기) — 원판에 없는 동작. 화면보다 큰 창은 화면 크기로(최소 크기 이상),
-// 끌기 범위 밖으로 나간 창은 범위 안으로.
+// 끌기 범위 밖으로 나간 창은 범위 안으로, 들어갈 수 있는 창은 화면 안에 다 들어오게.
 export function 창자리맞추기(s: 창관리, 화면: 화면): 창관리 {
   const { W, H } = 화면;
   let 결과 = s;
@@ -87,8 +87,9 @@ export function 창자리맞추기(s: 창관리, 화면: 화면): 창관리 {
     const 폭 = Math.max(최소.w, Math.min(w.w, W)), 높이 = Math.max(최소.h, Math.min(w.h, H - 작업표시줄높이));
     결과 = 고침(결과, id, {
       w: 폭, h: 높이,
-      x: Math.max(-200, Math.min(W - 100, w.x)),
-      y: Math.max(0, Math.min(H - 60, w.y)),
+      // 줄인 크기가 화면에 들어가면 창 전체가 보이게 당긴다(닫기 단추 · 상태 줄이 화면 밖에 남지 않게)
+      x: Math.max(-200, Math.min(W - 100, w.x, W - 폭)),
+      y: Math.max(0, Math.min(H - 60, w.y, H - 작업표시줄높이 - 높이)),
     });
   }
   return 결과;

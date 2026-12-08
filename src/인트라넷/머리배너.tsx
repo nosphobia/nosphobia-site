@@ -9,14 +9,14 @@ import { 휘장 } from './그림';
 import { 메뉴줄 } from './펼침판';
 
 export function 머리배너({ 지금 }: { 지금: string }) {
-  const { 세션, 이동, 메뉴펼치기 } = use관리국();
+  const { 세션, 이동, 메뉴열기 } = use관리국();
   const [입력, 입력바꾸기] = useState('');
   const [없는번호, 없는번호바꾸기] = useState(false);
   function 번호로가기() {
     const 화면 = 화면찾기(메뉴설정, 입력);
     if (화면.종류 === '없는 번호') { 없는번호바꾸기(true); return; }
     없는번호바꾸기(false); 입력바꾸기('');
-    if (화면.종류 === '펼침만') 메뉴펼치기(화면.항목.번호);
+    if (화면.종류 === '펼침만') 메뉴열기(화면.항목.번호);
     else 이동(화면.종류 === '홈' ? '홈' : 화면.항목.번호);
   }
   return (

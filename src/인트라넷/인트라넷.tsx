@@ -1,5 +1,6 @@
 // 인트라넷 창 안 — 지금 위치를 화면찾기로 풀어 홈 · 하위 페이지(머리 배너 + 본문 · 목록 · 권한 없음)를 그린다.
 // 창 안은 보통 CSS px(바탕화면의 배율 규칙 대상 아님 — 보통화소 안에 놓인다).
+import { useLayoutEffect, useRef } from 'react';
 import { use관리국 } from '../공통/저장소';
 import { 메뉴설정 } from './메뉴/메뉴설정';
 import { 화면찾기, type 인트라넷화면 } from './메뉴/이동';
@@ -30,9 +31,12 @@ function 본문(화면: Exclude<인트라넷화면, { 종류: '홈' }>) {
 export function 인트라넷() {
   const { 인트라넷위치, 펼친메뉴, 메뉴펼치기 } = use관리국();
   const 화면 = 화면찾기(메뉴설정, 인트라넷위치);
+  // 페이지를 옮기면 맨 위부터(머리가 붙어 있어 내린 채로 메뉴를 누르기 쉬움)
+  const 스크롤 = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { 스크롤.current?.scrollTo(0, 0); }, [인트라넷위치]);
   return (
     <div className="인트라넷">
-      <div className="인-스크롤">
+      <div className="인-스크롤" ref={스크롤}>
         {화면.종류 === '홈' ? <홈 /> : <>
           <머리배너 지금={인트라넷위치} />
           <div className="인-내용" style={{ flexGrow: 1, paddingBottom: 40 }}>

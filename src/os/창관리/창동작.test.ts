@@ -85,4 +85,13 @@ describe('화면이 바뀔 때(배율 · 모니터)', () => {
     expect(s.창들.intranet!.x).toBeLessThanOrEqual(1280 - 100);
     expect(s.창들.intranet!.y).toBeLessThanOrEqual(600 - 60);
   });
+  it('화면이 줄면 들어갈 수 있는 창은 화면 안에 다 들어온다(닫기 단추 · 상태 줄이 보임)', () => {
+    let s = 창열기(빈(), 'intranet', FHD); // 240 · 88 · 1440 × 864
+    const 작은 = { W: 1300, H: 640 };
+    s = 창자리맞추기(s, 작은);
+    const w = s.창들.intranet!;
+    expect(w.x).toBeGreaterThanOrEqual(0);
+    expect(w.x + w.w).toBeLessThanOrEqual(작은.W);
+    expect(w.y + w.h).toBeLessThanOrEqual(작은.H - 40);
+  });
 });
