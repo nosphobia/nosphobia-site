@@ -10,9 +10,9 @@ import { 최대화자리, type 크기방향 } from './창동작';
 import { 창정의들, type 창id } from './창정의';
 import { 인트라넷창제목 } from '../../인트라넷/인트라넷';
 
-type 속성 = { id: 창id; m: 맞춤값; 활성: boolean; z: number; 인트라넷: ReactNode; 열람기: ReactNode };
+type 속성 = { id: 창id; m: 맞춤값; 활성: boolean; z: number; 숨김?: boolean; 인트라넷: ReactNode; 열람기: ReactNode };
 
-export function 창틀({ id, m, 활성, z, 인트라넷, 열람기 }: 속성) {
+export function 창틀({ id, m, 활성, z, 숨김 = false, 인트라넷, 열람기 }: 속성) {
   const { p, k } = m;
   const w = use관리국((s) => s.창들[id])!;
   const 동작 = use관리국.getState();
@@ -68,7 +68,7 @@ export function 창틀({ id, m, 활성, z, 인트라넷, 열람기 }: 속성) {
 
   return (
     <section aria-label={제목} onPointerDown={() => 활성 || 동작.앞으로(id)}
-      style={{ position: 'absolute', left: p(R.x), top: p(R.y), width: p(R.w), height: p(R.h), zIndex: z, boxSizing: 'border-box', padding: p(4), display: 'flex', flexDirection: 'column', background: 색.면, boxShadow: `${볼록(p)}, ${창그림자(p)}` }}>
+      style={{ position: 'absolute', left: p(R.x), top: p(R.y), width: p(R.w), height: p(R.h), zIndex: z, boxSizing: 'border-box', padding: p(4), display: 숨김 ? 'none' : 'flex', flexDirection: 'column', background: 색.면, boxShadow: `${볼록(p)}, ${창그림자(p)}` }}>
       {크기조절 && <>
         {잡는자리('n', { left: p(12), right: p(12), top: 0, height: p(4) }, 'ns-resize')}
         {잡는자리('s', { left: p(12), right: p(12), bottom: 0, height: p(4) }, 'ns-resize')}

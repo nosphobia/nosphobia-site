@@ -18,6 +18,7 @@ const 줄이기 = () => matchMedia(줄이기질의).matches;
 
 export function 열람기창() {
   const 대상 = use관리국((s) => s.열람대상);
+  const 숨음 = use관리국((s) => s.창들.viewer?.최소화 ?? false);
   const 동작줄이기 = useSyncExternalStore(줄이기구독, 줄이기);
   const 릴 = 대상 && 릴찾기(대상.릴);
   // 이 릴에서 이미 본 프레임(진행 기록) — 읽은 뒤에 띄워야 기록 등이 이미 본 프레임에서 깜빡이지 않는다
@@ -35,5 +36,5 @@ export function 열람기창() {
   if (!릴) return <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: '#d6cfbf', color: '#5c564b', font: '14px/1.6 "Nanum Gothic", sans-serif' }}>[임시] 릴 {대상.릴}의 필름이 아직 등록되지 않았습니다.</div>;
   if (!본 || 본.릴 !== 릴.릴) return null;
   return <열람기 key={릴.릴} 릴={릴} 면={견본면} 처음={Number(대상.프레임)} 줄이기={동작줄이기}
-    본프레임={본.번호들} 프레임봄={(번호) => void 서버.프레임봄(릴.릴, 번호)} />;
+    본프레임={본.번호들} 프레임봄={(번호) => void 서버.프레임봄(릴.릴, 번호)} 멈춤={숨음} />;
 }

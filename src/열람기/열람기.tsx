@@ -101,10 +101,11 @@ const 프레임들 = memo(function 프레임들({ 릴, 면, 꾸밈들 }: { 릴: 
 export type 열람기속성 = {
   릴: 릴; 면: 필름면그리기; 처음?: number; 줄이기: boolean;
   본프레임?: ReadonlySet<number>; 프레임봄?: (번호: number) => void;
+  멈춤?: boolean; // 창이 숨은(최소화) 동안
 };
 
 /** 기계 1072 × 698을 받은 자리에 맞춰 통째로 줄인다(창이 화면보다 작을 때) */
-export function 열람기({ 릴, 면, 처음, 줄이기, 본프레임, 프레임봄 }: 열람기속성) {
+export function 열람기({ 릴, 면, 처음, 줄이기, 본프레임, 프레임봄, 멈춤 = false }: 열람기속성) {
   const 제어 = useMemo(() => new 열람기제어(릴, { 줄이기, 처음, 본프레임, 프레임봄 }), [릴]); // eslint-disable-line react-hooks/exhaustive-deps
   useSyncExternalStore(제어.구독, 제어.판번호);
   const 판 = useRef<HTMLDivElement>(null), 자리 = useRef<HTMLDivElement>(null);
@@ -112,6 +113,7 @@ export function 열람기({ 릴, 면, 처음, 줄이기, 본프레임, 프레임
   const 첫 = useRef(true);
   useEffect(() => { if (첫.current) { 첫.current = false; return; } if (처음 != null) 제어.이동(처음); }, [처음, 제어]);
   useEffect(() => { 제어.줄이기바꾸기(줄이기); }, [줄이기, 제어]);
+  useEffect(() => { 제어.멈춤(멈춤); }, [멈춤, 제어]);
   const [축소, 축소바꾸기] = useState(1);
   useLayoutEffect(() => {
     const el = 자리.current; if (!el) return;

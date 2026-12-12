@@ -44,6 +44,7 @@ export class 열람기제어 {
   ret: { sx: number; sy: number } | null = null; edge: { dir: number; acc: number; t: number } | null = null; ov = 0; ovRaf = 0; ovT = 0; cool = 0;
   lay: 'f' | 'v' = 'f'; busy = false; seen: Record<number, boolean> = {}; regions: { k: number; x0: number; y0: number; x1: number; y1: number; type: string }[] = [];
   ptr: { sx: number; sy: number } | null = null;
+  멈춤값 = false;
   nd = { p: 0, v: 0, t: 0, wob: false }; ndRaf = 0;
   mvT: any; shT1: any; shT2: any; ro: ResizeObserver | null = null; dead = false;
   // ── 구독(DCLogic 대신)
@@ -119,6 +120,13 @@ export class 열람기제어 {
     if (this.vp) this.vp.removeEventListener('wheel', this.onWheel);
     if (this.ro) this.ro.disconnect();
     this.root = null;
+  }
+  /** 창이 숨은(최소화) 동안 바늘 · 밀림 반복을 멈춘다(RW1에 없음 — 바탕화면 창). 돌아오면 다시 잰다 */
+  멈춤(on: boolean) {
+    if (on === this.멈춤값) return;
+    this.멈춤값 = on;
+    if (on) { cancelAnimationFrame(this.ndRaf); cancelAnimationFrame(this.ovRaf); this.ndRaf = 0; this.ovRaf = 0; this.ov = 0; }
+    else this.measure();
   }
   remeasure() {
     const vp = this.vp; if (!vp || this.busy) return;
@@ -492,7 +500,7 @@ export class 열람기제어 {
     if (label !== this.state.meter) this.setState({ meter: label });
     if (Math.abs(nd.t - t) < 1e-4 && nd.wob === wob && this.ndRaf) return;
     nd.t = t; nd.wob = wob;
-    if (this.ndRaf) return;
+    if (this.ndRaf || this.멈춤값) return;
     // 바늘은 무게가 있어 천천히 따라가고 살짝 넘쳤다 자리 잡는다
     const 그리기 = () => {
       if (this.needle) this.needle.style.transform = this.ndTf(nd.p);
