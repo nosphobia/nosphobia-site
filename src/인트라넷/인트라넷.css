@@ -1,0 +1,99 @@
+/* 인트라넷 창 안 — 원판 Set13-*(12/6 ★ 머리 배너 기준안)의 창 안 부분. 보통 CSS px(배율 규칙 대상 아님). */
+.인트라넷{position:absolute;inset:0;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;text-rendering:auto;font:12px var(--font-sans);color:var(--ink);user-select:text}
+.인트라넷 a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.인트라넷 a:hover{color:var(--seal)}
+.인-스크롤{flex-grow:1;min-height:0;overflow-x:hidden;overflow-y:scroll;position:relative;display:flex;flex-direction:column}
+
+/* 스크롤 막대 — 원판의 픽셀 막대(체크 무늬 바탕 · 볼록 단추 · 7×4 화살표) */
+.인-스크롤::-webkit-scrollbar{width:16px}
+.인-스크롤::-webkit-scrollbar-track{background:repeating-conic-gradient(var(--os-face) 0 25%,var(--paper) 0 50%) 0 0/2px 2px}
+.인-스크롤::-webkit-scrollbar-thumb,.인-스크롤::-webkit-scrollbar-button{background-color:var(--os-face);box-shadow:inset -1px -1px 0 var(--os-outline),inset 1px 1px 0 var(--os-bevel-light),inset -2px -2px 0 var(--os-bevel-dark),inset 2px 2px 0 var(--paper)}
+.인-스크롤::-webkit-scrollbar-button:single-button{display:block;height:16px;background-repeat:no-repeat;background-position:center;background-size:7px 4px}
+.인-스크롤::-webkit-scrollbar-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%232a2722' d='M3 0h1v1H3zM2 1h3v1H2zM1 2h5v1H1zM0 3h7v1H0z'/%3E%3C/svg%3E")}
+.인-스크롤::-webkit-scrollbar-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%232a2722' d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E")}
+.인-스크롤::-webkit-scrollbar-button:vertical:start:increment,.인-스크롤::-webkit-scrollbar-button:vertical:end:decrement{display:none}
+
+.인-고정폭{font-family:var(--font-mono)}
+.인-흐림{color:var(--ink-muted)}
+
+/* 먹띠 메뉴 칸(홈 · 하위 페이지 공통) */
+.인-메뉴줄{display:flex;height:100%}
+.인-탭{position:relative;height:100%;display:flex}
+.인-탭>button{position:relative;display:flex;align-items:center;gap:7px;padding:0 14px;height:100%;white-space:nowrap;color:var(--intra-band-ink);background:none;border:0;font:inherit;cursor:pointer}
+.인-탭 .번호{font:12px var(--font-mono);color:var(--intra-band-muted)}
+.인-탭 .이름{font:500 15px var(--font-sans);letter-spacing:.5px}
+.인-탭.켜짐>button,.인-탭.지금>button{background:var(--paper);color:var(--ink)}
+.인-탭.켜짐 .번호,.인-탭.지금 .번호{color:var(--ink-muted)}
+.인-탭.지금 .이름{font-weight:700}
+.인-탭 .인주선{position:absolute;left:0;right:0;top:0;height:3px;background:var(--seal)}
+.인-홈 .인-탭{position:static} /* 홈의 판은 띠 기준 */
+.인-홈 .인-탭>button{padding:0 18px}
+.인-홈 .인-탭 .이름{letter-spacing:1px}
+
+/* 펼침 판 */
+.인-판{position:absolute;top:48px;z-index:20;background:var(--paper);border:1px solid var(--ink);border-top:3px solid var(--seal);box-shadow:3px 3px 0 rgba(42,39,34,.18)}
+.인-판 .줄목록{display:flex;flex-direction:column;padding:8px 6px;width:250px}
+.인-판 .칸들{display:flex;gap:12px;padding:12px 12px 14px}
+.인-판 .칸{width:196px;flex-shrink:0;display:flex;flex-direction:column}
+.인-판 .칸머리{padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--ink)}
+.인-판 .항목{display:flex;align-items:baseline;gap:8px;padding:5px 10px;color:var(--ink);font:14px/1.45 var(--font-sans);white-space:nowrap;background:none;border:0;width:100%;text-align:left;cursor:pointer;box-sizing:border-box}
+.인-판 .항목.작은{font-size:13px}
+.인-판 .항목.넷째{padding-left:24px}
+.인-판 .항목.지금{background:var(--paper-shade)}
+.인-판 .항목 .번호{flex-shrink:0;width:30px;font:12px var(--font-mono);color:var(--ink-muted)}
+.인-판 .항목.작은 .번호{width:44px}
+.인-판 .항목.넷째 .번호{width:58px}
+.인-판 .항목 .네모{margin-left:auto;width:6px;height:6px;background:var(--ink)}
+.인-판 .딱지{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font:11px var(--font-sans);color:var(--ink-muted);white-space:nowrap}
+.인-판 .풀이{padding:4px 10px;font:11px/1.6 var(--font-sans);color:var(--ink-muted);white-space:normal}
+.인-흐린막{position:absolute;inset:0;background:rgba(251,248,241,.55);z-index:5}
+
+/* 하위 페이지 머리 배너 */
+.인-머리{position:sticky;top:0;z-index:10;background:var(--paper)}
+.인-틈{height:6px;background:var(--paper);border-bottom:1px solid var(--paper-line)}
+.인-띠{position:relative;height:48px;padding:0 20px 0 24px;display:flex;align-items:center;background:var(--intra-band)}
+.인-제호{display:flex;align-items:center;gap:10px;color:var(--intra-band-ink);padding:0 18px 0 0;margin-right:6px;border:0;border-right:1px solid var(--intra-band-rule);height:24px;white-space:nowrap;background:none;cursor:pointer}
+.인-제호 span{font:700 16px/1 var(--font-serif);letter-spacing:3px}
+.인-번호칸{position:relative;display:inline-flex;align-items:center;gap:6px;font:12px var(--font-sans);color:var(--intra-band-ink);white-space:nowrap}
+.인-번호칸 input{width:78px;height:24px;box-sizing:border-box;padding:0 6px;border:0;background:var(--paper);box-shadow:inset 1px 1px 0 var(--os-bevel-dark),inset -1px -1px 0 var(--paper);font:12px var(--font-mono);color:var(--ink);outline:none}
+.인-볼록{display:inline-flex;align-items:center;height:24px;padding:0 10px;border:0;background:var(--os-face);box-shadow:inset -1px -1px 0 var(--os-outline),inset 1px 1px 0 var(--paper),inset -2px -2px 0 var(--os-bevel-dark),inset 2px 2px 0 var(--paper);font:12px var(--font-sans);color:var(--ink);cursor:pointer}
+.인-없는번호{position:absolute;right:0;top:calc(100% + 12px);z-index:20;padding:3px 8px;background:var(--paper);border:1px solid var(--ink);font:12px var(--font-sans);color:var(--ink)}
+.인-정보띠{display:flex;align-items:center;gap:12px;height:24px;padding:0 24px;border-bottom:1px solid var(--form-rule);background:var(--paper-shade);font:11px var(--font-sans);color:var(--ink-muted);white-space:nowrap}
+.인-가는선{color:var(--form-rule)}
+.인-내용{position:relative}
+
+/* 홈 */
+.인-홈{flex-grow:1;padding:0 40px;display:flex;flex-direction:column}
+.인-홈위줄{display:flex;justify-content:flex-end;align-items:center;gap:12px;font:12px var(--font-sans);color:var(--ink-muted);padding-top:12px;white-space:nowrap}
+.인-홈제목{display:flex;align-items:center;justify-content:center;gap:24px;padding:6px 0 20px}
+.인-홈제목 .큰{font:700 40px/1.15 var(--font-serif);letter-spacing:14px}
+.인-홈제목 .부제{font:13px var(--font-sans);letter-spacing:7px;color:var(--ink-muted)}
+.인-홈띠{position:relative;z-index:10;height:48px;display:flex;justify-content:center;background:var(--intra-band);border-top:3px solid var(--ink);box-shadow:0 -2px 0 var(--paper),0 -3px 0 var(--ink)}
+.인-오늘{display:flex;align-items:center;gap:14px;padding:8px 16px;margin-top:14px;background:var(--paper-shade);border:1px solid var(--form-rule);font:13px var(--font-sans);white-space:nowrap}
+.인-세로선{width:0;height:12px;border-left:1px solid var(--form-rule)}
+.인-지면{flex-grow:1;display:grid;grid-template-columns:1.25fr 1fr;padding-top:16px}
+.인-칸머리{display:flex;align-items:baseline;gap:10px;padding-bottom:7px;border-bottom:1px solid var(--ink)}
+.인-칸머리 .제목{font:700 17px var(--font-serif);letter-spacing:2px}
+.인-새{flex-shrink:0;display:inline-flex;align-items:center;gap:3px;font:700 11px var(--font-sans);color:var(--seal)}
+.인-새::before{content:'';width:5px;height:5px;background:var(--seal)}
+.인-잠김{display:inline-flex;align-items:center;gap:4px;font:11px var(--font-sans);color:var(--ink-muted);white-space:nowrap}
+.인-바닥줄{display:flex;align-items:center;gap:12px;padding:10px 0 12px;margin-top:10px;border-top:1px solid var(--form-rule);font:11px var(--font-sans);color:var(--ink-muted);white-space:nowrap}
+
+/* 목록(대장) */
+.인-목록{width:var(--measure-list);margin:0 auto;padding-top:20px}
+.인-목록머리{display:flex;align-items:flex-end;padding-bottom:12px;border-bottom:3px double var(--ink)}
+.인-목록머리 h1{margin:0;font:700 28px/1.2 var(--font-serif);letter-spacing:3px}
+.인-거르기{display:inline-flex;align-items:center;justify-content:space-between;width:74px;height:24px;padding:0 8px;box-sizing:border-box;background:var(--paper);box-shadow:inset 1px 1px 0 var(--os-bevel-dark),inset -1px -1px 0 var(--paper);font:12px var(--font-sans);color:var(--ink)}
+.인-대장{border-collapse:collapse;width:100%;table-layout:fixed}
+.인-대장 th{padding:0 10px;height:32px;text-align:left;font:500 12px var(--font-sans);color:var(--ink-muted);background:var(--paper-shade);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);white-space:nowrap}
+.인-대장 td{padding:0 10px;height:38px;border-bottom:1px solid var(--paper-line);vertical-align:middle}
+.인-대장 .코드{display:inline-flex;align-items:baseline;gap:8px}
+.인-대장 .코드>span:first-child{width:22px;font:12px var(--font-mono);color:var(--ink-muted)}
+.인-대장 tr.결번 td{height:28px;font:12px var(--font-sans);color:var(--form-rule)}
+
+/* 권한 없음 */
+.인-거부{width:var(--intra-deny-w);background:var(--paper);border:1px solid var(--ink);box-shadow:3px 3px 0 rgba(42,39,34,.18)}
+.인-거부머리{display:flex;align-items:center;gap:10px;height:34px;padding:0 14px;background:var(--intra-band);border-top:3px solid var(--seal);color:var(--intra-band-ink)}
+.인-거부 table{border-collapse:collapse;width:100%}
+.인-거부 th{width:120px;padding:7px 12px;text-align:left;font:500 12px var(--font-sans);color:var(--ink-muted);background:var(--paper-shade);border:1px solid var(--form-rule)}
+.인-거부 td{padding:7px 12px;border:1px solid var(--form-rule);font:13px var(--font-sans)}
