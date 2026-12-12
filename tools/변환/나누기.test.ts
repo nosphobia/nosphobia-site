@@ -110,7 +110,7 @@ describe('자동 사무적 표기', () => {
   });
 
   test('가림·비침 가림은 전산본에 글자 수만큼 █, 필름 테이프 count도 같다', () => {
-    const { data } = one(filmDoc(['@프레임 11', '{가림: 임시}와 {가림 비침=9: 임시}']));
+    const { data } = one(filmDoc(['@프레임 11', '{검열: 임시}와 {검열 비침=9: 임시}']));
     const record = data.records[0];
     expect(bare(record.digital)).toEqual([{ kind: 'paragraph', parts: [
       { kind: 'redaction', count: 2 }, t('와 '), { kind: 'redaction', count: 2 }] }]);
@@ -186,10 +186,10 @@ describe('자동 사무적 표기', () => {
 
 /** 임시 입력 묶음: 막힌 테이프, 비침, 음화 메모, 미색인, 광도, 연출. */
 const hiddenBundle = (brightness = '40 | 3') => ({
-  '기록/임시.md': filmDoc(['@프레임 11', '앞 {가림: 막힘글자임시} 가운데 {가림 비침=4: 비침글자임시} 끝',
+  '기록/임시.md': filmDoc(['@프레임 11', '앞 {검열: 막힘글자임시} 가운데 {검열 비침=4: 비침글자임시} 끝',
     '!메모 왼쪽아래 음화 | 음화글자임시']),
   '릴/임시.md': reelDoc(['## 색인', '1-10 | DOC-T9 | 검열', '11-15 | DOC-T6', '', '## 미색인 30',
-    '미색인글자임시 {가림 비침=2: 미색인비침임시}', '!메모 오른쪽위 음화 | 미색인음화임시', '![임시](도판/미색인.png)',
+    '미색인글자임시 {검열 비침=2: 미색인비침임시}', '!메모 오른쪽위 음화 | 미색인음화임시', '![임시](도판/미색인.png)',
     '', '## 가림판 아래 광도', brightness]),
   '연출/임시.md': ['---', '연출: 임시연출이름', '---', '계기: DOC-T6 끝까지 읽음', '연출:',
     '- 전산본 바꾸기: DOC-T6 | "가운데" → "임시바뀜"'].join('\n'),
@@ -261,7 +261,7 @@ describe('공개·보호 분리', () => {
   test('같은 입력은 같은 데이터·식별자, 열거 순서를 바꿔도 같다', () => {
     const first = split(hiddenBundle());
     expect(split(hiddenBundle())).toEqual(first);
-    const files = { ...hiddenBundle(), '기록/가임시.md': filmDoc(['@프레임 20', '{가림 비침=1: 다른임시}'],
+    const files = { ...hiddenBundle(), '기록/가임시.md': filmDoc(['@프레임 20', '{검열 비침=1: 다른임시}'],
       { 문서번호: 'DOC-T5', 프레임: '20-20', 전산입력: '20-20' }) };
     const reversed = project(files);
     reversed.records.reverse();
@@ -272,12 +272,12 @@ describe('공개·보호 분리', () => {
 
   test('미색인 안의 보호 조각 수는 공개 번호를 밀지 않는다(공개 번호는 p000001부터 이어진다)', () => {
     const files = (tapes: number) => ({
-      '기록/임시.md': filmDoc(['@프레임 11', '{가림 비침=1: 앞기록임시}']),
+      '기록/임시.md': filmDoc(['@프레임 11', '{검열 비침=1: 앞기록임시}']),
       '릴/가.md': reelDoc(['## 색인', '11-15 | DOC-T6', '', '## 미색인 30', '미색인글자임시',
-        ...Array.from({ length: tapes }, (_, i) => `{가림 비침=1: 미색인비침${i}임시}`)]),
+        ...Array.from({ length: tapes }, (_, i) => `{검열 비침=1: 미색인비침${i}임시}`)]),
       '릴/나.md': reelDoc(['## 미색인 5', '다른미색인임시']).replace('릴: R-0006', '릴: R-0007'),
       // '마…'는 '릴/' 뒤에 오는 파일이다. 릴을 지난 뒤의 기록 번호도 숨은 조각 수에 따라 바뀌지 않아야 한다.
-      '마기록/뒤.md': filmDoc(['@프레임 11', '{가림 비침=1: 뒤기록임시}'],
+      '마기록/뒤.md': filmDoc(['@프레임 11', '{검열 비침=1: 뒤기록임시}'],
         { 문서번호: 'DOC-T5', 릴: 'R-0007', 프레임: '11-11', 전산입력: '11-11' }),
     });
     const many = split(files(3));
@@ -292,8 +292,8 @@ describe('공개·보호 분리', () => {
 
   test('공개 모드는 _예시와 초안을 두 출력에서 모두 뺀다', () => {
     const files = {
-      '_예시/임시.md': filmDoc(['@프레임 11', '{가림 비침=1: 예시글자임시}']),
-      '기록/초안.md': filmDoc(['@프레임 11', '{가림 비침=1: 초안글자임시}'], { 문서번호: 'DOC-T8', 상태: '초안' }),
+      '_예시/임시.md': filmDoc(['@프레임 11', '{검열 비침=1: 예시글자임시}']),
+      '기록/초안.md': filmDoc(['@프레임 11', '{검열 비침=1: 초안글자임시}'], { 문서번호: 'DOC-T8', 상태: '초안' }),
       '기록/공개.md': digitalDoc(['공개글자임시']),
     };
     const published = split(files, 'publish');
@@ -306,7 +306,7 @@ describe('공개·보호 분리', () => {
 });
 
 test('비치는 테이프의 글자 자리 폭은 영문·숫자 0.6em, 한글 1em으로 어림하고 글자는 넣지 않는다', () => {
-  const { data } = one(filmDoc(['@프레임 11', '임시 {가림 비침=9: 2214} {가림 비침=3: 임시값} {가림 비침=1: 임시A12}']));
+  const { data } = one(filmDoc(['@프레임 11', '임시 {검열 비침=9: 2214} {검열 비침=3: 임시값} {검열 비침=1: 임시A12}']));
   const tapes = partsOf(data.records[0].frames[0].blocks[0]).filter((p) => p.kind === 'tape');
   expect(tapes.map((p) => (p.kind === 'tape' ? p.width : undefined))).toEqual([2.4, 3, 3.8]);
   const publicText = JSON.stringify(data);

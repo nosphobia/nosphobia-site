@@ -23,9 +23,11 @@ export type RawInline =
   | { kind: 'text'; text: string }
   | { kind: 'bold'; parts: RawInline[] }
   | { kind: 'redaction'; count: number }
-  | { kind: 'blocked'; count: number }
+  | { kind: 'blocked'; count: number }      // {검열: 원문} — 원문은 버림(옛 {가림:})
   | { kind: 'translucent'; count: number; brightness: number; text: string }
-  | { kind: 'variant'; digital: RawInline[]; film: RawInline[] };
+  | { kind: 'variant'; digital: RawInline[]; film: RawInline[] }
+  | { kind: 'mark'; name: string }          // {#이름} — 화면에 보이지 않는 표식(12/12)
+  | { kind: 'footnote'; label: string };    // [^라벨] — 각주 자리(12/12)
 export type RawBlock = Exclude<Block<RawInline>, { kind: 'protected' }> |
   { kind: 'only'; channel: '전산' | '필름'; blocks: RawBlock[]; source: Source } |
   { kind: 'negativeMemo'; position: MemoPosition; parts: RawInline[]; source: Source };

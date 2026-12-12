@@ -102,7 +102,7 @@ describe('snapshot 만들기', () => {
   test('막힌 글자는 sources에만 있고 data·protected에는 없다', async () => {
     const root = await tempRoot({
       ...baseFiles(),
-      '기록/가.md': record('DOC-T1', ['@프레임 11', '앞 {가림: 막힘글자임시} 뒤'], ['프레임: 11-12', '전산입력: 11-12']),
+      '기록/가.md': record('DOC-T1', ['@프레임 11', '앞 {검열: 막힘글자임시} 뒤'], ['프레임: 11-12', '전산입력: 11-12']),
     });
     const snap = await buildSnapshot(root, 1);
     expect(snap.sources.find((s) => s.path === '기록/가.md')?.text).toContain('막힘글자임시');

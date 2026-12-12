@@ -10,6 +10,7 @@ const inlineText = (parts: RawInline[]): string => parts.map((p): string => {
     case 'text': return p.text;
     case 'bold': return inlineText(p.parts);
     case 'variant': return inlineText(p.digital);
+    case 'mark': case 'footnote': return ''; // 12/12 새 기호 — 옛 파이프라인은 없앤다(작업 12에서 이 파일을 다시 씀)
     default: return BLOCK.repeat(p.count); // 검열·막힌 테이프·비침: 숨은 글자는 찾지 않는다
   }
 }).join('');

@@ -14,7 +14,7 @@ function matchBrace(cs: string[], open: number, to: number): number {
 }
 
 /**
- * 글 조각 해석. 글자 단위(Array.from)로 왼쪽부터 읽으며 '**'·'{'·'█'를 나눈다.
+ * 글 조각 해석. 글자 단위(Array.from)로 왼쪽부터 읽으며 '**'·'{'·'█'·'[^'를 나눈다.
  * 여러 줄 글이면 진단은 여는 기호가 있는 줄을 가리킨다.
  */
 export function parseInline(text: string, source: Source): ParseResult<RawInline[]> {
@@ -44,6 +44,11 @@ export function parseInline(text: string, source: Source): ParseResult<RawInline
         if (!inner.closed) fail(i, 'UNCLOSED_INLINE', "'**'이 닫히지 않았습니다");
         parts.push({ kind: 'bold', parts: inner.parts });
         i = inner.next;
+      } else if (c === '[' && cs[i + 1] === '^' && closeBracket(i + 2, to) > i + 2) {
+        flush();
+        const end = closeBracket(i + 2, to);
+        parts.push({ kind: 'footnote', label: str(i + 2, end) });
+        i = end + 1;
       } else if (c === '█') {
         flush();
         let j = i;
@@ -73,13 +78,35 @@ export function parseInline(text: string, source: Source): ParseResult<RawInline
     return { parts, next: to, closed: false };
   }
 
+  /** 각주 '[^라벨]'의 닫는 ']' — 같은 줄 안에서 찾고, 라벨에 공백 · 괄호가 있으면 각주가 아니다. 없으면 -1. */
+  function closeBracket(from: number, to: number): number {
+    for (let j = from; j < to; j++) {
+      if (cs[j] === ']') return j;
+      if (cs[j] === '\n' || cs[j] === '[' || isSpace(cs[j])) return -1;
+    }
+    return -1;
+  }
+
   /** '{'(open)…'}'(close) 하나를 해석한다. colon은 첫 ':'의 위치(없으면 -1). */
   function brace(open: number, close: number, colon: number): RawInline | undefined {
     const head = (colon < 0 ? str(open + 1, close) : str(open + 1, colon)).trim();
     const body = colon < 0 ? '' : str(colon + 1, close).trim();
+    if (colon < 0 && head.startsWith('#')) {
+      const name = head.slice(1).trim();
+      if (!name) { fail(open, 'MARK_MALFORMED', "표식 이름이 비었습니다: '{#이름}'으로 적습니다"); return undefined; }
+      return { kind: 'mark', name };
+    }
     if (colon >= 0 && head === '전산') return variant(open, colon + 1, close);
-    if (colon >= 0 && head === '가림') return { kind: 'blocked', count: Array.from(body).length };
-    const translucent = colon >= 0 ? /^가림\s+비침=(.*)$/u.exec(head) : null;
+    if (colon >= 0 && head === '검열') return { kind: 'blocked', count: Array.from(body).length };
+    if (colon >= 0 && head === '가림') {
+      fail(open, 'OLD_SYMBOL', "'{가림: …}'은 '{검열: …}'로 바뀌었습니다");
+      return { kind: 'blocked', count: Array.from(body).length };
+    }
+    if (colon >= 0 && /^가림\s+비침=/u.test(head)) {
+      fail(open, 'OLD_SYMBOL', "'{가림 비침=…}'은 '{검열 비침=…}'로 바뀌었습니다");
+      return { kind: 'blocked', count: Array.from(body).length };
+    }
+    const translucent = colon >= 0 ? /^검열\s+비침=(.*)$/u.exec(head) : null;
     if (translucent) {
       const raw = translucent[1];
       const brightness = Number(raw);

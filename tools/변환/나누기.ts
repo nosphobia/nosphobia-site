@@ -50,6 +50,7 @@ function inlines(parts: RawInline[], side: Side): Inline[] {
     if (part.kind === 'text') append(out, text(part.text));
     else if (part.kind === 'bold') out.push({ kind: 'bold', parts: inlines(part.parts, side) });
     else if (part.kind === 'variant') for (const p of inlines(part[side.variant], side)) append(out, p);
+    else if (part.kind === 'mark' || part.kind === 'footnote') continue; // 12/12 새 기호 — 옛 파이프라인은 없앤다(작업 12에서 지움)
     else out.push(side.masked(part));
   }
   return out;

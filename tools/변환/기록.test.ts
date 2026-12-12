@@ -93,8 +93,8 @@ describe('parseRecord 본문', () => {
       .toMatchObject({ kind: 'paragraph', parts: [{ kind: 'text', text: '<div>임시</div>' }] });
   });
   test('BOM·CRLF가 있어도 원본 줄을 가리킨다', () => {
-    const text = `﻿${digitalDoc(['', '임시 {가림: 임시'])}`.replace(/\n/g, '\r\n');
-    expect(parse(text).diagnostics).toEqual([err(10, 'UNCLOSED_INLINE', "'{가림'이 닫히지 않았습니다")]);
+    const text = `﻿${digitalDoc(['', '임시 {검열: 임시'])}`.replace(/\n/g, '\r\n');
+    expect(parse(text).diagnostics).toEqual([err(10, 'UNCLOSED_INLINE', "'{검열'이 닫히지 않았습니다")]);
   });
 });
 
@@ -206,7 +206,7 @@ describe('parseRecord 오류', () => {
     [['::: 필름만', '임시'], 9, 'UNCLOSED_CONTAINER', "'::: 필름만'이 닫히지 않았습니다"],
     [['::: 결재란', '가 | 나'], 9, 'UNCLOSED_CONTAINER', "'::: 결재란'이 닫히지 않았습니다"],
     [['::: 별첨', '임시'], 9, 'UNCLOSED_CONTAINER', "'::: 별첨'이 닫히지 않았습니다"],
-    [['임시', '둘째 {가림: 임시', '셋째'], 10, 'UNCLOSED_INLINE', "'{가림'이 닫히지 않았습니다"],
+    [['임시', '둘째 {검열: 임시', '셋째'], 10, 'UNCLOSED_INLINE', "'{검열'이 닫히지 않았습니다"],
     [['', '**임시'], 10, 'UNCLOSED_INLINE', "'**'이 닫히지 않았습니다"],
     [[':::'], 9, 'UNOPENED_CONTAINER', "여는 ':::' 없이 닫는 ':::'가 있습니다"],
     [['::: 모름', ':::'], 9, 'UNKNOWN_CONTAINER', "모르는 ':::' 종류입니다: 모름"],
@@ -230,9 +230,9 @@ describe('parseRecord 오류', () => {
       .toEqual([err(13, 'UNSUPPORTED_FRAME_KIND', `아직 지원하지 않는 프레임 종류입니다: ${kind}`)]);
   });
   test.each([
-    [['![{가림: 숨은임시} 사진](도판/a.svg)'], 9, '도판 캡션'],
+    [['![{검열: 숨은임시} 사진](도판/a.svg)'], 9, '도판 캡션'],
     [['![**숨은임시**](도판/a.svg)'], 9, '도판 캡션'],
-    [['::: 결재란', '{가림: 숨은임시} | 나', '█ | █', '1 | 2', ':::'], 10, '결재란 칸 이름'],
+    [['::: 결재란', '{검열: 숨은임시} | 나', '█ | █', '1 | 2', ':::'], 10, '결재란 칸 이름'],
     [['::: 결재란', '가 | 나', '█ | █', '{전산: 숨은임시 | 필름: 숨은임시} | 2', ':::'], 12, '결재란 날짜'],
     [['::: 결재란', '가 | 나', '█ | █', '1 | 숨은임시██', ':::'], 12, '결재란 날짜'],
   ])('글자만 받는 자리의 기호 %j는 오류이고 원문을 남기지 않는다', (body, line, slot) => {
@@ -242,8 +242,8 @@ describe('parseRecord 오류', () => {
     expect(JSON.stringify(result.value)).not.toContain('숨은임시');
   });
   test('글자만 받는 자리의 안 닫힌 기호도 원문을 남기지 않는다', () => {
-    const result = parse(digitalDoc(['![{가림: 숨은임시 사진](도판/a.svg)']));
-    expect(result.diagnostics).toEqual([err(9, 'UNCLOSED_INLINE', "'{가림'이 닫히지 않았습니다")]);
+    const result = parse(digitalDoc(['![{검열: 숨은임시 사진](도판/a.svg)']));
+    expect(result.diagnostics).toEqual([err(9, 'UNCLOSED_INLINE', "'{검열'이 닫히지 않았습니다")]);
     expect(JSON.stringify(result.value)).not.toContain('숨은임시');
   });
   test('컨테이너 안의 @프레임은 그 줄의 오류', () => {

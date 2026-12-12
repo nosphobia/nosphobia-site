@@ -103,7 +103,7 @@ describe('전체 변환', () => {
   });
 
   test('오류 난 문서와 그 문서에 기대는 연출은 빠지고 다른 문서는 남는다', () => {
-    const files = { ...okFiles(), '기록/가.md': record('DOC-T1', ['@프레임 11', '{가림 임시'],
+    const files = { ...okFiles(), '기록/가.md': record('DOC-T1', ['@프레임 11', '{검열 임시'],
       ['프레임: 11-12', '전산입력: 11-12']) };
     const result = compileProject(bundle(files), 'preview');
     expect(result.canPublish).toBe(false);
@@ -162,7 +162,7 @@ describe('전체 변환', () => {
   test('공개 모드: _예시·초안은 빠지고, 그것을 참조하는 공개 연출·색인은 오류', () => {
     const files = {
       ...okFiles(),
-      '기록/나.md': record('DOC-T2', ['@프레임 21', '초안비밀임시 {가림 비침=1: 초안비침임시}'],
+      '기록/나.md': record('DOC-T2', ['@프레임 21', '초안비밀임시 {검열 비침=1: 초안비침임시}'],
         ['상태: 초안', '프레임: 21-22', '전산입력: 21-22']),
       '연출/임시.md': event('DOC-T2'),
       '_예시/예시.md': ['---', '문서번호: DOC-T3', '제목: 임시 시험 자료', '분류: 본국 안내',

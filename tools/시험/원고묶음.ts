@@ -24,7 +24,7 @@ export async function createLeakFixture() {
     '보존: 전산+필름', '릴: R-0009', '프레임: 11-12', '전산입력: 11-12', '열람구간: 1-60', '관련: [DOC-T2]',
   ], [
     '@프레임 11',
-    'PUBLIC_BEFORE_817260 {가림 비침=9: SECRET_TAPE_817261} {가림: DISCARD_BLOCKED_817266}',
+    'PUBLIC_BEFORE_817260 {검열 비침=9: SECRET_TAPE_817261} {검열: DISCARD_BLOCKED_817266}',
     '',
     '::: 필름만',
     '!메모 오른쪽위 음화 | SECRET_NEGATIVE_817262',
