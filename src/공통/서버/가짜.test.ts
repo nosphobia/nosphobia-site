@@ -31,6 +31,20 @@ describe('가짜 서버', () => {
     await s.진행기록쓰기({ 열람수: 3 });
     expect(await s.진행기록읽기()).toEqual({ 수칙읽음: true, 열람수: 3 });
   });
+  it('프레임 열람: 처음 본 때만 남고, 릴마다 따로 읽는다(기술 설계 6-4)', async () => {
+    const 저장소 = 메모리();
+    let 지금 = new Date('2026-12-08T10:15:00Z');
+    const s = 가짜서버(저장소, () => 지금);
+    expect(await s.본프레임('R-0147')).toEqual([]);
+    await s.프레임봄('R-0147', 2333);
+    지금 = new Date('2026-12-09T08:00:00Z');
+    await s.프레임봄('R-0147', 2333);
+    await s.프레임봄('R-0147', 2334);
+    await s.프레임봄('R-0212', 417);
+    expect(await 가짜서버(저장소, 시계).본프레임('R-0147')).toEqual([2333, 2334]);
+    expect(await s.본프레임('R-0212')).toEqual([417]);
+    expect(JSON.parse(저장소.getItem('관리국:프레임열람')!)['R-0147']['2333']).toBe('2026-12-08T10:15:00.000Z');
+  });
   it('가짜에는 숨은 조각이 없고 연출도 일어나지 않는다', async () => {
     const s = 가짜서버(메모리(), 시계);
     expect(await s.숨은조각('보호-1')).toBeNull();

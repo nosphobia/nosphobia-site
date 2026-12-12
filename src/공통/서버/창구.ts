@@ -10,6 +10,9 @@ export interface 서버창구 {
   지금세션(): Promise<세션 | null>;
   진행기록읽기(): Promise<진행기록>;
   진행기록쓰기(바뀐것: 진행기록): Promise<void>;
+  /** 진행 기록 '프레임 열람'(기술 설계 6-4): 처음 본 때만 남긴다 */
+  프레임봄(릴: string, 번호: number): Promise<void>;
+  본프레임(릴: string): Promise<number[]>;
   숨은조각(id: string): Promise<ProtectedValue | null>;
   연출계기(이름: string, 인자?: string): Promise<{ 일어난연출: string[] }>;
 }

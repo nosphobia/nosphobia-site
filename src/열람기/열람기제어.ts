@@ -89,6 +89,7 @@ export class 열람기제어 {
   // ── 연결
   attach(root: HTMLElement | null) {
     if (!root || root === this.root) return;
+    this.dead = false;
     if (this.vp) this.vp.removeEventListener('wheel', this.onWheel);
     if (this.ro) this.ro.disconnect();
     this.root = root;
@@ -113,6 +114,7 @@ export class 열람기제어 {
   }
   detach() {
     this.dead = true; cancelAnimationFrame(this.raf); cancelAnimationFrame(this.ndRaf); cancelAnimationFrame(this.ovRaf);
+    this.raf = 0; this.ndRaf = 0; this.ovRaf = 0; this.fol = null; this.zf = null; // 다시 붙을 때(StrictMode) 반복을 새로 시작하게
     clearTimeout(this.mvT); clearTimeout(this.shT1); clearTimeout(this.shT2);
     if (this.vp) this.vp.removeEventListener('wheel', this.onWheel);
     if (this.ro) this.ro.disconnect();

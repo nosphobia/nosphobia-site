@@ -7,7 +7,8 @@
 
 /* 시안 .scr · .win이 물려주던 글자 · 상자 규칙 — 기계(.mc) 1072 × 698 */
 .rw-root{position:relative;width:1072px;height:698px;overflow:hidden;background:#d6cfbf;font-family:"Nanum Gothic","Malgun Gothic",sans-serif;font-size:13px;line-height:1.4;color:#2a2722;transform-origin:0 0}
-.rw-root,.rw-root *{box-sizing:border-box}
+/* 시안은 모두 border-box — 창 안의 .원판틀 *{content-box}(공통/기본.css)보다 앞서게 선택자를 한 번 더 겹침 */
+.rw-root.rw-root,.rw-root.rw-root *{box-sizing:border-box}
 .rw-root .rw-fr{top:var(--fy)}.rw-root .fv .rw-fr{left:var(--vx);top:var(--vy)}
 .rw-root .mc{position:relative;flex:1;min-height:0;overflow:hidden}
 
