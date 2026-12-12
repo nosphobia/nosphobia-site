@@ -49,3 +49,41 @@
 .문-기록{margin-top:40px;padding-top:10px;border-top:2px solid var(--ink);font:12.5px/1.7 var(--font-sans);color:var(--ink-muted);display:flex;gap:14px;flex-wrap:wrap}
 .문-기록 b{color:var(--ink);font-weight:700}
 .문-없음{margin:28px 0 0;font:14px/1.85 var(--font-sans);color:var(--ink-muted)}
+
+/* ── 12/12 새 블록 — 원판 18차 w1~w5 · 19차 y1의 CSS를 옮김(클래스 이름만 바꿈, 색은 토큰). */
+.문-항목아래{margin-left:1.9em}                                              /* w .li2 */
+.문-각주표{font:.62em/0 var(--font-sans);margin-left:1px}                   /* w1 sup.fm */
+.문서 .문-각주표 a{text-decoration:none}
+.문-각주{margin:30px 0 0;padding-top:9px;border-top:1px solid var(--paper-rule);font:13px/1.7 var(--font-sans);color:var(--ink-muted)}  /* w1 .fn(13차) */
+.문-검열줄>div{height:1.85em;display:flex;align-items:center}               /* w2 .rdl */
+.문-검열줄 span{display:block;height:.82em;max-width:100%;background:var(--redact)}
+.문-도판{border:1px dashed var(--form-rule);padding:22px 16px;text-align:center;margin:12px 0 0;background:rgba(251,248,241,.7);font:14px var(--font-sans);color:var(--ink-muted)}  /* w2 .plate.off */
+.문-보기{text-align:center;margin:8px 0 0}                                  /* w2 .ex2 */
+.문-보기 span{display:inline-block;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:2px 24px;font-weight:700;letter-spacing:.08em}
+.문-보기>div+div{margin-top:6px}
+.문-보기.표제{margin:0 0 16px}                                              /* y1 .ex2 */
+.문-상자{border:1px solid var(--form-rule);border-left:3px solid var(--ink);background:rgba(251,248,241,.7);padding:14px 20px 16px 16px;margin:12px 0 6px;font-size:15px;line-height:1.8}  /* w3 · w5 .box */
+.문-지침표제{text-align:center;font-weight:700;font-size:17px;letter-spacing:.3em;text-indent:.3em;margin:0 0 10px}  /* w5 .gt */
+.문-머리칸{width:100%;border-collapse:collapse;font:14px/1.6 var(--font-sans);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);margin:0 0 16px}  /* w5 · y1 .hk */
+.문-머리칸 th{width:92px;font-weight:500;font-size:13px;color:var(--ink-muted);border-bottom:1px solid var(--paper-line);border-right:1px solid var(--paper-rule);padding:6px 9px;text-align:center;letter-spacing:.1em;text-indent:.1em;white-space:nowrap}
+.문-머리칸 td{border-bottom:1px solid var(--paper-line);padding:6px 10px}
+.문-머리칸 tr:last-child th,.문-머리칸 tr:last-child td{border-bottom:0}
+.문-조항{position:relative;display:grid;grid-template-columns:56px 1fr;row-gap:10px}  /* w5 .arts */
+.문-조항::before{content:"";position:absolute;left:56px;top:3px;bottom:3px;border-left:1px solid var(--form-rule)}
+.문-조항 .번호{font:700 13px/1.6 var(--font-mono);text-align:right;padding:.25em 11px 0 0;white-space:nowrap}
+.문-조항 .글{padding-left:14px;line-height:1.75}
+.문-연혁{margin-top:6px}                                                    /* w4 .tl */
+.문-연혁 .줄{display:grid;grid-template-columns:80px 1fr}
+.문-연혁 .해{text-align:right;padding-right:20px;font-weight:700;font-size:18px;line-height:1.65;letter-spacing:.02em}
+.문-연혁 .일{position:relative;border-left:1px solid var(--ink);padding:2px 0 18px 22px}
+.문-연혁 .줄:not(.덧) .일::before{content:"";position:absolute;left:-5px;top:.72em;width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.문-연혁 .덧글{font:13.5px var(--font-sans);color:var(--ink-muted);display:block}  /* w4 .s — 같은 해 덧붙은 일 */
+.문-연혁 .끝선{margin-left:80px;border-left:1px dashed var(--ink);height:26px}
+.문-연혁 .끝{margin-left:80px;padding-left:22px;font:13px var(--font-sans);color:var(--ink-muted)}
+.문-표기{font:14px var(--font-sans);color:var(--ink-muted)}                 /* w .off */
+/* 임시 — 디자인 세션: 원판에 없는 블록 */
+.문-하위소제목{font:700 16px/1.5 var(--font-sans);margin:22px 0 6px}        /* 임시 — 디자인 세션(13차 소제목 고딕 16px을 빌림) */
+.문-주석{margin:0 0 8px;font-size:15px}                                      /* 임시 — 디자인 세션 */
+.문-발췌{margin:10px 0 12px;padding:2px 0 2px 16px;border-left:3px solid var(--form-rule);font-size:15px}  /* 임시 — 디자인 세션 */
+.문-발췌 p{margin:0 0 6px}
+.문-발췌 .출처{text-align:right;font:13px var(--font-sans);color:var(--ink-muted)}
