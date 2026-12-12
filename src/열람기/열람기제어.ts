@@ -49,9 +49,10 @@ export class 열람기제어 {
   // ── 구독(DCLogic 대신)
   private 듣는이 = new Set<() => void>(); private 판수 = 0;
   readonly 릴: 릴; readonly 설정값: 제어설정;
+  private 줄이기: boolean;
 
   constructor(릴: 릴, 설정값: 제어설정) {
-    this.릴 = 릴; this.설정값 = 설정값;
+    this.릴 = 릴; this.설정값 = 설정값; this.줄이기 = 설정값.줄이기;
     const 번호들 = 릴.프레임.map((f) => f.번호);
     this.N0 = 릴.구간.처음; this.N = 릴.프레임.length;
     this.REC0 = 번호들.indexOf(릴.기록.처음); this.REC1 = 번호들.indexOf(릴.기록.끝);
@@ -76,7 +77,9 @@ export class 열람기제어 {
   private 알림() { this.판수++; this.듣는이.forEach((f) => f()); }
   setState(바뀜: Partial<열람기상태>, 다음?: () => void) { this.state = { ...this.state, ...바뀜 }; this.알림(); 다음?.(); }
   forceUpdate() { this.알림(); }
-  get reduce() { return this.설정값.줄이기; }
+  get reduce() { return this.줄이기; }
+  /** 바꾼 곳 ①: RW1은 props.reduce를 매번 읽는다 — 연 뒤 바뀌어도 따라감 */
+  줄이기바꾸기(on: boolean) { if (on !== this.줄이기) { this.줄이기 = on; this.forceUpdate(); } }
 
   // ── 릴 데이터(바꾼 곳 ②)
   isMask(k: number) { return this.릴.프레임[k]?.종류 === '가림판'; }

@@ -111,6 +111,7 @@ export function 열람기({ 릴, 면, 처음, 줄이기, 본프레임, 프레임
   useLayoutEffect(() => { 제어.attach(판.current); return () => 제어.detach(); }, [제어]);
   const 첫 = useRef(true);
   useEffect(() => { if (첫.current) { 첫.current = false; return; } if (처음 != null) 제어.이동(처음); }, [처음, 제어]);
+  useEffect(() => { 제어.줄이기바꾸기(줄이기); }, [줄이기, 제어]);
   const [축소, 축소바꾸기] = useState(1);
   useLayoutEffect(() => {
     const el = 자리.current; if (!el) return;
