@@ -4,7 +4,9 @@ import type {
 
 export type SourceFile = { path: string; text: string };
 export type SourceBundle = {
-  root: string; config: SourceFile; files: SourceFile[]; assets: string[];
+  root: string; config: SourceFile; files: SourceFile[];
+  yaml: SourceFile[];   // 설정.yaml · _묶음.yaml(12/12)
+  assets: string[];
 };
 export type ParseResult<T> = { value?: T; diagnostics: Diagnostic[] };
 

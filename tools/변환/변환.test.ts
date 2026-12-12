@@ -49,7 +49,7 @@ beforeAll(async () => { configText = await readFile('content/설정.yaml', 'utf8
 
 const ROOT = 'E:\\임시 루트\\원고';
 const bundle = (files: Record<string, string>, assets: string[] = []): SourceBundle => ({
-  root: ROOT, config: { path: '설정.yaml', text: configText },
+  root: ROOT, config: { path: '설정.yaml', text: configText }, yaml: [],
   files: Object.entries(files).map(([path, text]) => ({ path, text })), assets,
 });
 const record = (id: string, body: string[], extra: string[] = []) => ['---', `문서번호: ${id}`,

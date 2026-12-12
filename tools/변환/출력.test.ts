@@ -24,7 +24,7 @@ test('오류 난 재변환은 이전 공개 출력과 도판을 남기지 않는
   await writeFile(join(outputRoot, '공개', '목록.json'), '{"old":true}');
   await writeFile(join(outputRoot, '공개', '도판', 'old.svg'), '<svg/>');
   await expect(writeOutputs(
-    { root: join(tempRoot, '입력'), config: { path: '설정.yaml', text: '' }, files: [], assets: [] },
+    { root: join(tempRoot, '입력'), config: { path: '설정.yaml', text: '' }, yaml: [], files: [], assets: [] },
     { data: { records: [], reels: [] }, protected: {}, entries: [], canPublish: false,
       diagnostics: [{ severity: '오류', code: 'UNKNOWN_SYMBOL',
         source: { file: '임시.md', line: 4 }, message: '모르는 기호입니다' }] },
@@ -46,7 +46,7 @@ describe('도판 복사', () => {
     const root = join(tempRoot, '입력');
     await mkdir(join(root, '도판'), { recursive: true });
     for (const name of names) await writeFile(join(root, '도판', `${name}.svg`), `<svg id="${name}"/>`);
-    const bundle: SourceBundle = { root, config: { path: '설정.yaml', text: '' }, files: [],
+    const bundle: SourceBundle = { root, config: { path: '설정.yaml', text: '' }, yaml: [], files: [],
       assets: names.map((n) => `도판/${n}.svg`) };
     const result: CompileResult = {
       data: { records: [record], reels: [] }, entries: [], diagnostics: [], canPublish: true,
@@ -74,14 +74,14 @@ describe('도판 복사', () => {
     await writeFile(join(root, nfd), '<svg/>');
     const result: CompileResult = { data: { records: [record], reels: [] }, protected: {},
       entries: [], diagnostics: [], canPublish: true };
-    await writeOutputs({ root, config: { path: '설정.yaml', text: '' }, files: [],
+    await writeOutputs({ root, config: { path: '설정.yaml', text: '' }, yaml: [], files: [],
       assets: [nfd] }, result, join(tempRoot, '생성'));
     expect(await exists(join(tempRoot, '생성', '공개', nfd))).toBe(true);
   });
 });
 
 describe('출력 루트 안전', () => {
-  const bundle = (root: string): SourceBundle => ({ root, config: { path: '설정.yaml', text: '' }, files: [], assets: [] });
+  const bundle = (root: string): SourceBundle => ({ root, config: { path: '설정.yaml', text: '' }, yaml: [], files: [], assets: [] });
   const empty: CompileResult = { data: { records: [], reels: [] }, protected: {}, entries: [], diagnostics: [], canPublish: true };
 
   test('TEMP 밖이나 저장소의 다른 폴더는 지우지 않는다', async () => {
@@ -174,7 +174,7 @@ describe('실패 뒤 출력 정리', () => {
     const out = join(tempRoot, '생성');
     const escaping = { meta: {}, source: at, frames: [],
       digital: [{ kind: 'image', src: '도판/../../밖.svg', caption: '', source: at }] } as unknown as RecordData;
-    await expect(writeOutputs({ root, config: { path: '설정.yaml', text: '' }, files: [],
+    await expect(writeOutputs({ root, config: { path: '설정.yaml', text: '' }, yaml: [], files: [],
       assets: ['도판/../../밖.svg'] },
     { data: { records: [escaping], reels: [] }, protected: {}, entries: [], diagnostics: [], canPublish: true },
     out)).rejects.toThrow('허용 범위');

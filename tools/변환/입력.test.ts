@@ -141,3 +141,14 @@ describe('readSources', () => {
     });
   });
 });
+
+test('readSources는 설정.yaml과 _묶음.yaml을 yaml로 모은다', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'nosphobia-src-'));
+  await mkdir(join(root, '인트라넷'), { recursive: true });
+  await writeFile(join(root, '설정.yaml'), '메뉴: []\n');
+  await writeFile(join(root, '인트라넷', '_묶음.yaml'), '2: {}\n');
+  await writeFile(join(root, '인트라넷', '2-1_사상체정의.md'), '# 2-1 사상체 정의\n');
+  const bundle = await readSources(root, false);
+  expect(bundle.yaml.map((f) => f.path)).toEqual(['설정.yaml', '인트라넷/_묶음.yaml']);
+  expect(bundle.files.map((f) => f.path)).toEqual(['인트라넷/2-1_사상체정의.md']);
+});
