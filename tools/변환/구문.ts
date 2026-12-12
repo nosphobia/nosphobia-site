@@ -31,7 +31,31 @@ export type RawInline =
 export type RawBlock = Exclude<Block<RawInline>, { kind: 'protected' }> |
   { kind: 'only'; channel: '전산' | '필름'; blocks: RawBlock[]; source: Source } |
   { kind: 'negativeMemo'; position: MemoPosition; parts: RawInline[]; source: Source };
-export type RawFrame = Omit<Frame, 'blocks' | 'cover'> & {
+/** 새 본문 블록(12/12, 명세 3절). 옛 RawBlock은 작업 12에서 지운다. */
+export type BodyListItem = { depth: number; marker: string; parts: RawInline[]; children: BodyListItem[]; source: Source };
+export type BodyBlock = { source: Source } & (
+  | { kind: 'title'; parts: RawInline[] }                       // #
+  | { kind: 'heading'; level: 2 | 3; parts: RawInline[] }       // ## · ###
+  | { kind: 'paragraph'; parts: RawInline[] }
+  | { kind: 'list'; items: BodyListItem[] }
+  | { kind: 'table'; rows: RawInline[][][]; center?: boolean[]; caption?: RawInline[] }
+  | { kind: 'note'; parts: RawInline[] }                        // ※
+  | { kind: 'quote'; paragraphs: RawInline[][]; from?: RawInline[] }
+  | { kind: 'box'; box: '보기' | '조문'; lines: RawInline[][] }
+  | { kind: 'history'; rows: { year?: RawInline[]; parts: RawInline[] }[] }   // 해는 네 자리 숫자나 {검열: …}
+  | { kind: 'guideline'; title?: RawInline[]; table?: RawInline[][][]; clauses: BodyListItem[] }
+  | { kind: 'censorBlock'; counts: number[] }                   // ::: 검열 — 원문은 버림
+  | { kind: 'image'; src: string; figure: '사진' | '그림'; caption: RawInline[] }
+  | { kind: 'approval'; columns: { label: string; stamp: RawInline[]; date: string }[] }
+  | { kind: 'memo' | 'negativeMemo'; position: MemoPosition; parts: RawInline[] }
+  | { kind: 'attachment'; parts: RawInline[] }
+  | { kind: 'only'; channel: '전산' | '필름'; blocks: BodyBlock[] }
+  | { kind: 'pageBreak'; frame?: number; image?: string }      // @새쪽 · @프레임 N [이미지=…]
+  | { kind: 'transcribedEnd' }                                  // @전산 입력 끝
+  | { kind: 'footnoteDef'; label: string; parts: RawInline[] }
+  | { kind: 'end' }                                             // 끝.
+);
+export type RawFrame =Omit<Frame, 'blocks' | 'cover'> & {
   blocks: RawBlock[]; cover: Record<string, RawInline[]>;
 };
 export type ParsedRecord = {
