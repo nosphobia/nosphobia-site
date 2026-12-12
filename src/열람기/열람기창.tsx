@@ -35,6 +35,6 @@ export function 열람기창() {
   // 임시 문구 — 릴 데이터가 아직 없는 릴(2편 전)
   if (!릴) return <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: '#d6cfbf', color: '#5c564b', font: '14px/1.6 "Nanum Gothic", sans-serif' }}>[임시] 릴 {대상.릴}의 필름이 아직 등록되지 않았습니다.</div>;
   if (!본 || 본.릴 !== 릴.릴) return null;
-  return <열람기 key={릴.릴} 릴={릴} 면={견본면} 처음={Number(대상.프레임)} 줄이기={동작줄이기}
+  return <열람기 key={릴.릴} 릴={릴} 면={견본면} 처음={Number(대상.프레임)} 요청={대상} 줄이기={동작줄이기}
     본프레임={본.번호들} 프레임봄={(번호) => void 서버.프레임봄(릴.릴, 번호)} 멈춤={숨음} />;
 }
