@@ -2,47 +2,8 @@ export type Source = { file: string; line: number };
 export type Diagnostic = {
   severity: '오류' | '경고'; code: string; source: Source; message: string;
 };
-export type Range = readonly [number, number];
 export type ProtectedRef = { 보호: string };
 export type MemoPosition = '왼쪽위' | '오른쪽위' | '왼쪽아래' | '오른쪽아래';
-export type Inline =
-  | { kind: 'text'; text: string }
-  | { kind: 'bold'; parts: Inline[] }
-  | { kind: 'redaction'; count: number }
-  | { kind: 'tape'; count: number; brightness?: number; hidden?: ProtectedRef; width?: number };
-export type Block<I = Inline> = { source: Source } & (
-  | { kind: 'title' | 'subheading' | 'paragraph' | 'note'; parts: I[] }
-  | { kind: 'chapter'; parts: I[]; roman: number | null; frame?: number }
-  | { kind: 'item'; label: string; parts: I[] }
-  | { kind: 'table'; rows: I[][][]; center?: boolean[] }
-  | { kind: 'end' | 'deletion' }
-  | { kind: 'image'; src: string; caption: string; frame?: number }
-  | { kind: 'approval'; columns: { label: string; stamp: I[]; date: string }[] }
-  | { kind: 'memo'; position: MemoPosition; parts: I[] }
-  | { kind: 'attachment'; parts: I[] } // 별첨 자리(점선 상자). 줄바꿈은 글 조각의 줄바꿈 문자
-  | { kind: 'notice'; text: string }
-  | { kind: 'protected'; hidden: ProtectedRef }
-);
-export type RecordMeta = {
-  id: string; title: string; category: string; registeredAt: string; pattern: string;
-  status?: string; preservation: '전산' | '전산+필름' | '필름 전용';
-  reel?: string; frames?: Range; transcribed?: Range; window?: Range; form?: string;
-  start: { view: '프레임' | '필름'; frame: number } | null; related: string[];
-};
-export type Frame = {
-  number: number; kind: '표지' | '본문' | '도판'; source: Source;
-  fullImage?: true;
-  blocks: Block[]; cover: Record<string, Inline[]>;
-};
-export type RecordData = {
-  meta: RecordMeta; source: Source; digital: Block[]; frames: Frame[];
-};
-export type ReelData = {
-  id: string; gauge: string; total: number; shotOn: string;
-  operator: string; checker: string; source: Source;
-  frames: { number: number; status: '색인' | '미색인' | '가림판';
-    documentId?: string; hidden?: ProtectedRef }[];
-};
 /** 연출 규칙(12/12) — 문서는 문서 이름, 프레임은 표식으로 가리킨다. */
 export type 연출규칙 = {
   id: string; once: boolean; source: Source;
@@ -51,16 +12,14 @@ export type 연출규칙 = {
   actions: { name: string; args: string; documentId?: string;
     replacement?: { from: string; to: string }; source: Source }[];
 };
+/** 보호 조각 — 서버가 조건을 확인한 뒤 내려 준다. 1편은 연출 규칙만. 필름 면의 비침 원문 · 음화 메모 · 미색인 쪽은 2편이 더한다. */
 export type ProtectedValue =
   | { kind: 'tape'; text: string }
-  | { kind: 'negativeMemo'; position: MemoPosition; parts: Inline[]; source: Source }
-  | { kind: 'unindexed'; reel: string; frame: Frame }
   | { kind: 'brightness'; reel: string; frame: number; value: number }
   | { kind: 'event'; event: 연출규칙 };
 export type ProtectedStore = Record<string, ProtectedValue>;
 
 // ── 12/12 v2: 전산본 데이터(원고 양식 개정). 뼈대의 견본모양.ts(전산본 초안)를 옮겨 넓혔다.
-// 위의 옛 Inline · Block · RecordMeta · Frame · RecordData · ReelData는 미리보기를 바꿀 때(계획 작업 13) 지운다.
 export type 공개상태 = '열람' | '권한 없음' | '비공개';
 
 /** 글 조각. 미상은 기호가 아니라 낱말이라 문자열로 온다(12/5). */

@@ -1,25 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import type { Diagnostic, Frame, ProtectedStore, RecordData, ReelData } from '../../src/공통/문서데이터.ts';
-import { Transcript } from '../../src/인트라넷/전산본/전산본.tsx';
-import { FilmFrame } from '../../src/열람기/양식/3prime/프레임.tsx';
+import type { Diagnostic } from '../../src/공통/문서데이터.ts';
+import { 전산본본문 } from '../../src/인트라넷/문서/전산본본문.tsx';
 import type { CompileResult, EntrySummary } from '../변환/변환.ts';
 import type { PreviewSnapshot } from './서버.ts';
-import { HiddenContents } from './숨은내용.tsx';
-import { hasOverflow, watchPaper } from './넘침.ts';
 import './화면.css';
 
-// 로컬 미리보기 화면(개발 도구). 원판 외형은 Transcript·FilmFrame만 가지며, 나머지는 단순한 회색 화면이다.
+// 로컬 미리보기 화면(개발 도구). 원판 외형은 전산본본문만 가지며, 나머지는 단순한 회색 화면이다.
+// 필름 면 · 숨은 내용 보기는 쪽 배치(2편) 뒤에 다시 붙는다.
 
 type Source = { path: string; text: string };
 type Focus = { file: string; line: number };
 
-const KIND_LABEL: Record<EntrySummary['kind'], string> = { record: '기록', reel: '릴', event: '연출' };
-const KIND_ORDER: EntrySummary['kind'][] = ['record', 'reel', 'event'];
+const KIND_LABEL: Record<EntrySummary['kind'], string> = { document: '문서', event: '연출' };
+const KIND_ORDER: EntrySummary['kind'][] = ['document', 'event'];
 const entryKey = (e: EntrySummary) => `${e.kind}:${e.id}:${e.source.file}`;
-// 변환 도구(tools/변환/나누기.ts isExample)와 같은 규칙. 그 모듈은 node 전용 입력 모듈을 끌고 와 직접 쓰지 않는다.
+// 변환 도구(tools/변환/변환.ts isExample)와 같은 규칙. 그 모듈은 node 전용 입력 모듈을 끌고 와 직접 쓰지 않는다.
 const isExampleFile = (file: string) => file.startsWith('_예시/');
-const pad4 = (n: number) => String(n).padStart(4, '0');
+/** 문서 이름 순: '1-2' < '1-10', '2-1' < '2-1-1'. */
+const 이름순 = (a: EntrySummary, b: EntrySummary) => a.id.localeCompare(b.id, 'ko', { numeric: true });
 const openHref = (file: string, line: number) =>
   `/__preview/open?file=${encodeURIComponent(file)}&line=${line}`;
 
@@ -45,14 +44,10 @@ function Counts({ list }: { list: Diagnostic[] }) {
   </>;
 }
 
-function findRecord(result: CompileResult, entry: EntrySummary): RecordData | undefined {
-  return result.data.records.find((r) => r.meta.id === entry.id && r.source.file === entry.source.file);
-}
-
-function Tags({ file, record }: { file: string; record?: RecordData }) {
+function Tags({ entry }: { entry: EntrySummary }) {
   return <>
-    {isExampleFile(file) && <span className="preview-tag">임시</span>}
-    {record?.meta.status === '초안' && <span className="preview-tag">초안</span>}
+    {isExampleFile(entry.source.file) && <span className="preview-tag">임시</span>}
+    {entry.초안 && <span className="preview-tag">초안</span>}
   </>;
 }
 
@@ -93,123 +88,33 @@ export function SourcePanel({ source, line, onClose }: { source: Source; line?: 
   );
 }
 
-/** 종이 한 장 + 보호 오버레이 + 넘침 배지. 배지는 종이 밖 래퍼에 붙어 원판 마크업을 바꾸지 않는다. */
-function PaperFrame({ record, reelId, frame, assetUrls, store, visible }: {
-  record?: RecordData; reelId: string; frame: Frame; assetUrls: Record<string, string>;
-  store: ProtectedStore; visible: boolean;
+/** 문서 하나: 전산본(문서 페이지 본문 그대로) | 필름 면 자리. */
+function DocumentView({ entry, result, onNavigate }: {
+  entry: EntrySummary; result: CompileResult; onNavigate: (이름: string) => void;
 }) {
-  const wrapper = useRef<HTMLDivElement>(null);
-  const [overflow, setOverflow] = useState(false);
-  useEffect(() => {
-    const paper = wrapper.current?.querySelector<HTMLElement>('.paper');
-    if (!paper) return undefined;
-    return watchPaper(paper, () => setOverflow(hasOverflow(paper)));
-  }, [frame, assetUrls]);
-  return (
-    <div className="preview-frame" ref={wrapper}>
-      <FilmFrame record={record} reelId={reelId} frame={frame} assetUrls={assetUrls} />
-      <HiddenContents frame={frame} store={store} visible={visible} />
-      {overflow && <span className="preview-overflow">넘침</span>}
-    </div>
-  );
-}
-
-function RecordView({ entry, snapshot, visible }: { entry: EntrySummary; snapshot: PreviewSnapshot; visible: boolean }) {
-  const { result, assetUrls } = snapshot;
-  const record = findRecord(result, entry);
-  if (!record) {
+  const diagnostics = result.diagnostics.filter((d) => d.source.file === entry.source.file);
+  const 문서 = entry.valid ? result.data.문서.find((d) => d.이름 === entry.id) : undefined;
+  if (!entry.valid || !문서) {
     return (
       <div className="preview-empty">
-        <p>{entry.id}: 오류가 있어 변환되지 않았습니다.</p>
-        <DiagnosticList list={result.diagnostics.filter((d) => d.source.file === entry.source.file)} />
+        <p>{entry.id}: {entry.valid ? '공개: 비공개 — 사이트에 넣지 않는 문서입니다(결번).' : '오류가 있어 변환되지 않았습니다.'}</p>
+        <DiagnosticList list={diagnostics} />
       </div>
     );
   }
-  const frames = [...record.frames].sort((a, b) => a.number - b.number);
   return (
     <div className="preview-record">
       <div className="preview-record-head">
-        <b>{record.meta.id}</b> {record.meta.title} <Tags file={entry.source.file} record={record} />
+        <b>{문서.이름}</b> {문서.제목} <Tags entry={entry} />
+        {문서.공개 !== '열람' && <span className="preview-tag">{문서.공개}</span>}
         <span className="preview-file">{entry.source.file}</span>
       </div>
       <div className="preview-sides">
         <div className="preview-transcript-column">
-          <Transcript record={record} assetUrls={assetUrls} />
+          <article className="문서"><전산본본문 문서={문서} 이동={onNavigate} /></article>
         </div>
-        {frames.length > 0 && record.meta.reel ? (
-          <div className="preview-film-column">
-            <div className="preview-film-stack">
-              {frames.map((frame) => (
-                <PaperFrame key={frame.number} record={record} reelId={record.meta.reel!} frame={frame}
-                  assetUrls={assetUrls} store={result.protected} visible={visible} />
-              ))}
-            </div>
-          </div>
-        ) : <div className="preview-empty">필름 면이 없습니다.</div>}
+        <div className="preview-film-column preview-film-note">필름 면은 쪽 배치(2편) 뒤에 보입니다.</div>
       </div>
-    </div>
-  );
-}
-
-const STATUS_SHORT = { 색인: '색', 미색인: '미', 가림판: '가' } as const;
-
-function brightnessOf(store: ProtectedStore, reel: string, frame: number): number | undefined {
-  for (const value of Object.values(store)) {
-    if (value.kind === 'brightness' && value.reel === reel && value.frame === frame) return value.value;
-  }
-  return undefined;
-}
-
-export function ReelDetail({ reel, number, store, assetUrls, visible }: {
-  reel: ReelData; number: number; store: ProtectedStore; assetUrls: Record<string, string>; visible: boolean;
-}) {
-  const row = reel.frames.find((f) => f.number === number);
-  if (!row) return <div className="preview-empty">프레임 {pad4(number)}이 릴에 없습니다.</div>;
-  const hidden = row.hidden ? store[row.hidden.보호] : undefined;
-  const brightness = brightnessOf(store, reel.id, number);
-  return (
-    <div className="preview-reel-detail">
-      <p><b>프레임 {pad4(number)}</b> · {row.status}{row.documentId && <> · 문서 {row.documentId}</>}</p>
-      {(row.status === '가림판' || brightness !== undefined) && <p>가림판 아래 광도 {brightness ?? 0}</p>}
-      {hidden?.kind === 'unindexed' && (
-        <div className="preview-film-column">
-          <PaperFrame reelId={reel.id} frame={hidden.frame} assetUrls={assetUrls} store={store} visible={visible} />
-        </div>
-      )}
-      {row.status === '미색인' && hidden?.kind !== 'unindexed' && <p>미색인 내용이 없습니다.</p>}
-    </div>
-  );
-}
-
-export function ReelView({ reel, store, assetUrls, visible }: {
-  reel: ReelData; store: ProtectedStore; assetUrls: Record<string, string>; visible: boolean;
-}) {
-  const [selected, setSelected] = useState<number>();
-  const totals = { 색인: 0, 미색인: 0, 가림판: 0 };
-  for (const f of reel.frames) totals[f.status]++;
-  return (
-    <div className="preview-reel">
-      <p>
-        <b>릴 {reel.id}</b> · {reel.gauge} · 총 {reel.total}프레임 · 촬영 {reel.shotOn}
-        {(Object.keys(totals) as (keyof typeof totals)[]).map((s) => (
-          <span key={s} className="preview-legend" data-legend={s}>{s} {totals[s]}</span>
-        ))}
-        <span className="preview-legend-note">● 보호 내용 있음</span>
-      </p>
-      <div className="preview-reel-grid">
-        {reel.frames.map((f) => {
-          const secret = f.hidden !== undefined || brightnessOf(store, reel.id, f.number) !== undefined;
-          return (
-            <button key={f.number} type="button" className="preview-reel-cell" data-status={f.status}
-              aria-pressed={selected === f.number} title={`${pad4(f.number)} ${f.status}${f.documentId ? ` ${f.documentId}` : ''}`}
-              onClick={() => setSelected(f.number)}>
-              {pad4(f.number)}<span className="preview-reel-status">{STATUS_SHORT[f.status]}</span>{secret && '●'}
-            </button>
-          );
-        })}
-      </div>
-      {selected === undefined ? <p className="preview-empty">프레임을 고르면 상태와 보호 내용이 보입니다.</p>
-        : <ReelDetail reel={reel} number={selected} store={store} assetUrls={assetUrls} visible={visible} />}
     </div>
   );
 }
@@ -222,7 +127,7 @@ export function EventView({ entry, result }: { entry: EntrySummary; result: Comp
   const diagnostics = result.diagnostics.filter((d) => d.source.file === entry.source.file);
   return (
     <div className="preview-event">
-      <p><b>연출 {entry.id}</b> <Tags file={entry.source.file} /> <span className="preview-file">{entry.source.file}</span></p>
+      <p><b>연출 {entry.id}</b> <Tags entry={entry} /> <span className="preview-file">{entry.source.file}</span></p>
       <p className="preview-note">미리보기는 연출을 실행하지 않습니다.</p>
       <h3>검사</h3>
       {entry.valid && diagnostics.length === 0 ? <p>검사 통과</p>
@@ -250,10 +155,13 @@ export function EventView({ entry, result }: { entry: EntrySummary; result: Comp
 export function PreviewApp({ snapshot }: { snapshot: PreviewSnapshot }) {
   const { result } = snapshot;
   const [selectedKey, setSelectedKey] = useState<string>();
-  const [visible, setVisible] = useState(false);
   const [focus, setFocus] = useState<Focus>();
 
-  const ordered = KIND_ORDER.flatMap((kind) => result.entries.filter((e) => e.kind === kind));
+  const 묶음 = (kind: EntrySummary['kind']) => {
+    const list = result.entries.filter((e) => e.kind === kind);
+    return kind === 'document' ? [...list].sort(이름순) : list;
+  };
+  const ordered = KIND_ORDER.flatMap(묶음);
   // 선택 문서가 사라지면 남은 첫 항목, 없으면 빈 상태.
   const selected = ordered.find((e) => entryKey(e) === selectedKey) ?? ordered[0];
   const source = focus && snapshot.sources.find((s) => s.path === focus.file);
@@ -263,6 +171,10 @@ export function PreviewApp({ snapshot }: { snapshot: PreviewSnapshot }) {
     const owner = ordered.find((e) => e.source.file === d.source.file);
     if (owner) setSelectedKey(entryKey(owner));
   };
+  const navigate = (이름: string) => {
+    const target = ordered.find((e) => e.kind === 'document' && e.id === 이름);
+    if (target) setSelectedKey(entryKey(target));
+  };
 
   return (
     <div className="preview">
@@ -270,11 +182,11 @@ export function PreviewApp({ snapshot }: { snapshot: PreviewSnapshot }) {
         {KIND_ORDER.map((kind) => (
           <section key={kind}>
             <h2>{KIND_LABEL[kind]}</h2>
-            {ordered.filter((e) => e.kind === kind).map((e) => (
+            {묶음(kind).map((e) => (
               <button key={entryKey(e)} type="button" className={e.valid ? 'preview-entry' : 'preview-entry invalid'}
                 aria-pressed={e === selected} onClick={() => setSelectedKey(entryKey(e))}>
                 <span className="preview-entry-id">{e.id}</span>
-                <Tags file={e.source.file} record={e.kind === 'record' ? findRecord(result, e) : undefined} />
+                <Tags entry={e} />
                 <Counts list={result.diagnostics.filter((d) => d.source.file === e.source.file)} />
               </button>
             ))}
@@ -285,31 +197,15 @@ export function PreviewApp({ snapshot }: { snapshot: PreviewSnapshot }) {
         <div className="preview-top-row">
           <span>원고 미리보기 · 갱신 {snapshot.revision}</span>
           <span className="preview-total">오류 {count(result.diagnostics, '오류')} · 경고 {count(result.diagnostics, '경고')}</span>
-          <label><input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} /> 숨은 내용 보기</label>
         </div>
         {result.diagnostics.length > 0 && <DiagnosticList list={result.diagnostics} onPick={pick} />}
       </header>
       <main className="preview-main">
         {!selected ? <p className="preview-empty">원고가 없습니다.</p>
-          : selected.kind === 'record' ? <RecordView entry={selected} snapshot={snapshot} visible={visible} />
-          : selected.kind === 'reel' ? <ReelEntry entry={selected} snapshot={snapshot} visible={visible} />
+          : selected.kind === 'document' ? <DocumentView entry={selected} result={result} onNavigate={navigate} />
           : <EventView entry={selected} result={result} />}
       </main>
       {source && <SourcePanel source={source} line={focus?.line} onClose={() => setFocus(undefined)} />}
     </div>
   );
-}
-
-function ReelEntry({ entry, snapshot, visible }: { entry: EntrySummary; snapshot: PreviewSnapshot; visible: boolean }) {
-  const { result, assetUrls } = snapshot;
-  const reel = result.data.reels.find((r) => r.id === entry.id && r.source.file === entry.source.file);
-  if (!reel) {
-    return (
-      <div className="preview-empty">
-        <p>릴 {entry.id}: 오류가 있어 변환되지 않았습니다.</p>
-        <DiagnosticList list={result.diagnostics.filter((d) => d.source.file === entry.source.file)} />
-      </div>
-    );
-  }
-  return <ReelView key={entryKey(entry)} reel={reel} store={result.protected} assetUrls={assetUrls} visible={visible} />;
 }

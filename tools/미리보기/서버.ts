@@ -2,7 +2,7 @@ import { access, readFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, isAbsolute, relative, resolve } from 'node:path';
 import type { Plugin } from 'vite';
-import type { Block, Diagnostic } from '../../src/공통/문서데이터.ts';
+import type { Diagnostic } from '../../src/공통/문서데이터.ts';
 import { readSources } from '../변환/입력.ts';
 import { compileProject } from '../변환/변환.ts';
 import type { CompileResult } from '../변환/변환.ts';
@@ -38,27 +38,10 @@ export function resolvePreviewRoot(explicitRoot?: string): Promise<string> {
 }
 
 const emptyResult = (diagnostics: Diagnostic[]): CompileResult => ({
-  data: { records: [], reels: [] }, protected: {}, diagnostics, canPublish: false, entries: [],
+  data: { 메뉴: [], 문서: [] }, protected: {}, diagnostics, canPublish: false, entries: [],
 });
 const failure = (file: string, code: string, message: string): CompileResult =>
   emptyResult([{ severity: '오류', code, source: { file, line: 1 }, message }]);
-
-function imageSources(blocks: Block[], into: Set<string>) {
-  for (const block of blocks) if (block.kind === 'image') into.add(block.src);
-}
-
-/** 현재 결과(공개 + 보호)가 참조하는 도판 경로. */
-function referencedImages(result: CompileResult): Set<string> {
-  const found = new Set<string>();
-  for (const record of result.data.records) {
-    imageSources(record.digital, found);
-    for (const frame of record.frames) imageSources(frame.blocks, found);
-  }
-  for (const value of Object.values(result.protected)) {
-    if (value.kind === 'unindexed') imageSources(value.frame.blocks, found);
-  }
-  return found;
-}
 
 const convertFailure = (root: string, cause: unknown) => failure(root, 'PREVIEW_CONVERT_FAILED',
   `원고를 변환하다 오류가 났습니다: ${cause instanceof Error ? cause.message : String(cause)}`);
@@ -84,15 +67,10 @@ export async function buildSnapshot(
     return { result, assetUrls: {}, sources: [], revision };
   }
   let result: CompileResult;
+  // 도판 주소: 1편 전산본은 그림을 그리지 않아 비어 있다. 2편(필름 면)이 결과가 참조하는 도판으로 채운다.
   const assetUrls: Record<string, string> = {};
   try {
     result = compile(bundle, 'preview');
-    const available = new Set(bundle.assets);
-    for (const src of referencedImages(result)) {
-      if (available.has(src)) {
-        assetUrls[src] = `/__preview/asset?key=${encodeURIComponent(src)}&rev=${revision}`;
-      }
-    }
   } catch (cause) {
     return { result: convertFailure(root, cause), assetUrls: {}, sources: [], revision };
   }

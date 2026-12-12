@@ -10,7 +10,7 @@ import { parseEvent } from './연출.ts';
 import { 위치읽기 } from './위치.ts';
 import { 보호만들기, 전산본만들기 } from './전산본.ts';
 
-export type EntrySummary = { kind: 'document' | 'event'; id: string; source: Source; valid: boolean };
+export type EntrySummary = { kind: 'document' | 'event'; id: string; source: Source; valid: boolean; 초안?: true };
 export type CompileResult = {
   data: 공개목록; protected: ProtectedStore; diagnostics: Diagnostic[]; canPublish: boolean;
   entries: EntrySummary[];
@@ -96,7 +96,7 @@ export function compileProject(bundle: SourceBundle, mode: 'publish' | 'preview'
 
   const valid = new Set<object>([...성한문서, ...성한연출]);
   const entries: EntrySummary[] = [
-    ...남은문서.map((d) => ({ kind: 'document' as const, id: d.이름, source: d.source, item: d as object })),
+    ...남은문서.map((d) => ({ kind: 'document' as const, id: d.이름, source: d.source, ...(d.상태 ? { 초안: true as const } : {}), item: d as object })),
     ...연출들.map((e) => ({ kind: 'event' as const, id: e.id, source: e.source, item: e as object })),
   ].sort((a, b) => 앞뒤(a.source.file, b.source.file))
     .map(({ item, ...entry }) => ({ ...entry, valid: valid.has(item) }));

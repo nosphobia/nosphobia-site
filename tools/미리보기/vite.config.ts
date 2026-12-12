@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import type { InlineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { tokensPlugin } from '../토큰/플러그인.ts';
 import { createPreviewPlugin, resolvePreviewRoot } from './서버.ts';
 
 const repoRoot = resolve(import.meta.dirname, '..', '..');
@@ -12,7 +13,7 @@ export function createPreviewConfig(sourceRoot: string): InlineConfig {
     root: import.meta.dirname,
     configFile: false,
     publicDir: false,
-    plugins: [react(), createPreviewPlugin({ sourceRoot })],
+    plugins: [react(), tokensPlugin(), createPreviewPlugin({ sourceRoot })],
     server: { host: '127.0.0.1', open: true, fs: { allow: [repoRoot, sourceRoot] } },
   };
 }

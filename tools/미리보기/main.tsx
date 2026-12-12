@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { PreviewSnapshot } from './서버.ts';
 import { PreviewApp } from './화면.tsx';
+import 'virtual:토큰.css';
 import '../../src/공통/글꼴.css';
 import '../../src/공통/기본.css';
 

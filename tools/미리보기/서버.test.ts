@@ -25,13 +25,8 @@ test('미리보기 입력 우선순위는 명시 경로, lore, content 순서다
 let configText: string;
 beforeAll(async () => { configText = await readFile('content/설정.yaml', 'utf8'); });
 
-const record = (id: string, body: string[], extra: string[] = []) => ['---', `문서번호: ${id}`,
-  '제목: 임시 시험 자료', '분류: 본국 안내', '등록일: 1987-03-02', '패턴: 본문형', '보존: 전산+필름',
-  '릴: R-0009', ...extra, '열람구간: 1-60', '---', ...body].join('\n');
-const reel = (rows: string[]) => ['---', '릴: R-0009', '규격: 16mm', '총프레임: 100', '촬영일: 1987-04-11',
-  '촬영자: 임시', '확인자: 임시', '---', '## 색인', ...rows].join('\n');
-const good = (id: string, first: number) => record(id, [`@프레임 ${first}`, '임시 본문'],
-  [`프레임: ${first}-${first + 1}`, `전산입력: ${first}-${first + 1}`]);
+const 편람묶음 = '1:\n  이름: 임시\n  한자명: 臨時\n  판: 1\n  시행일: 2001-01-15\n  등록일: 2001-02-05\n';
+const page = (번호: string, 본문: string[] = ['임시 본문']) => [`# ${번호} 임시`, ...본문].join('\n');
 
 async function write(root: string, files: Record<string, string>) {
   for (const [path, text] of Object.entries(files)) {
@@ -46,66 +41,57 @@ async function tempRoot(files: Record<string, string>) {
 }
 const errorCount = (s: PreviewSnapshot) => s.result.diagnostics.filter((d) => d.severity === '오류').length;
 const baseFiles = () => ({
-  '기록/가.md': good('DOC-T1', 11), '기록/나.md': good('DOC-T2', 21),
-  '릴/R-0009.md': reel(['11-12 | DOC-T1', '21-22 | DOC-T2']),
+  '인트라넷/_묶음.yaml': 편람묶음, '인트라넷/1-1_가.md': page('1-1'), '인트라넷/1-2_나.md': page('1-2'),
 });
 const withImage = () => ({
-  ...baseFiles(),
-  '기록/가.md': record('DOC-T1', ['@프레임 11', '![임시 사진](도판/a.svg)'], ['프레임: 11-12', '전산입력: 11-12']),
+  ...baseFiles(), '인트라넷/1-1_가.md': page('1-1', ['![사진: 임시](도판/a.svg)']),
   '도판/a.svg': '<svg id="a"/>', '도판/b.svg': '<svg/>',
 });
+const 이름들 = (s: PreviewSnapshot) => s.result.data.문서.map((d) => d.이름);
 
 describe('snapshot 만들기', () => {
   test('정상 묶음은 예시를 포함해 읽고 revision을 그대로 담는다', async () => {
-    const root = await tempRoot({ ...baseFiles(), '_예시/예.md': good('DOC-X', 31),
-      '릴/R-0009.md': reel(['11-12 | DOC-T1', '21-22 | DOC-T2', '31-32 | DOC-X']) });
+    const root = await tempRoot({ ...baseFiles(), '_예시/인트라넷/1-3_예.md': page('1-3') });
     const snap = await buildSnapshot(root, 3);
     expect(snap.revision).toBe(3);
-    expect(snap.result.data.records.map((r) => r.meta.id)).toContain('DOC-X');
+    expect(이름들(snap)).toContain('1-3');
     expect(snap.sources.map((s) => s.path)).toContain('설정.yaml');
   });
 
   test('오류 문서가 있어도 정상 문서는 유지되고, 고치면 오류가 0이 된다', async () => {
-    const root = await tempRoot({ ...baseFiles(), '기록/깨짐.md': '본문만 있다' });
+    const root = await tempRoot({ ...baseFiles(), '인트라넷/1-3_깨짐.md': page('1-3', ['{검열 임시']) });
     const broken = await buildSnapshot(root, 1);
     expect(errorCount(broken)).toBeGreaterThan(0);
-    expect(broken.result.data.records.map((r) => r.meta.id)).toEqual(['DOC-T1', 'DOC-T2']);
-    await write(root, {
-      '기록/깨짐.md': good('DOC-T3', 41),
-      '릴/R-0009.md': reel(['11-12 | DOC-T1', '21-22 | DOC-T2', '41-42 | DOC-T3']),
-    });
+    expect(이름들(broken)).toEqual(['1-1', '1-2']);
+    await write(root, { '인트라넷/1-3_깨짐.md': page('1-3') });
     expect(errorCount(await buildSnapshot(root, 2))).toBe(0);
   });
 
   test('파일 삭제와 설정 변경이 반영된다', async () => {
     const root = await tempRoot(baseFiles());
-    await rm(join(root, '기록/나.md'));
-    await write(root, { '릴/R-0009.md': reel(['11-12 | DOC-T1']) });
+    await rm(join(root, '인트라넷/1-2_나.md'));
     const removed = await buildSnapshot(root, 1);
-    expect(removed.result.data.records.map((r) => r.meta.id)).toEqual(['DOC-T1']);
-    expect(removed.sources.map((s) => s.path)).not.toContain('기록/나.md');
-    await write(root, { '설정.yaml': configText.replace('3prime', '없는양식') });
+    expect(이름들(removed)).toEqual(['1-1']);
+    expect(removed.sources.map((s) => s.path)).not.toContain('인트라넷/1-2_나.md');
+    await write(root, { '설정.yaml': '메뉴: 임시\n' });
     const changed = await buildSnapshot(root, 2);
     expect(changed.result.canPublish).toBe(false);
-    expect(changed.result.data.records).toEqual([]);
+    expect(changed.result.data.문서).toEqual([]);
   });
 
-  test('도판은 현재 결과가 참조할 때만 주소가 생기고, 지우면 사라진다', async () => {
-    const root = await tempRoot(withImage());
-    const snap = await buildSnapshot(root, 5);
-    expect(Object.keys(snap.assetUrls)).toEqual(['도판/a.svg']);
-    expect(snap.assetUrls['도판/a.svg']).toContain('/__preview/asset?key=');
-    await rm(join(root, '도판/a.svg'));
-    expect(Object.keys((await buildSnapshot(root, 6)).assetUrls)).toEqual([]);
+  test('1편 전산본은 그림을 그리지 않아 도판 주소가 없다(그림은 2편)', async () => {
+    const snap = await buildSnapshot(await tempRoot(withImage()), 5);
+    expect(errorCount(snap)).toBe(0);
+    expect(snap.assetUrls).toEqual({});
   });
 
   test('막힌 글자는 sources에만 있고 data·protected에는 없다', async () => {
     const root = await tempRoot({
       ...baseFiles(),
-      '기록/가.md': record('DOC-T1', ['@프레임 11', '앞 {검열: 막힘글자임시} 뒤'], ['프레임: 11-12', '전산입력: 11-12']),
+      '인트라넷/1-1_가.md': page('1-1', ['앞 {검열: 막힘글자임시} 뒤']),
     });
     const snap = await buildSnapshot(root, 1);
-    expect(snap.sources.find((s) => s.path === '기록/가.md')?.text).toContain('막힘글자임시');
+    expect(snap.sources.find((s) => s.path === '인트라넷/1-1_가.md')?.text).toContain('막힘글자임시');
     expect(JSON.stringify(snap.result.data)).not.toContain('막힘글자임시');
     expect(JSON.stringify(snap.result.protected)).not.toContain('막힘글자임시');
   });
@@ -136,7 +122,7 @@ describe('변환 중 예외', () => {
     await controller.refresh();
     expect(published).toHaveLength(1);
     expect(published[0].result.diagnostics[0]).toMatchObject({ severity: '오류', code: 'PREVIEW_CONVERT_FAILED' });
-    expect(published[0].result.data.records).toEqual([]);
+    expect(published[0].result.data.문서).toEqual([]);
     fail = false;
     await controller.refresh();
     expect(published).toHaveLength(2);
@@ -161,7 +147,7 @@ describe('연속 저장', () => {
         calls.push(revision);
         if (revision === 1) await gate;
         return {
-          result: { data: { records: [], reels: [] }, protected: {}, diagnostics: [], canPublish: true, entries: [] },
+          result: { data: { 메뉴: [], 문서: [] }, protected: {}, diagnostics: [], canPublish: true, entries: [] },
           assetUrls: {}, sources: [], revision,
         };
       },
@@ -200,7 +186,7 @@ function fakeHost() {
 }
 
 describe('미들웨어와 감시', () => {
-  test('data·asset·open 주소와 저장 감시', async () => {
+  test('data · asset · open 주소와 저장 감시', async () => {
     const root = await tempRoot(withImage());
     const fake = fakeHost();
     const controller = attachPreview(fake.host, root);
@@ -208,32 +194,28 @@ describe('미들웨어와 감시', () => {
 
     expect((await fake.request('/다른')).next).toBe(true);
     const data = JSON.parse((await fake.request('/__preview/data')).body.toString()) as PreviewSnapshot;
-    expect(data.result.data.records.length).toBe(2);
+    expect(data.result.data.문서.length).toBe(2);
     expect(fake.sent.at(-1)).toEqual({ type: 'custom', event: '원고:갱신', data: { revision: data.revision } });
 
-    const asset = await fake.request(data.assetUrls['도판/a.svg']);
-    expect(asset.status).toBe(200);
-    expect(asset.headers['Content-Type']).toBe('image/svg+xml');
-    expect(asset.body.toString()).toBe('<svg id="a"/>');
-    expect((await fake.request(`/__preview/asset?key=${encodeURIComponent('도판/b.svg')}`)).status).toBe(404);
+    // 지금 결과가 참조하지 않는 도판은 내주지 않는다(1편은 모두)
+    expect((await fake.request(`/__preview/asset?key=${encodeURIComponent('도판/a.svg')}`)).status).toBe(404);
     expect((await fake.request(`/__preview/asset?key=${encodeURIComponent('../설정.yaml')}`)).status).toBe(404);
 
-    const open = JSON.parse((await fake.request(`/__preview/open?file=${encodeURIComponent('기록/가.md')}&line=3`)).body.toString());
-    expect(open.url).toBe(vscodeLink(join(root, '기록', '가.md'), 3));
+    const open = JSON.parse((await fake.request(`/__preview/open?file=${encodeURIComponent('인트라넷/1-1_가.md')}&line=2`)).body.toString());
+    expect(open.url).toBe(vscodeLink(join(root, '인트라넷', '1-1_가.md'), 2));
     expect(open.url.startsWith('vscode://file/')).toBe(true);
-    expect((await fake.request(`/__preview/open?file=${encodeURIComponent('기록/없음.md')}&line=1`)).status).toBe(404);
-    expect((await fake.request(`/__preview/open?file=${encodeURIComponent('기록/가.md')}&line=999`)).status).toBe(404);
+    expect((await fake.request(`/__preview/open?file=${encodeURIComponent('인트라넷/없음.md')}&line=1`)).status).toBe(404);
+    expect((await fake.request(`/__preview/open?file=${encodeURIComponent('인트라넷/1-1_가.md')}&line=999`)).status).toBe(404);
 
     // 저장(삭제) → 감시 콜백 → 최신 snapshot과 갱신 알림. 루트 밖 변경은 무시한다.
-    await rm(join(root, '기록/나.md'));
-    await write(root, { '릴/R-0009.md': reel(['11-12 | DOC-T1']) });
+    await rm(join(root, '인트라넷/1-2_나.md'));
     const before = fake.sent.length;
     fake.watchers.change(join(tmpdir(), '무관.md'));
-    fake.watchers.unlink(join(root, '기록/나.md'));
+    fake.watchers.unlink(join(root, '인트라넷/1-2_나.md'));
     await controller.refresh();
     expect(fake.sent.length).toBeGreaterThan(before);
     const latest = controller.snapshot!;
-    expect(latest.result.data.records.map((r) => r.meta.id)).toEqual(['DOC-T1']);
+    expect(이름들(latest)).toEqual(['1-1']);
     expect((fake.sent.at(-1)!.data as { revision: number }).revision).toBe(latest.revision);
   });
 
@@ -269,7 +251,7 @@ describe('Vite 설정 격리', () => {
       expect(address.address).toBe('127.0.0.1');
       const response = await fetch(`http://127.0.0.1:${address.port}/__preview/data`);
       const data = await response.json() as PreviewSnapshot;
-      expect(data.result.data.records.length).toBe(2);
+      expect(data.result.data.문서.length).toBe(2);
     } finally {
       await server.close();
     }

@@ -36,30 +36,9 @@ border:1px solid #bbb;background:#fafafa;cursor:pointer}
 .preview-transcript-column{flex:1 1 0;min-width:0;overflow:auto;background:#fff}
 .preview-sides > .preview-film-column{flex:0 0 auto}
 .preview-film-column{background:#0c0e0e;padding:40px;overflow:auto}
-/* 프레임 사이 필름 면 140px(열람기 작동 시안 4절 프레임 간격 1016 + 140). 앞뒤 프레임 표기가 겹치지 않는다. */
-.preview-film-stack{display:flex;flex-direction:column;gap:140px}
+.preview-film-note{width:280px;color:#9aa;font-size:12px}
 
-/* 종이 래퍼: 크기가 종이와 같아 오버레이 좌표가 종이 기준이 된다. */
-.preview-frame{position:relative;width:max-content}
-.preview-overflow{position:absolute;top:-30px;left:50%;transform:translateX(-50%);padding:1px 8px;background:#d00;color:#fff;
-font:700 12px/1.5 "Nanum Gothic",sans-serif}
-.preview-hidden-layer{position:absolute;inset:0;pointer-events:none}
-.preview-hidden-tape{position:absolute;display:flex;align-items:center;justify-content:center;padding:0 2px;white-space:nowrap;
-font:13px/1 "Nanum Gothic Coding",monospace;color:#b00020;background:rgba(255,255,255,.88);outline:1px dashed #b00020}
-.preview-hidden-memo{position:absolute;padding:2px 6px;white-space:pre-line;font:23px/1.15 "Nanum Pen Script",cursive;color:#b00020;
-background:rgba(255,255,255,.6);border:1px dashed #b00020}
-
-.preview-reel,.preview-event{padding:8px 10px}
-.preview-legend{margin-left:10px;padding:0 6px;border:1px solid #999}
-.preview-legend-note{margin-left:10px;color:#666}
-.preview-reel-grid{display:flex;flex-wrap:wrap;gap:2px;max-height:45vh;overflow:auto;padding:4px;border:1px solid #c8c8c8;background:#fff}
-.preview-reel-cell{width:58px;padding:1px 2px;border:1px solid #aaa;font-size:10px;line-height:1.4;text-align:left;cursor:pointer}
-.preview-reel-cell[aria-pressed="true"]{outline:2px solid #000}
-.preview-reel-status{margin-left:3px;font-weight:700}
-[data-status="색인"],[data-legend="색인"]{background:#cfe3cf}
-[data-status="미색인"],[data-legend="미색인"]{background:#f3e3b5}
-[data-status="가림판"],[data-legend="가림판"]{background:#555;color:#fff}
-.preview-reel-detail{margin-top:8px}
+.preview-event{padding:8px 10px}
 .preview-replace{margin-top:2px;font-weight:700}
 
 .preview-source{width:440px;overflow:auto;border-left:1px solid #c8c8c8;background:#fff;
