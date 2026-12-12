@@ -68,6 +68,7 @@ export async function writeOutputs(bundle: SourceBundle, result: CompileResult, 
 /** 입력을 읽고 변환해 출력한다. 입력 읽기 실패 때도 이전 공개 출력을 지우고 다시 던진다. */
 export async function runConversion(options: {
   inputRoot: string; outputRoot: string; mode: 'publish' | 'preview';
+  예시?: boolean;   // 개발 화면: _예시/까지(초안은 여전히 뺌). 공개 빌드(prebuild)는 쓰지 않는다
 }): Promise<CompileResult> {
   // 미리보기는 초안·예시를 포함하므로 사이트 빌드가 읽는 출력에 쓰면 안 된다.
   if (options.mode !== 'publish') {
@@ -77,8 +78,8 @@ export async function runConversion(options: {
   let bundle: SourceBundle;
   let result: CompileResult;
   try {
-    bundle = await readSources(options.inputRoot, false);
-    result = compileProject(bundle, options.mode);
+    bundle = await readSources(options.inputRoot, options.예시 ?? false);
+    result = compileProject(bundle, options.mode, { 예시: options.예시 ?? false });
   } catch (cause) {
     await clearOutputs(root);
     throw cause;

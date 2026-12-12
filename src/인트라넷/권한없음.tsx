@@ -11,7 +11,9 @@ const 로 = (말: string) => { const 끝 = 말.charCodeAt(말.length - 1) - 0xac
 
 export function 권한없음({ 항목 }: { 항목: 메뉴항목 }) {
   const 이동 = use관리국((s) => s.이동);
-  const 형제 = 경로(메뉴설정, 항목.번호).at(-2)?.아래 ?? 메뉴설정;
+  // 메뉴 밖 문서(사상체 문서 · 기록)는 형제가 없어 '첫 화면으로'
+  const 길 = 경로(메뉴설정, 항목.번호);
+  const 형제 = 길.length ? 길.at(-2)?.아래 ?? 메뉴설정 : [];
   const 앞 = 형제.slice(0, 형제.indexOf(항목)).reverse().find((m) => (m.공개 ?? '열람') === '열람' && m.페이지 !== '없음');
   return (
     <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 56 }}>

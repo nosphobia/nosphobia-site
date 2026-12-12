@@ -21,12 +21,13 @@ const error = (source: Source, code: string, message: string): Diagnostic =>
 const 앞뒤 = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const isExample = (path: string) => path.startsWith('_예시/');
 
-export function compileProject(bundle: SourceBundle, mode: 'publish' | 'preview'): CompileResult {
+/** `예시`: 공개 모드에서도 `_예시/`를 넣는다(개발 화면 `npm run dev`). 초안은 그대로 뺀다. */
+export function compileProject(bundle: SourceBundle, mode: 'publish' | 'preview', { 예시 = false } = {}): CompileResult {
   const 설정 = 설정읽기(bundle.config);
   if (!설정.value) {
     return { data: { 메뉴: [], 문서: [] }, protected: {}, diagnostics: 설정.diagnostics, canPublish: false, entries: [] };
   }
-  const 쓸 = (path: string) => mode === 'preview' || !isExample(path);
+  const 쓸 = (path: string) => mode === 'preview' || 예시 || !isExample(path);
   const 묶음 = 묶음읽기(bundle.yaml.filter((f) => f.path.endsWith('_묶음.yaml') && 쓸(f.path))
     .sort((a, b) => 앞뒤(a.path, b.path)));
   let diagnostics: Diagnostic[] = [...묶음.diagnostics];

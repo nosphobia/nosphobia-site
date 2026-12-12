@@ -29,8 +29,9 @@ const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 describe('PreviewApp', () => {
   test('문서를 고르면 전산본은 문서 페이지 본문으로, 필름 면 칸은 2편 안내', async () => {
     const out = renderToStaticMarkup(<PreviewApp snapshot={await snapshotOf('content')} />);
-    expect(out.match(/class="preview-entry[ "]/g)).toHaveLength(2);
-    for (const id of ['1-2', '본국개요-변조']) expect(out).toContain(id);
+    // 양식 예시 1-2 · lore 초안 사본 네 편 · 연출 하나
+    expect(out.match(/class="preview-entry[ "]/g)).toHaveLength(6);
+    for (const id of ['1-2', '2-1-3', '본국개요-변조']) expect(out).toContain(id);
     expect(out).toContain('<span class="preview-tag">임시</span>');
     // 첫 항목(1-2): 전산본 | 필름 면 안내
     expect(out).toContain('aria-label="문서 경로"');

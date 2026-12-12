@@ -6,7 +6,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "node tools/변환/cli.ts --예시 && vite",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "변환": "node tools/변환/cli.ts",

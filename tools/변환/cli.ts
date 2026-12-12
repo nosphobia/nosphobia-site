@@ -13,12 +13,12 @@ function displayDiagnostic(d: Diagnostic, inputRoot: string) {
   return formatDiagnostic({ ...d, source: { ...d.source, file } });
 }
 
-type Paths = { inputRoot: string; outputRoot: string };
+type Paths = { inputRoot: string; outputRoot: string; 예시: boolean };
 
 /** 한 번 변환하고 진단을 출력한다. 반환값은 종료 코드(0 정상, 1 오류). */
-async function convertOnce({ inputRoot, outputRoot }: Paths) {
+async function convertOnce({ inputRoot, outputRoot, 예시 }: Paths) {
   try {
-    const result = await runConversion({ inputRoot, outputRoot, mode: 'publish' });
+    const result = await runConversion({ inputRoot, outputRoot, mode: 'publish', 예시 });
     for (const d of result.diagnostics) console.log(displayDiagnostic(d, inputRoot));
     if (!result.canPublish) {
       console.log('원고 오류로 공개 데이터를 만들지 않았습니다.');
@@ -68,6 +68,8 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env)
   const paths = {
     inputRoot: resolve(input ?? env.NOSPHOBIA_SOURCE_ROOT ?? join(repoRoot, 'content')),
     outputRoot: resolve(env.NOSPHOBIA_OUTPUT_ROOT ?? join(repoRoot, '생성')),
+    // --예시: 개발 화면용 — _예시/ 원고까지 넣는다(공개 빌드의 prebuild는 쓰지 않음)
+    예시: argv.includes('--예시'),
   };
   if (argv.includes('--watch')) { watchInput(paths); return undefined; }
   return convertOnce(paths);

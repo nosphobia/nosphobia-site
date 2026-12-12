@@ -10,8 +10,8 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 test('원본 예시를 미리보기로 변환하면 오류가 없고 전산 쪽 판과 변조 규칙이 보존된다', async () => {
   const result = compileProject(await readSources(join(repoRoot, 'content'), true), 'preview');
   expect(result.diagnostics.filter((d) => d.severity === '오류')).toEqual([]);
-  expect(result.entries.map((e) => e.kind)).toEqual(['event', 'document']);
-  const [doc] = result.data.문서;
+  expect(result.entries.map((e) => e.kind)).toEqual(['event', ...Array(5).fill('document')]);
+  const doc = result.data.문서.find((d) => d.이름 === '1-2')!;
   expect([doc.이름, doc.제목, doc.편람, doc.등록]).toEqual(['1-2', '본국 개요', '本局案內 · 제 2 판', '『본국 안내』 제2판 · 2001. 2. 5. 등록']);
   expect(doc.본문.map((b) => b.종류)).toEqual(['도입', '소제목', '문단', '표기', '검열']);
   const digital = JSON.stringify(doc.본문);

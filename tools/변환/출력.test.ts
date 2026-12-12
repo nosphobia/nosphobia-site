@@ -134,6 +134,16 @@ describe('실패 뒤 출력 정리', () => {
   });
 });
 
+test('예시 포함 변환(개발 화면)은 _예시를 넣고 초안은 여전히 뺀다', async () => {
+  const { input, output } = await makeInput(goodFiles());
+  await mkdir(join(input, '_예시', '인트라넷'), { recursive: true });
+  await writeFile(join(input, '_예시', '인트라넷', '1-2_예.md'), '# 1-2 임시\n예시 임시');
+  await writeFile(join(input, '인트라넷', '1-3_초안.md'), '---\n상태: 초안\n---\n# 1-3 임시\n초안 임시');
+  const result = await runConversion({ inputRoot: input, outputRoot: output, mode: 'publish', 예시: true });
+  expect(result.canPublish).toBe(true);
+  expect((await listOf(output)).문서.map((d) => d.이름)).toEqual(['1-2', '1-1']);
+});
+
 describe('cli', () => {
   const script = join(repo, 'tools', '변환', 'cli.ts');
   const cli = (args: string[], env: Record<string, string>) =>
@@ -148,6 +158,15 @@ describe('cli', () => {
     expect(result.code).toBe(0);
     expect(result.out).toContain('변환 완료');
     expect((await listOf(output)).문서).toHaveLength(1);
+  });
+
+  test('--예시는 _예시 원고까지 변환한다', async () => {
+    const { input, output } = await makeInput(goodFiles());
+    await mkdir(join(input, '_예시', '인트라넷'), { recursive: true });
+    await writeFile(join(input, '_예시', '인트라넷', '1-2_예.md'), '# 1-2 임시\n예시 임시');
+    const result = await cli(['--input', input, '--예시'], { NOSPHOBIA_OUTPUT_ROOT: output });
+    expect(result.code).toBe(0);
+    expect(result.out).toContain('변환 완료: 문서 2개');
   });
 
   test('환경변수 입력 루트를 쓴다', async () => {

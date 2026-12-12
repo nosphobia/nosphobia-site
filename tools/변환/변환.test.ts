@@ -8,8 +8,10 @@ import { compileProject } from './변환.ts';
 test('예시를 미리보기로 변환하고 가린 원문 · 연출은 공개에서 뺀다', async () => {
   const result = compileProject(await readSources('content', true), 'preview');
   expect(result.diagnostics.filter((d) => d.severity === '오류')).toEqual([]);
-  expect(result.entries.map((e) => [e.kind, e.id])).toEqual([['event', '본국개요-변조'], ['document', '1-2']]);
-  expect(result.data.문서.map((d) => d.이름)).toEqual(['1-2']);
+  // 양식 예시 1-2와 개발 화면용 lore 초안 사본 네 편(파일 경로 순)
+  expect(result.entries.map((e) => [e.kind, e.id])).toEqual([['event', '본국개요-변조'], ['document', '1-2'],
+    ['document', '2-1-1'], ['document', '2-1-2'], ['document', '2-1-3'], ['document', '2-1']]);
+  expect(result.data.문서.map((d) => d.이름)).toEqual(['1-2', '2-1-1', '2-1-2', '2-1-3', '2-1']);
   const publicText = JSON.stringify(result.data);
   expect(publicText).toContain('설립되었다');
   expect(publicText).not.toMatch(/설치되었다|기록보존과|이 부서는 왜 지웠나|본국개요-변조|1975년|폐지한다/u);

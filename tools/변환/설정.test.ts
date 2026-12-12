@@ -23,11 +23,11 @@ test('모르는 공개 상태 · 페이지 값은 오류', () => {
   expect(r.diagnostics.map((d) => d.code)).toEqual(['CONFIG_FIELD_INVALID']);
 });
 
-test('시험용 메뉴.yaml은 뼈대의 메뉴 견본과 같다(작업 12에서 content/설정.yaml이 됨)', async () => {
+test('시험용 메뉴.yaml은 content/설정.yaml의 메뉴와 같다(화면은 그 메뉴를 공개 목록으로 받음)', async () => {
   const { readFile } = await import('node:fs/promises');
-  const { 메뉴설정 } = await import('../../src/인트라넷/메뉴/메뉴설정.ts');
-  const text = await readFile(new URL('../시험/자료/메뉴.yaml', import.meta.url), 'utf8');
-  const r = 설정읽기({ path: '설정.yaml', text });
-  expect(r.diagnostics).toEqual([]);
-  expect(r.value!.메뉴).toEqual(메뉴설정);
+  const 읽기 = async (path: string) => 설정읽기({ path: '설정.yaml', text: await readFile(new URL(path, import.meta.url), 'utf8') });
+  const 시험 = await 읽기('../시험/자료/메뉴.yaml');
+  const 본 = await 읽기('../../content/설정.yaml');
+  expect(시험.diagnostics).toEqual([]);
+  expect(본.value!.메뉴).toEqual(시험.value!.메뉴);
 });
