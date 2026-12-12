@@ -43,3 +43,10 @@ test('예시 묶음은 따로 두고, 예시 문서만 그것을 먼저 본다',
 test('모르는 자리의 _묶음.yaml은 오류', () => {
   expect(묶음읽기([yaml('게시판/_묶음.yaml', '철: 1\n')]).diagnostics.map((d) => d.code)).toEqual(['PATH_INVALID']);
 });
+
+test('따옴표 없이 적은 등록 번호 0127 · 형태 01도 읽는다(YAML은 숫자로 읽음)', () => {
+  const r = 묶음읽기([yaml('사상체/0127_나방/_묶음.yaml',
+    '등록 번호: 0127\n근원: MT\n위해: Ag\n통제: 주의\n형태: 01\n변칙 패턴: []\n철: 1\n편철 시작: 1997-11-20\n보존 기간: 영구\n등록일: 2001-01-12\n')]);
+  expect(r.diagnostics).toEqual([]);
+  expect(식별번호(r.value!.사상체.get('0127')!)).toBe('MT-Ag-01-0127');
+});

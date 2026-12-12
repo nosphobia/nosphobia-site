@@ -105,7 +105,11 @@ export function 묶음읽기(files: SourceFile[]): ParseResult<묶음들> {
         const m = typeof v === 'string' ? /^(\S+)(\s+잠정)?$/u.exec(v.trim()) : null;
         return m && 허용(m[1]) ? { 값: m[1], 잠정: Boolean(m[2]) } : undefined;
       };
-      const 등록번호 = c.필수('등록 번호', (v) => { const s = 글(v); return s && /^\d{4}$/u.test(s) ? s : undefined; });
+      // 따옴표 없는 0127은 YAML이 숫자 127로 읽는다 — 네 자리로 되돌린다
+      const 등록번호 = c.필수('등록 번호', (v) => {
+        const s = typeof v === 'number' ? String(v).padStart(4, '0') : 글(v);
+        return s && /^\d{4}$/u.test(s) ? s : undefined;
+      });
       if (등록번호 && 등록번호 !== 사상체폴더[1]) {
         err(c.lineOf('등록 번호'), 'BUNDLE_VALUE_INVALID', `등록 번호 ${등록번호}가 폴더 이름의 번호 ${사상체폴더[1]}와 다릅니다`);
       }
