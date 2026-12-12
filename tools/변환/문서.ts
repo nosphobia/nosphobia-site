@@ -14,6 +14,7 @@ import type { 위치 } from './위치.ts';
 
 export type 논리문서 = {
   위치: Extract<위치, { 파일: '문서' }>; source: Source;   // 머리 원문(fields)은 담지 않는다 — 가린 원문이 남지 않게
+  칸줄: Record<string, number>;   // 머리 칸 이름 → 줄 번호(검사 진단 위치)
   이름: string; 번호: string; 제목: string;
   상태?: '초안'; 공개: 공개상태; 등록일: string; 보존: '전산' | '전산+필름';
   관련: string[]; 편철일?: string; 열람구간?: string;
@@ -306,7 +307,8 @@ export function 문서조립(file: SourceFile, ctx: { 설정: 설정; 묶음: �
 
   return {
     value: {
-      위치, source: { file: file.path, line: 1 }, 이름: 위치.이름, 번호, 제목,
+      위치, source: { file: file.path, line: 1 }, 칸줄: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.source.line])),
+      이름: 위치.이름, 번호, 제목,
       ...(상태 ? { 상태 } : {}), 공개, 등록일, 보존, 관련,
       ...(편철일 ? { 편철일 } : {}), ...(열람구간 ? { 열람구간 } : {}),
       ...(기록번호 ? { 기록번호 } : {}), ...(구분 ? { 구분 } : {}),

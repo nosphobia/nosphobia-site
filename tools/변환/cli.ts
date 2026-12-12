@@ -24,7 +24,7 @@ async function convertOnce({ inputRoot, outputRoot }: Paths) {
       console.log('원고 오류로 공개 데이터를 만들지 않았습니다.');
       return 1;
     }
-    console.log(`변환 완료: 기록 ${result.data.records.length}개, 릴 ${result.data.reels.length}개`);
+    console.log(`변환 완료: 문서 ${result.data.문서.length}개`);
     return 0;
   } catch (cause) {
     console.log(`원고를 읽거나 출력하지 못했습니다: ${cause instanceof Error ? cause.message : String(cause)}`);

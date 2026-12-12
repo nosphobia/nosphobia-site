@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
-import type { ProtectedStore, SiteData } from '../../src/공통/문서데이터.ts';
+import type { ProtectedStore, 공개목록 } from '../../src/공통/문서데이터.ts';
 import { runConversion } from '../변환/출력.ts';
 import { listFiles, scanDist } from './누출검사.ts';
 import { createExampleFixture, createLeakFixture } from './원고묶음.ts';
@@ -63,53 +63,47 @@ async function buildSite(inputRoot: string) {
 test('실제 사이트 산출물 전체와 소스맵에서 모든 보호 표식을 제거한다', async () => {
   const fixture = await createLeakFixture();
   const { generatedRoot, distRoot } = await buildSite(fixture.root);
-  const protectedText = await readFile(join(generatedRoot, '보호', '조각.json'), 'utf8');
-  expect(protectedText).toContain('SECRET_TAPE_817261');
-  expect(protectedText).toContain('SECRET_NEGATIVE_817262');
-  expect(protectedText).toContain('SECRET_UNINDEXED_817263');
-  expect(protectedText).toContain('SECRET_EVENT_817264');
-  expect(protectedText).toContain('SECRET_REPLACEMENT_817265');
-  expect(protectedText).toContain('3.14159265358979');
-  expect(protectedText).not.toContain('DISCARD_BLOCKED_817266');
-  expect(protectedText).not.toContain('EXCLUDED_');
-  const protectedAssets = await listFiles(join(generatedRoot, '보호', '도판'));
-  expect(protectedAssets.length).toBe(1);
-  expect(await readFile(protectedAssets[0], 'utf8')).toContain('SECRET_ASSET_817269');
-  const publicText = await readFile(join(generatedRoot, '공개', '목록.json'), 'utf8');
-  expect(publicText).toContain(fixture.publicMarker);
-  const store = JSON.parse(protectedText) as ProtectedStore;
-  expect(Object.values(store)).toContainEqual(
-    { kind: 'brightness', reel: 'R-0009', frame: 13, value: 3.14159265358979 });
-  expect(JSON.stringify(JSON.parse(publicText) as SiteData)).not.toContain('3.14159265358979');
-  expect(publicText).not.toContain('"kind":"brightness"');
-  expect(await scanDist(join(generatedRoot, '공개'), fixture.forbidden)).toEqual([]);
-  const discardOrExcluded = ['DISCARD_BLOCKED_817266', 'EXCLUDED_DRAFT_817267', 'EXCLUDED_EXAMPLE_817268'];
-  expect(await scanDist(join(generatedRoot, '보호'), discardOrExcluded)).toEqual([]);
   const files = await listFiles(distRoot);
   expect(files.some(file => file.endsWith('.map'))).toBe(true);
   expect(files.some(file => file.endsWith('index.html'))).toBe(true);
+  // 양성 대조: 공개 문서 본문 글은 빌드에 있어야 한다(화면이 공개 데이터를 읽는 것은 작업 14)
   expect((await scanDist(distRoot, [fixture.publicMarker])).length).toBeGreaterThan(0);
   expect(await scanDist(distRoot, fixture.forbidden)).toEqual([]);
+  expect(await scanDist(join(generatedRoot, '공개'), fixture.forbidden)).toEqual([]);
+}, 180_000);
+
+test('작가 메모 · 검열 원문 · 권한 없음 · 비공개 본문은 빌드 어디에도 없다', async () => {
+  const fixture = await createLeakFixture();
+  const { generatedRoot, distRoot } = await buildSite(fixture.root);
+  const publicText = await readFile(join(generatedRoot, '공개', '목록.json'), 'utf8');
+  expect(publicText).toContain(fixture.publicMarker);
+  const site = JSON.parse(publicText) as 공개목록;
+  expect(site.문서.map((d) => [d.이름, d.공개])).toEqual([['1-2', '열람'], ['1-4', '권한 없음']]);
+  expect(await scanDist(join(generatedRoot, '공개'), fixture.forbidden)).toEqual([]);
+  expect(await scanDist(distRoot, fixture.forbidden)).toEqual([]);
+  // 보호 조각: 연출은 있고, 버리는 원문(작가 메모 · 검열 원문 · 잠긴 본문 · 초안 · 예시)은 없다
+  const protectedText = await readFile(join(generatedRoot, '보호', '조각.json'), 'utf8');
+  const store = JSON.parse(protectedText) as ProtectedStore;
+  expect(Object.values(store).map((v) => v.kind)).toEqual(['event']);
+  expect(protectedText).toContain('SECRET_EVENT_817264');
+  expect(protectedText).toContain('SECRET_REPLACEMENT_817265');
+  expect(await scanDist(join(generatedRoot, '보호'), fixture.discarded)).toEqual([]);
+  expect(await listFiles(join(generatedRoot, '공개'))).toHaveLength(2);   // 목록.json · 자산.json — 도판은 복사하지 않음(2편)
 }, 180_000);
 
 test('원본 예시를 복사한 묶음의 실제 빌드에도 보호 문구가 없다', async () => {
   const fixture = await createExampleFixture();
   const { generatedRoot, distRoot } = await buildSite(fixture.root);
   const store = JSON.parse(await readFile(join(generatedRoot, '보호', '조각.json'), 'utf8')) as ProtectedStore;
-  const kinds = Object.values(store).map(v => v.kind);
-  for (const kind of ['tape', 'negativeMemo', 'unindexed', 'brightness', 'event'] as const) {
-    expect(kinds).toContain(kind);
-  }
-  expect(Object.values(store)).toContainEqual({ kind: 'brightness', reel: 'R-0147', frame: 2350, value: 3 });
+  expect(Object.values(store).map((v) => v.kind)).toEqual(['event']);
   const publicText = await readFile(join(generatedRoot, '공개', '목록.json'), 'utf8');
-  const site = JSON.parse(publicText) as SiteData;
-  expect(site.records.map(r => r.meta.id)).toEqual(['DOC-1-1']);
-  expect(publicText).not.toContain('"kind":"brightness"');
+  const site = JSON.parse(publicText) as 공개목록;
+  expect(site.문서.map((d) => d.이름)).toEqual(['1-2']);
   expect(publicText).not.toContain('"kind":"event"');
   const files = await listFiles(distRoot);
   expect(files.some(file => file.endsWith('.map'))).toBe(true);
   expect(files.some(file => file.endsWith('index.html'))).toBe(true);
-  expect((await scanDist(distRoot, ['DOC-1-1', '본국 개요'])).length).toBeGreaterThan(0);
+  expect((await scanDist(distRoot, ['설립되었다'])).length).toBeGreaterThan(0);
   expect(await scanDist(distRoot, fixture.forbidden)).toEqual([]);
 }, 180_000);
 
@@ -118,6 +112,6 @@ test('원본 _예시는 공개 변환 입력으로는 계속 빠진다', async (
   const result = await runConversion({ inputRoot: join(repoRoot, 'content'),
     outputRoot: join(outputRoot, '생성'), mode: 'publish' });
   expect(result.canPublish).toBe(true);
-  expect(result.data).toEqual({ records: [], reels: [] });
+  expect(result.data.문서).toEqual([]);
   expect(result.protected).toEqual({});
 });

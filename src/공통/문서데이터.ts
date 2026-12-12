@@ -43,10 +43,11 @@ export type ReelData = {
   frames: { number: number; status: '색인' | '미색인' | '가림판';
     documentId?: string; hidden?: ProtectedRef }[];
 };
-export type EventRule = {
+/** 연출 규칙(12/12) — 문서는 문서 이름, 프레임은 표식으로 가리킨다. */
+export type 연출규칙 = {
   id: string; once: boolean; source: Source;
   triggers: { join: '계기' | '그리고' | '그다음'; name: string; args: string;
-    documentId?: string; frame?: number; source: Source }[];
+    documentId?: string; mark?: string; source: Source }[];
   actions: { name: string; args: string; documentId?: string;
     replacement?: { from: string; to: string }; source: Source }[];
 };
@@ -55,12 +56,11 @@ export type ProtectedValue =
   | { kind: 'negativeMemo'; position: MemoPosition; parts: Inline[]; source: Source }
   | { kind: 'unindexed'; reel: string; frame: Frame }
   | { kind: 'brightness'; reel: string; frame: number; value: number }
-  | { kind: 'event'; event: EventRule };
+  | { kind: 'event'; event: 연출규칙 };
 export type ProtectedStore = Record<string, ProtectedValue>;
-export type SiteData = { records: RecordData[]; reels: ReelData[] };
 
 // ── 12/12 v2: 전산본 데이터(원고 양식 개정). 뼈대의 견본모양.ts(전산본 초안)를 옮겨 넓혔다.
-// 위의 옛 Inline · Block · RecordData · ReelData · SiteData · EventRule은 새 파이프라인 · 미리보기로 바꿀 때(계획 작업 12 · 13) 지운다.
+// 위의 옛 Inline · Block · RecordMeta · Frame · RecordData · ReelData는 미리보기를 바꿀 때(계획 작업 13) 지운다.
 export type 공개상태 = '열람' | '권한 없음' | '비공개';
 
 /** 글 조각. 미상은 기호가 아니라 낱말이라 문자열로 온다(12/5). */

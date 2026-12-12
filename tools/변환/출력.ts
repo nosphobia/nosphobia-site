@@ -1,8 +1,7 @@
-import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Block, ProtectedStore, SiteData } from '../../src/공통/문서데이터.ts';
 import type { SourceBundle } from './구문.ts';
 import { readSources } from './입력.ts';
 import { compileProject } from './변환.ts';
@@ -43,31 +42,6 @@ async function clearOutputs(root: string) {
   await rm(join(root, '보호'), { recursive: true, force: true });
 }
 
-const imagesOf = (blocks: Block[]) => blocks.flatMap((b) => (b.kind === 'image' ? [b.src] : []));
-const publicImages = (data: SiteData) => data.records.flatMap((r) =>
-  [...imagesOf(r.digital), ...r.frames.flatMap((f) => imagesOf(f.blocks))]);
-const protectedImages = (store: ProtectedStore) => Object.values(store).flatMap((v) =>
-  (v.kind === 'unindexed' ? imagesOf(v.frame.blocks) : []));
-
-/** 논리 경로(도판/…)의 파일을 <dir>/도판/…으로 복사하고 논리 경로 → 출력 상대 경로 표를 돌려준다. */
-async function copyAssets(bundle: SourceBundle, srcs: string[], dir: string) {
-  const known = new Map(bundle.assets.map((a) => [a.normalize('NFC'), a]));
-  const manifest: Record<string, string> = {};
-  for (const src of [...new Set(srcs)].sort()) {
-    const asset = known.get(src.normalize('NFC'));
-    if (asset === undefined) continue;
-    const from = resolve(bundle.root, asset);
-    const to = resolve(dir, asset);
-    if (!isInside(bundle.root, from) || !isInside(dir, to)) {
-      throw new Error(`도판 경로가 허용 범위를 벗어납니다: ${src}`);
-    }
-    await mkdir(dirname(to), { recursive: true });
-    await copyFile(from, to);
-    manifest[src] = asset;
-  }
-  return manifest;
-}
-
 const writeJson = (path: string, value: unknown) => writeFile(path, JSON.stringify(value), 'utf8');
 
 /** 공개·보호 출력을 매번 새로 만든다. 오류가 있으면 이전 출력을 지우고 던진다. */
@@ -81,9 +55,9 @@ export async function writeOutputs(bundle: SourceBundle, result: CompileResult, 
     await mkdir(pub, { recursive: true });
     await mkdir(prot, { recursive: true });
     await writeJson(join(pub, '목록.json'), result.data);
-    await writeJson(join(pub, '자산.json'), await copyAssets(bundle, publicImages(result.data), pub));
+    // 도판: 1편 전산본에는 그림이 없어 빈 표(2편에서 다시 복사한다)
+    await writeJson(join(pub, '자산.json'), {});
     await writeJson(join(prot, '조각.json'), result.protected);
-    await writeJson(join(prot, '자산.json'), await copyAssets(bundle, protectedImages(result.protected), prot));
   } catch (cause) {
     // 쓰다 만 출력이 남아 빌드에 쓰이지 않게 한다.
     await clearOutputs(root);
