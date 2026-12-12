@@ -9,6 +9,7 @@ export type 릴프레임 = {
   제목?: string;      // 상태 줄 · 필름 보기 상태 줄(예 'Ⅰ. 본국 소개')
   문서?: string;      // 이 프레임이 속한 문서 이름(기술 설계 4-1) — 진행 기록 · 연출 계기
   평균광도?: number;   // 필름 보기의 칸 평균 광도(없으면 동작설정 광도.필름평균)
+  색인?: { 처음: number; 끝: number }; // 가림판 — 릴 색인의 그 다른 기록 범위(가림판 M4 색인 카드)
 };
 export type 릴 = {
   릴: string;                        // 'R-0212'
@@ -16,8 +17,10 @@ export type 릴 = {
   기록: { 처음: number; 끝: number }; // 이 기록 묶음
   프레임: 릴프레임[];                 // 구간 안 모든 프레임, 번호 순
 };
+/** 열람기가 면에 넘기는 꾸밈 — 종이(.paper)의 transform · text-shadow, 비치는 테이프 덮개의 opacity에 쓴다 */
+export type 면꾸밈 = { 기울기: string; 글그림자: string; 테이프불투명: string };
 /**
  * 필름 면 그리기 — 720 × 1016 종이 칸 안. 광도계가 재는 자리는 마크업의 표시로 찾는다:
  * 막힌 가림 = class `mk` · `st-x`, 비치는 테이프 = `data-rw-tape="see"`, 음화 메모 = `data-rw-memo`.
  */
-export type 필름면그리기 = (릴: 릴, 프레임: 릴프레임) => ReactNode;
+export type 필름면그리기 = (릴: 릴, 프레임: 릴프레임, 꾸밈: 면꾸밈) => ReactNode;

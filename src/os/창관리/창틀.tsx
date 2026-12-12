@@ -10,15 +10,17 @@ import { 최대화자리, type 크기방향 } from './창동작';
 import { 창정의들, type 창id } from './창정의';
 import { 인트라넷창제목 } from '../../인트라넷/인트라넷';
 
-type 속성 = { id: 창id; m: 맞춤값; 활성: boolean; z: number; 인트라넷: ReactNode };
+type 속성 = { id: 창id; m: 맞춤값; 활성: boolean; z: number; 인트라넷: ReactNode; 열람기: ReactNode };
 
-export function 창틀({ id, m, 활성, z, 인트라넷 }: 속성) {
+export function 창틀({ id, m, 활성, z, 인트라넷, 열람기 }: 속성) {
   const { p, k } = m;
   const w = use관리국((s) => s.창들[id])!;
   const 동작 = use관리국.getState();
   const 정의 = 창정의들[id];
   const 인트라넷위치 = use관리국((s) => s.인트라넷위치);
-  const 제목 = id === 'intranet' ? 인트라넷창제목(인트라넷위치) : 정의.제목; // 인트라넷은 지금 화면 이름
+  const 열람릴 = use관리국((s) => s.열람대상?.릴);
+  const 제목 = id === 'intranet' ? 인트라넷창제목(인트라넷위치) // 인트라넷은 지금 화면 이름
+    : id === 'viewer' && 열람릴 ? `${정의.제목} — 릴 ${열람릴}` : 정의.제목;
   const R = w.최대화 ? 최대화자리(m.화면) : w;
   const 크기조절 = !!정의.최소 && !w.최대화;
   const 점 = (e: ReactPointerEvent) => ({ x: (e.clientX * m.dpr) / k, y: (e.clientY * m.dpr) / k });
@@ -113,7 +115,10 @@ export function 창틀({ id, m, 활성, z, 인트라넷 }: 속성) {
         </div>
       </>}
 
-      {정의.종류 === '프로그램' && <>
+      {/* 열람기 — 메뉴 줄 · 상태 줄 없이 기계만(원판 RW1) */}
+      {id === 'viewer' && <div style={{ flexGrow: 1, minHeight: 0, position: 'relative', overflow: 'hidden' }}>{열람기}</div>}
+
+      {정의.종류 === '프로그램' && id !== 'viewer' && <>
         {id !== 'intranet' && 메뉴줄(['파일', '보기', '도움말'])}
         {id === 'intranet'
           ? <div style={{ ...본문칸, position: 'relative', overflow: 'hidden' }}><div style={{ position: 'absolute', inset: p(2) }}>{인트라넷}</div></div>

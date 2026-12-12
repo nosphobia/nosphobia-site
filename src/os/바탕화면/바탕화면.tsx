@@ -37,7 +37,7 @@ export function use창열기() {
   return { 기다림, 열기 };
 }
 
-export function 바탕화면({ m, 인트라넷 }: { m: 맞춤값; 인트라넷: ReactNode }) {
+export function 바탕화면({ m, 인트라넷, 열람기 }: { m: 맞춤값; 인트라넷: ReactNode; 열람기: ReactNode }) {
   const { p, k } = m;
   const 상태 = use관리국();
   const { 기다림, 열기: 창열기 } = use창열기();
@@ -87,7 +87,7 @@ export function 바탕화면({ m, 인트라넷 }: { m: 맞춤값; 인트라넷: 
         })}
       </nav>
       {보이는창.map((id, i) => (
-        <창틀 key={id} id={id} m={m} 활성={id === 위} z={10 + i} 인트라넷={인트라넷} />
+        <창틀 key={id} id={id} m={m} 활성={id === 위} z={10 + i} 인트라넷={인트라넷} 열람기={열람기} />
       ))}
       <서랍 m={m} />
       <업무메뉴 m={m} 열기={열기} />
