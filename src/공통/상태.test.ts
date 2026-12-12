@@ -175,3 +175,33 @@ describe('인트라넷 위치 · 펼친 메뉴', () => {
     expect(s.getState().인트라넷위치).toBe('홈');
   });
 });
+
+describe('열람기 열기', () => {
+  it('창을 열고 열람 대상을 기억한다. 다시 열면 창은 하나, 앞으로 오고 대상만 바뀐다', () => {
+    const s = 상태만들기(가짜서버(메모리()));
+    s.getState().화면맞춤({ W: 1920, H: 1080 });
+    s.getState().열람기열기({ 릴: 'R-0147', 프레임: '2333' });
+    expect(s.getState().창들.viewer?.열림).toBe(true);
+    expect(s.getState().열람대상).toMatchObject({ 릴: 'R-0147', 프레임: '2333' });
+    s.getState().창열기('intranet');
+    s.getState().열람기열기({ 릴: 'R-0147', 프레임: '2336' });
+    expect(s.getState().열람대상).toMatchObject({ 릴: 'R-0147', 프레임: '2336' });
+    expect(s.getState().순서.at(-1)).toBe('viewer');
+    expect(s.getState().작업단추.filter((x) => x === 'viewer')).toHaveLength(1);
+  });
+  it('최소화된 열람기도 다시 열면 보인다', () => {
+    const s = 상태만들기(가짜서버(메모리()));
+    s.getState().화면맞춤({ W: 1920, H: 1080 });
+    s.getState().열람기열기({ 릴: 'R-0147', 프레임: '2333' });
+    s.getState().최소화('viewer');
+    s.getState().열람기열기({ 릴: 'R-0147', 프레임: '2333' });
+    expect(s.getState().창들.viewer?.최소화).toBe(false);
+  });
+  it('열람기를 닫으면 열람 대상을 비운다', () => {
+    const s = 상태만들기(가짜서버(메모리()));
+    s.getState().화면맞춤({ W: 1920, H: 1080 });
+    s.getState().열람기열기({ 릴: 'R-0147', 프레임: '2333' });
+    s.getState().창닫기('viewer');
+    expect(s.getState().열람대상).toBeNull();
+  });
+});

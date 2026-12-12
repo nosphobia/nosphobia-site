@@ -15,7 +15,7 @@ import { 업무메뉴 } from './업무메뉴';
 import { 작업표시줄 } from './작업표시줄';
 import './바탕화면.css';
 
-const 아이콘들: { id: Exclude<창id, 'deny'>; 이름: string[] }[] = [
+const 아이콘들: { id: Exclude<창id, 'deny' | 'viewer'>; 이름: string[] }[] = [
   { id: 'intranet', 이름: ['인트라넷'] }, { id: 'terminal', 이름: ['내 단말'] }, { id: 'folder', 이름: ['문서함'] },
   { id: 'trash', 이름: ['휴지통'] }, { id: 'notepad', 이름: ['메모장'] }, { id: 'textfile', 이름: ['단말 이용', '수칙.txt'] },
 ];

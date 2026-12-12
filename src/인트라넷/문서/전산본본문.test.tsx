@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import type { 전산본문서 } from '../../공통/문서데이터';
-import { 원본없음안내, 전산본본문 } from './전산본본문';
+import { 원본링크, 원본없음안내, 전산본본문 } from './전산본본문';
 
 const 문서 = (본문: 전산본문서['본문'], 덧?: Partial<전산본문서>): 전산본문서 => ({
   이름: '2-1-9', 번호: '2-1-9', 종류: '편람', 경로: [{ 이름: '임시', 링크: false }],
@@ -55,4 +55,14 @@ test('원본이 있으면 릴 · 프레임과 열람 링크', () => {
   const html = 그림(문서([], { 원본: { 릴: 'R-0212', 첫프레임: '0417' } }));
   expect(글만(html)).toContain('원본 필름 릴 R-0212 · 프레임 0417');
   expect(html).toContain('[원본 필름] 열람 ▸');
+});
+
+test('원본 필름 링크: 원본열기가 있으면 그 프레임으로 열람기를 연다(없으면 아무것도 하지 않음)', () => {
+  const 열림: string[] = [];
+  let 막음 = 0;
+  const 사건 = { preventDefault: () => { 막음++; } } as unknown as import('react').MouseEvent;
+  원본링크((f) => 열림.push(f), '0418')(사건);
+  원본링크(undefined, '0419')(사건);
+  expect(열림).toEqual(['0418']);
+  expect(막음).toBe(2);
 });

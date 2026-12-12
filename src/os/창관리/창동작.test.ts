@@ -101,3 +101,21 @@ describe('화면이 바뀔 때(배율 · 모니터)', () => {
     expect(s.창들.intranet).toMatchObject({ y: 0, h: 500 });
   });
 });
+
+describe('열람기 창 — 크기 고정 1080 × 728(기계 1072 × 698 + 창 틀), 낮은 화면이면 통째로 줄임', () => {
+  it('FHD 가운데', () => expect(기본자리('viewer', FHD)).toEqual({ x: 420, y: 156, w: 1080, h: 728 }));
+  it('노트북 1280 × 540: 작업 표시줄 위 높이 500에 맞춰 줄임', () => {
+    const r = 기본자리('viewer', { W: 1280, H: 540 });
+    expect(r).toEqual({ x: Math.round((1280 - r.w) / 2), y: 0, w: 8 + Math.round((1072 * 470) / 698), h: 500 });
+  });
+  it('화면이 바뀌면 크기를 다시 계산', () => {
+    let s = 창열기(빈(), 'viewer', { W: 1280, H: 540 });
+    s = 창자리맞추기(s, FHD);
+    expect(s.창들.viewer).toMatchObject({ w: 1080, h: 728 });
+  });
+  it('크기 조절 · 최대화 없음', () => {
+    const s = 창열기(빈(), 'viewer', FHD);
+    expect(최대화바꾸기(s, 'viewer').창들.viewer?.최대화).toBe(false);
+    expect(창크기바꾸기(s, 'viewer', 'se', s.창들.viewer!, 100, 100, FHD).창들.viewer).toMatchObject({ w: 1080, h: 728 });
+  });
+});

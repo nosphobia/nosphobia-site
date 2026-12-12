@@ -84,8 +84,8 @@ export function 창자리맞추기(s: 창관리, 화면: 화면): 창관리 {
   const { W, H } = 화면;
   let 결과 = s;
   for (const id of Object.keys(s.창들) as 창id[]) {
-    const w = s.창들[id]!, 최소 = 창정의들[id].최소 ?? { w: w.w, h: w.h };
-    const 폭 = Math.max(최소.w, Math.min(w.w, W)), 높이 = Math.min(H - 작업표시줄높이, Math.max(최소.h, w.h));
+    const w = s.창들[id]!, 최소 = 창정의들[id].최소 ?? { w: w.w, h: w.h }, 고정 = 창정의들[id].고정크기?.(화면);
+    const 폭 = 고정 ? 고정.w : Math.max(최소.w, Math.min(w.w, W)), 높이 = 고정 ? 고정.h : Math.min(H - 작업표시줄높이, Math.max(최소.h, w.h));
     결과 = 고침(결과, id, {
       w: 폭, h: 높이,
       // 줄인 크기가 화면에 들어가면 창 전체가 보이게 당긴다(닫기 단추 · 상태 줄이 화면 밖에 남지 않게)

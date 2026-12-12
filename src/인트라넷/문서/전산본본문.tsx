@@ -9,7 +9,9 @@ import './문서페이지.css';
 export const 원본없음안내 = '원본 필름 — 연결 전 (임시 안내: 쪽 배치 뒤에 릴 · 프레임이 채워집니다)';
 
 type 이동함수 = (이름: string) => void;
-const 막기 = (e: MouseEvent) => e.preventDefault();
+type 원본열기함수 = (프레임: string) => void;
+/** 원본 필름 링크 — 열람기를 그 프레임으로 연다. 원본열기가 없으면(미리보기 · 원본 없음) 누르기만 막는다. */
+export const 원본링크 = (원본열기: 원본열기함수 | undefined, 프레임: string) => (e: MouseEvent) => { e.preventDefault(); 원본열기?.(프레임); };
 const 링크 = (이동: 이동함수, 곳: string) => (e: MouseEvent) => { e.preventDefault(); 이동(곳); };
 
 function 글({ 조각, 이동 }: { 조각: 글조각[]; 이동: 이동함수 }) {
@@ -36,7 +38,7 @@ function 머리칸표({ 칸, 이동 }: { 칸: { 칸: string; 값: 글조각[] }[
 }
 
 type 안블록 = Exclude<전산본블록, { 종류: '소제목' | '원본쪽' }>;
-function 블록({ b, 이동 }: { b: 안블록; 이동: 이동함수 }): ReactNode {
+function 블록({ b, 이동, 원본열기 }: { b: 안블록; 이동: 이동함수; 원본열기?: 원본열기함수 }): ReactNode {
   const 글_ = (조각: 글조각[]) => <글 조각={조각} 이동={이동} />;
   switch (b.종류) {
     case '도입': return <p className="문-도입">{글_(b.글)}</p>;
@@ -76,7 +78,7 @@ function 블록({ b, 이동 }: { b: 안블록; 이동: 이동함수 }): ReactNod
     case '검열': return <div className="문-검열줄">{b.줄.map((n, i) =>
       <div key={i}><span role="img" aria-label={`검열 ${n}자`} style={{ width: `${n}em` }} /></div>)}</div>;
     case '도판': return <>
-      <div className="문-도판">[도판 — {b.프레임 ? <a href="#" onClick={막기}>원본 필름 {b.프레임}</a> : '원본 필름'} 참조]</div>
+      <div className="문-도판">[도판 — {b.프레임 ? <a href="#" onClick={원본링크(원본열기, b.프레임)}>원본 필름 {b.프레임}</a> : '원본 필름'} 참조]</div>
       <div className="문-표번호">{b.번호} {글_(b.설명)}</div>
     </>;
     case '표기': return <p className="문-표기">{b.글}</p>;
@@ -90,7 +92,7 @@ function 블록({ b, 이동 }: { b: 안블록; 이동: 이동함수 }): ReactNod
 
 // 소제목은 뒤따르는 블록을 들여 쓴 칸(.in)으로 묶는다. 원본쪽은 기둥 폭의 구분선이라 칸 밖에 놓고, 뒤 블록은 새 칸에 이어 간다.
 // 각주는 절 끝(기둥 폭)이라 칸 밖에 둔다.
-function 본문(블록들: 전산본블록[], 이동: 이동함수) {
+function 본문(블록들: 전산본블록[], 이동: 이동함수, 원본열기?: 원본열기함수) {
   const 나옴: ReactNode[] = [];
   let 칸: ReactNode[] | null = null;
   const 닫기 = () => { if (칸) { 나옴.push(<div key={나옴.length} className="문-안">{칸}</div>); 칸 = null; } };
@@ -101,12 +103,12 @@ function 본문(블록들: 전산본블록[], 이동: 이동함수) {
       나옴.push(<h2 key={`h${i}`} className="문-소제목"><span>{b.번호}</span><span><글 조각={b.글} 이동={이동} /></span></h2>);
     } else if (b.종류 === '원본쪽') {
       닫기();
-      나옴.push(<div key={`f${i}`} className="문-원본쪽" role="separator"><a href="#" onClick={막기}>원본 {b.프레임} ▸</a></div>);
+      나옴.push(<div key={`f${i}`} className="문-원본쪽" role="separator"><a href="#" onClick={원본링크(원본열기, b.프레임)}>원본 {b.프레임} ▸</a></div>);
     } else if (b.종류 === '각주') {
       닫기();
-      나옴.push(<블록 key={i} b={b} 이동={이동} />);
-    } else if (절안) (칸 ??= []).push(<블록 key={i} b={b} 이동={이동} />);
-    else 나옴.push(<블록 key={i} b={b} 이동={이동} />);
+      나옴.push(<블록 key={i} b={b} 이동={이동} 원본열기={원본열기} />);
+    } else if (절안) (칸 ??= []).push(<블록 key={i} b={b} 이동={이동} 원본열기={원본열기} />);
+    else 나옴.push(<블록 key={i} b={b} 이동={이동} 원본열기={원본열기} />);
   });
   닫기();
   return 나옴;
@@ -129,7 +131,7 @@ export function 문서경로({ 경로, 이동 = () => {} }: { 경로: 경로칸[
   );
 }
 
-function 머리({ 문서, 이동 }: { 문서: 전산본문서; 이동: 이동함수 }) {
+function 머리({ 문서, 이동, 원본열기 }: { 문서: 전산본문서; 이동: 이동함수; 원본열기?: 원본열기함수 }) {
   const 원본 = 문서.원본;
   const 끝쪽 = 문서.본문.filter((b) => b.종류 === '원본쪽').at(-1);
   const 프레임 = 원본 && (원본.입력구간 ?? (끝쪽 ? `${원본.첫프레임}–${끝쪽.프레임}` : 원본.첫프레임));
@@ -145,16 +147,16 @@ function 머리({ 문서, 이동 }: { 문서: 전산본문서; 이동: 이동함
       <span className="사이">│</span>
       {원본 ? <>
         <span>원본 필름 릴 <span className="고정폭">{원본.릴}</span> · 프레임 <span className="고정폭">{프레임}</span></span>
-        {/* 열람기는 9번 작업 — 지금은 누르면 아무것도 하지 않는다 */}
-        <span className="오른"><a href="#" onClick={막기}>[원본 필름] 열람 ▸</a></span>
+        <span className="오른"><a href="#" onClick={원본링크(원본열기, 원본.첫프레임)}>[원본 필름] 열람 ▸</a></span>
       </> : <span>{원본없음안내}</span>}
     </div>
   </>;
 }
 
-export function 전산본본문({ 문서, 이동 = () => {} }: { 문서: 전산본문서; 이동?: 이동함수 }) {
+/** 원본열기: 원본 필름 링크를 누르면 부름(프레임 번호). 미리보기처럼 열람기가 없는 곳은 넘기지 않는다. */
+export function 전산본본문({ 문서, 이동 = () => {}, 원본열기 }: { 문서: 전산본문서; 이동?: 이동함수; 원본열기?: 원본열기함수 }) {
   return <>
-    <머리 문서={문서} 이동={이동} />
-    {본문(문서.본문, 이동)}
+    <머리 문서={문서} 이동={이동} 원본열기={원본열기} />
+    {본문(문서.본문, 이동, 원본열기)}
   </>;
 }
