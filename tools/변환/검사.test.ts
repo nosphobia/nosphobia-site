@@ -104,6 +104,15 @@ test('연출이 없는 문서 · 전산본에 없는 문장을 가리키면 오�
   expect(코드줄(r)).toEqual([['MISSING_EVENT_DOCUMENT', '연출/가.md', 4], ['REPLACEMENT_NOT_FOUND', '연출/가.md', 6]]);
 });
 
+test('연출이 비공개 문서를 가리키면 EXCLUDED_REFERENCE, 권한 없음 문서의 전산본은 바꿀 수 없다(최종 검토)', () => {
+  const r = 돌리기({
+    '기록/1284_가.md': 기록(['공개: 비공개']),
+    '인트라넷/1-4_지휘.md': '# 1-4 지휘 체계\n네 개 임시',
+    '연출/가.md': '---\n연출: 가\n---\n계기: 기록 1284 끝까지 읽음\n연출:\n- 전산본 바꾸기: 1-4 | "네 개" → "세 개"',
+  });
+  expect(코드줄(r)).toEqual([['EXCLUDED_REFERENCE', '연출/가.md', 4], ['REPLACEMENT_LOCKED', '연출/가.md', 6]]);
+});
+
 test('::: 지침 표의 셋째 줄부터는 머리칸이 되지 않아 경고', () => {
   const r = 돌리기({ '인트라넷/2-4-1_탐사.md': '# 2-4-1 탐사 지침\n::: 지침\n| 대상 | 인원 |\n|---|---|\n| 가 | 2 |\n| 나 | 3 |\n1. 조항\n:::' });
   expect(r.diagnostics.map((d) => [d.code, d.severity, d.source.line])).toEqual([['GUIDELINE_TABLE_EXTRA', '경고', 2]]);

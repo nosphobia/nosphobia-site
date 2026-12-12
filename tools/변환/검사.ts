@@ -199,13 +199,19 @@ export function 묶음검사({ 문서들, 연출들, 메뉴, 도판있음, mode 
       if (item.documentId === undefined) continue;
       const doc = 문서표.get(item.documentId);
       if (!doc) { out.push(오류(item.source, 'MISSING_EVENT_DOCUMENT', `연출 대상 문서가 없습니다: ${item.documentId}`)); continue; }
+      if (doc.공개 === '비공개') {
+        out.push(오류(item.source, 'EXCLUDED_REFERENCE', `연출이 비공개 문서(사이트에 넣지 않음)를 가리킵니다: ${doc.이름}`));
+        continue;
+      }
       if ('mark' in item && item.mark !== undefined && !표식표.get(doc.이름)?.has(item.mark)) {
         out.push(오류(item.source, 'MARK_NOT_FOUND', `문서 ${doc.이름}에 표식 #${item.mark}이 없습니다`));
       }
       const replacement = 'replacement' in item ? item.replacement : undefined;
       if (!replacement) continue;
       if (replacement.from === '') out.push(오류(item.source, 'EMPTY_REPLACEMENT_FROM', '바꿀 문장(앞)이 비어 있습니다'));
-      else if (!전산평문(doc).includes(replacement.from)) {
+      else if (doc.공개 === '권한 없음') {
+        out.push(오류(item.source, 'REPLACEMENT_LOCKED', `문서 ${doc.이름}은 권한 없음이라 전산본 본문이 사이트에 없어 바꿀 수 없습니다`));
+      } else if (!전산평문(doc).includes(replacement.from)) {
         out.push(오류(item.source, 'REPLACEMENT_NOT_FOUND', `문서 ${doc.이름}의 전산본에 바꿀 문장이 없습니다: "${replacement.from}"`));
       }
     }

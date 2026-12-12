@@ -1,5 +1,5 @@
 // 원고 묶음 → 공개 목록 · 보호 조각(12/12, 명세 5절). 설정 → 묶음 설정 → 원고 자리별 해석 → 묶음 전체 검사 → 전산본.
-import type { Diagnostic, ProtectedStore, Source, 공개목록, 연출규칙 } from '../../src/공통/문서데이터.ts';
+import type { Diagnostic, ProtectedStore, Source, 공개목록, 메뉴항목, 연출규칙 } from '../../src/공통/문서데이터.ts';
 import type { SourceBundle } from './구문.ts';
 import { 묶음검사 } from './검사.ts';
 import { 묶음읽기 } from './묶음.ts';
@@ -20,6 +20,9 @@ const error = (source: Source, code: string, message: string): Diagnostic =>
   ({ severity: '오류', code, source, message });
 const 앞뒤 = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const isExample = (path: string) => path.startsWith('_예시/');
+/** 비공개 메뉴 항목은 이름까지 빼고 내보낸다(화면은 없는 번호와 같은 반응). */
+const 공개메뉴 = (메뉴: 메뉴항목[]): 메뉴항목[] => 메뉴.filter((m) => m.공개 !== '비공개')
+  .map((m) => (m.아래 ? { ...m, 아래: 공개메뉴(m.아래) } : m));
 
 /** `예시`: 공개 모드에서도 `_예시/`를 넣는다(개발 화면 `npm run dev`). 초안은 그대로 뺀다. */
 export function compileProject(bundle: SourceBundle, mode: 'publish' | 'preview', { 예시 = false } = {}): CompileResult {
@@ -87,7 +90,7 @@ export function compileProject(bundle: SourceBundle, mode: 'publish' | 'preview'
   const 성한연출 = 연출들.filter((e) => !errorFiles.has(e.source.file)
     && [...e.triggers, ...e.actions].every((x) => x.documentId === undefined || 성한이름.has(x.documentId)));
 
-  // 비공개는 결번 — 사이트에 넣지 않는다(메뉴는 그대로 두고 화면이 거른다).
+  // 비공개는 결번 — 문서도 메뉴 항목도 사이트에 넣지 않는다(화면은 없는 번호와 같은 반응).
   const 보호 = 보호만들기();
   const 공개문서 = 성한문서.filter((d) => d.공개 !== '비공개');
   const 공개이름 = new Set(공개문서.map((d) => d.이름));
@@ -103,7 +106,7 @@ export function compileProject(bundle: SourceBundle, mode: 'publish' | 'preview'
     .map(({ item, ...entry }) => ({ ...entry, valid: valid.has(item) }));
 
   return {
-    data: { 메뉴: 설정.value.메뉴, 문서 }, protected: 보호.store, diagnostics,
+    data: { 메뉴: 공개메뉴(설정.value.메뉴), 문서 }, protected: 보호.store, diagnostics,
     canPublish: !diagnostics.some((d) => d.severity === '오류'), entries,
   };
 }
