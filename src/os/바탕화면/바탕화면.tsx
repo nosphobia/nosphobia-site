@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { use관리국 } from '../../공통/저장소';
 import { 오늘글 } from '../../공통/오늘';
 import { 맨앞 } from '../창관리/창동작';
-import { 창정의들, type 창id } from '../창관리/창정의';
+import { 작업표시줄높이, 창정의들, type 창id } from '../창관리/창정의';
 import { 창틀 } from '../창관리/창틀';
 import { 그림배수 } from '../화면맞춤/배율';
 import type { 맞춤값 } from '../화면맞춤/화면맞춤층';
@@ -70,7 +70,8 @@ export function 바탕화면({ m, 인트라넷 }: { m: 맞춤값; 인트라넷: 
         <span>접속 <span style={숫자체}>{접속}</span></span><span aria-hidden="true">·</span><span>격리 정책 적용</span><span aria-hidden="true">·</span><span>외부 통신 차단</span>
         <span style={{ gridColumn: '1 / span 5' }}>열람 기록 중</span>
       </section>
-      <nav aria-label="바탕화면 아이콘" style={{ position: 'absolute', left: p(16), top: p(20), width: p(96), display: 'flex', flexDirection: 'column', gap: p(8), alignItems: 'center', textAlign: 'center', zIndex: 2 }}>
+      {/* 아이콘 열 — 원판은 한 줄 세로 열. 화면이 낮아(노트북 150%) 작업 표시줄에 닿으면 다음 열로 넘긴다(원판에 없는 동작) */}
+      <nav aria-label="바탕화면 아이콘" style={{ position: 'absolute', left: p(16), top: p(20), maxHeight: p(m.화면.H - 작업표시줄높이 - 20), display: 'grid', gridAutoFlow: 'column', gridTemplateRows: `repeat(auto-fill, ${p(76)}px)`, gridAutoColumns: `${p(96)}px`, rowGap: p(8), columnGap: p(8), justifyItems: 'center', textAlign: 'center', zIndex: 2 }}>
         {아이콘들.map(({ id, 이름 }) => {
           const 골라짐 = 고른 === id;
           return (

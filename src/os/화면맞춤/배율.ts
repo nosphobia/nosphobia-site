@@ -34,3 +34,7 @@ export function 작업단추폭(k: number): number {
 export type 화면 = { W: number; H: number };
 export const 논리화면 = (폭: number, 높이: number, dpr: number, k: number): 화면 =>
   ({ W: Math.floor((폭 * dpr) / k), H: Math.floor((높이 * dpr) / k) });
+
+// HD 미만 안내(기술 설계 1-1). 높이 540: HD 화면 · FHD 150% 노트북의 브라우저 안쪽(1280 × 약 550~600)도 열리게(12/13 디렉터 결정).
+export const 최소폭 = 1280, 최소높이 = 540;
+export const 좁은화면 = (폭: number, 높이: number) => 폭 < 최소폭 || 높이 < 최소높이;

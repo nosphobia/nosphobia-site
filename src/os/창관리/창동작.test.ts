@@ -94,4 +94,10 @@ describe('화면이 바뀔 때(배율 · 모니터)', () => {
     expect(w.x + w.w).toBeLessThanOrEqual(작은.W);
     expect(w.y + w.h).toBeLessThanOrEqual(작은.H - 40);
   });
+  it('노트북(FHD 150%) 브라우저 안쪽 1280 × 540: 인트라넷 창은 최소 높이보다 작아도 작업 표시줄 위에 다 들어온다', () => {
+    const 노트북 = { W: 1280, H: 540 };
+    expect(기본자리('intranet', 노트북)).toEqual({ x: 132, y: 0, w: 1064, h: 500 });
+    const s = 창자리맞추기(창열기(빈(), 'intranet', FHD), 노트북);
+    expect(s.창들.intranet).toMatchObject({ y: 0, h: 500 });
+  });
 });
