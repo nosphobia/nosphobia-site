@@ -205,3 +205,10 @@ test('주석 · 끝 · 문단 줄바꿈', () => {
     { kind: 'note', source: { file: 'f', line: 4 }, parts: [{ kind: 'text', text: '임시 주석' }] },
     { kind: 'end', source: { file: 'f', line: 5 } }]);
 });
+
+test('두 자리 연도 날짜 줄(99. 3. 2.)은 목록이 아니라 문단', () => {
+  const r = parse('99. 3. 2. 화재가 발생했다.\n00. 1. 5. 복구했다.');
+  expect(r.diagnostics).toEqual([]);
+  expect(r.blocks).toEqual([{ kind: 'paragraph', source: { file: 'f', line: 1 },
+    parts: [{ kind: 'text', text: '99. 3. 2. 화재가 발생했다.\n00. 1. 5. 복구했다.' }] }]);
+});

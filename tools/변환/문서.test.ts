@@ -116,7 +116,6 @@ test('지침 문서: 대상은 비우면 식별 번호, 목록 밖 블록은 오
   expect(r.value!.머리칸.map((c) => [c.칸, c.값])).toEqual([
     ['대상', [{ kind: 'text', text: 'MT-Ag-01-0127' }]], ['인원', [{ kind: 'text', text: '2인 이상' }]], ['인가', [{ kind: 'text', text: 'TS' }]]]);
   expect(조립('사상체/0127_나방/4_통제 지침.md', '1. 조항\n\n그냥 문단').diagnostics.map((d) => d.code)).toEqual(['GUIDELINE_CONTENT']);
-  expect(조립('인트라넷/2-4-1_탐사지침.md', '# 2-4-1 탐사 지침\n1. 조항', 작은맥락).diagnostics.map((d) => d.code)).toEqual(['MISSING_FIELD']);
 });
 
 test('게시판: 게시 부서 · 게시일, 전산 전용', () => {
@@ -136,4 +135,34 @@ test('옛 머리 칸 · 편람의 공개 칸은 오류', () => {
   const ok = 조립('인트라넷/2-1-1_근원.md', '---\n열람구간: "#목격"\n상태: 초안\n보존: 전산\n관련: [기록 1284]\n---\n# 2-1-1 근원', 작은맥락);
   expect(ok.diagnostics).toEqual([]);
   expect([ok.value!.열람구간, ok.value!.상태, ok.value!.보존, ok.value!.관련]).toEqual(['목격', '초안', '전산', ['기록 1284']]);
+});
+
+test('머리 값의 #표식 · {검열}은 따옴표 없이 써도 읽고, 원문은 논리문서에 남지 않는다', () => {
+  const r = 조립('기록/1284_화재.md', '---\n구분: 사건\n관련 사상체: "0127"\n인가: SC\n장소: {검열: 서울 중구}\n열람구간: #부서수\n---\n# 화재\n본문');
+  expect(r.diagnostics).toEqual([]);
+  expect(r.value!.열람구간).toBe('부서수');
+  expect(r.value!.머리칸.find((c) => c.칸 === '장소')!.값).toEqual([{ kind: 'blocked', count: 5 }]);
+  expect(r.value).not.toHaveProperty('fields');
+  expect(JSON.stringify(r)).not.toContain('서울');
+  const 지침 = 조립('사상체/0127_나방/3_탐사 지침.md', '---\n대상: {검열: 비밀 대상}\n---\n1. 조항');
+  expect(지침.diagnostics).toEqual([]);
+  expect(지침.value!.머리칸[0]).toEqual({ 칸: '대상', 값: [{ kind: 'blocked', count: 5 }] });
+});
+
+test('머리를 YAML로 읽지 못하면 따옴표 안내', () => {
+  const r = 조립('기록/1284_화재.md', '---\n장소: 서울 {전산: 중구 | 필름: 종로구}\n---\n# 화재');
+  expect(r.diagnostics.length).toBeGreaterThan(0);
+  for (const d of r.diagnostics) expect(d.message).toContain('따옴표');
+});
+
+test('모르는 머리 칸은 오류 — 오타로 공개 범위가 바뀌지 않게', () => {
+  expect(조립('사상체/0127_나방/2_변칙성.md', '---\n공 개: 권한 없음\n---\n본문').diagnostics.map((d) => d.code)).toEqual(['FIELD_UNKNOWN']);
+  expect(조립('기록/1284_화재.md', '---\n구분: 사건\n관련 사상체: "0127"\n인가: SC\n인원: 2인\n---\n# 화재').diagnostics.map((d) => d.code))
+    .toEqual(['FIELD_UNKNOWN']);
+});
+
+test('편람 2-4-x는 보통 문서 + ::: 지침 상자(원판 w5)', () => {
+  const r = 조립('인트라넷/2-4-1_탐사지침.md', '# 2-4-1 탐사 지침\n도입\n## 목적\n글\n::: 지침\n표제: 표준 탐사 지침\n1. 조항\n:::', 작은맥락);
+  expect(r.diagnostics).toEqual([]);
+  expect(r.value!.머리칸).toEqual([]);
 });

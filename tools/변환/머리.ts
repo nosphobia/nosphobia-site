@@ -58,7 +58,11 @@ export function 머리읽기(file: SourceFile): ParseResult<머리> {
   const startLine = lines[first].line;
   const { doc, lineAt, diagnostics } = parseYaml(
     lines.slice(first + 1, close).map((l) => l.text).join('\n'), file.path, startLine);
-  if (diagnostics.length > 0) return { diagnostics };
+  if (diagnostics.length > 0) {
+    // 머리 값에 본문 기호를 쓰다 YAML이 깨지는 일이 흔하다 — 고칠 길을 함께 알린다
+    return { diagnostics: diagnostics.map((d) => (d.code === 'YAML_SYNTAX'
+      ? { ...d, message: `${d.message} — 기호({…} · # · |)가 든 값은 따옴표로 감쌉니다: 장소: "{검열: …}"` } : d)) };
+  }
   if (doc.contents !== null && !isMap(doc.contents)) {
     return { diagnostics: [error({ file: file.path, line: startLine + 1 }, 'FRONT_MATTER_NOT_MAP',
       '문서 정보는 "키: 값" 형태여야 합니다')] };

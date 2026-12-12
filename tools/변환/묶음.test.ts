@@ -50,3 +50,9 @@ test('따옴표 없이 적은 등록 번호 0127 · 형태 01도 읽는다(YAML�
   expect(r.diagnostics).toEqual([]);
   expect(식별번호(r.value!.사상체.get('0127')!)).toBe('MT-Ag-01-0127');
 });
+
+test('묶음 날짜가 2001-02-05 꼴이 아니면 오류(문서 꼴 2001. 2. 5.는 받지 않음)', () => {
+  const r = 묶음읽기([yaml('인트라넷/_묶음.yaml',
+    '2:\n  이름: 직무 편람\n  한자명: 職務便覽\n  판: 3\n  시행일: 2001-01-15\n  등록일: 2001. 2. 5.\n')]);
+  expect(r.diagnostics.map((d) => d.code)).toEqual(['BUNDLE_VALUE_INVALID']);
+});

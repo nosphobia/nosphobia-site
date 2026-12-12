@@ -38,7 +38,11 @@ export function 묶음고르기(묶음: 묶음들, 예시: boolean): 묶음모�
   };
 }
 
-const 날짜 = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : typeof v === 'string' ? v : undefined);
+/** 날짜 칸은 '2001-02-05' 꼴만(문서에 보이는 '2001. 2. 5.' 꼴은 도구가 만든다). */
+const 날짜 = (v: unknown) => {
+  const s = v instanceof Date ? v.toISOString().slice(0, 10) : typeof v === 'string' ? v.trim() : undefined;
+  return s && /^\d{4}-\d{2}-\d{2}$/u.test(s) ? s : undefined;
+};
 
 export function 묶음읽기(files: SourceFile[]): ParseResult<묶음들> {
   const 묶음: 묶음들 = { ...빈모음(), 예시: 빈모음() };

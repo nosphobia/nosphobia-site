@@ -8,6 +8,9 @@ type Row = { text: string; line: number };
 const MEMO_POSITIONS: readonly string[] = ['왼쪽위', '오른쪽위', '왼쪽아래', '오른쪽아래'];
 const 가나다 = '가나다라마바사아자차카타파하';
 const LIST = new RegExp(`^\\s*(\\d{1,2}\\.|[${가나다}]\\.|\\(\\d{1,2}\\)|\\([${가나다}]\\))\\s+(.*)$`, 'u');
+/** 두 자리 연도 날짜 줄('99. 3. 2. …')은 목록이 아니다(1999~2001년 문서에 흔함). */
+const DATE_LINE = /^\s*\d{1,2}\.\s+\d{1,2}\.(?:\s|$)/u;
+const isListLine = (text: string) => LIST.test(text) && !DATE_LINE.test(text);
 const LIST_FORM = new RegExp(`^\\s*(?:\\d{1,2}|[${가나다}])\\)\\s`, 'u');
 const TABLE_RULE = /^\|(\s*:?-+:?\s*\|)+$/u;
 const CAPTION = /^표:\s*(.*)$/u;
@@ -19,7 +22,7 @@ function depthOf(marker: string): number {
   const digit = /\d/u.test(marker);
   return (paren ? 2 : 0) + (digit ? 0 : 1);
 }
-const isContinuation = (text: string) => /^\s{2,}\S/u.test(text) && !LIST.test(text) && !text.trim().startsWith(':::');
+const isContinuation = (text: string) => /^\s{2,}\S/u.test(text) && !isListLine(text) && !text.trim().startsWith(':::');
 
 type Container =
   | { kind: 'blocks'; name: string; line: number; blocks: BodyBlock[] }
@@ -76,10 +79,10 @@ export function parseBody(body: Row[], file: string): { blocks: BodyBlock[]; dia
       if (text.trim() === '') {
         let j = i + 1;
         while (j < rows.length && rows[j].text.trim() === '') j++;
-        if (j < rows.length && (LIST.test(rows[j].text) || isContinuation(rows[j].text))) { i = j - 1; continue; }
+        if (j < rows.length && (isListLine(rows[j].text) || isContinuation(rows[j].text))) { i = j - 1; continue; }
         break;
       }
-      const m = LIST.exec(text);
+      const m = isListLine(text) ? LIST.exec(text) : null;
       if (!m) {
         if (last && isContinuation(text)) { texts.get(last)!.push(text.trim()); continue; }
         break;
@@ -170,7 +173,7 @@ export function parseBody(body: Row[], file: string): { blocks: BodyBlock[]; dia
     if (heading) { title = inline(heading[1], rows[0].line); i = 1; }
     if (i < rows.length && isTableAt(rows, i)) { const t = readTable(rows, i); table = t.rows; i = t.next; }
     while (i < rows.length) {
-      if (LIST.test(rows[i].text)) { const l = readList(rows, i); clauses.push(...l.items); i = l.next; continue; }
+      if (isListLine(rows[i].text)) { const l = readList(rows, i); clauses.push(...l.items); i = l.next; continue; }
       fail(rows[i].line, 'GUIDELINE_CONTENT', "'::: 지침' 안에는 '표제:' 줄 · 표 하나 · 목록만 쓸 수 있습니다");
       i++;
     }
@@ -310,7 +313,7 @@ export function parseBody(body: Row[], file: string): { blocks: BodyBlock[]; dia
       fail(line, 'LIST_MARKER_FORM', "목록은 '1.' '가.' '(1)' '(가)'로 적습니다 — '1)' '가)'는 화면이 붙이는 표지입니다");
       continue;
     }
-    if (LIST.test(body[k].text)) {
+    if (isListLine(body[k].text)) {
       flush();
       const list = readList(body, k);
       target().push({ kind: 'list', items: list.items, source: src(line) });

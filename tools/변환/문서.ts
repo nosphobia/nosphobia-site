@@ -3,8 +3,7 @@ import type { Diagnostic, Source, 경로칸, 공개상태 } from '../../src/공�
 import type { BodyBlock, ParseResult, RawInline, SourceFile } from './구문.ts';
 import { 기록번호만들기, 인가숫자 } from './기록번호.ts';
 import { parseInline } from './인라인.ts';
-import { 머리읽기 } from './머리.ts';
-import type { 머리 } from './머리.ts';
+import { 머리읽기, 줄나누기 } from './머리.ts';
 import { 묶음고르기, 식별번호, 표제, 형태이름 } from './묶음.ts';
 import type { 묶음들, 사상체묶음 } from './묶음.ts';
 import { parseBody } from './본문.ts';
@@ -14,7 +13,7 @@ import { 위치읽기 } from './위치.ts';
 import type { 위치 } from './위치.ts';
 
 export type 논리문서 = {
-  위치: Extract<위치, { 파일: '문서' }>; source: Source; fields: 머리['fields'];
+  위치: Extract<위치, { 파일: '문서' }>; source: Source;   // 머리 원문(fields)은 담지 않는다 — 가린 원문이 남지 않게
   이름: string; 번호: string; 제목: string;
   상태?: '초안'; 공개: 공개상태; 등록일: string; 보존: '전산' | '전산+필름';
   관련: string[]; 편철일?: string; 열람구간?: string;
@@ -34,7 +33,13 @@ const 옛칸: Record<string, string> = {
   전산입력: "본문의 '@전산 입력 끝' 줄로 적습니다", 양식: '지우면 됩니다',
 };
 const 공개값: readonly string[] = ['열람', '권한 없음', '비공개'];
-const 지침칸 = ['인원', '목표 상태', '담당', '인가'];
+/** 머리에 쓸 수 있는 칸(명세 2-3). 그 밖의 칸은 오타일 수 있어 오류 — 공개 범위가 조용히 바뀌지 않게. */
+const 공통칸 = ['상태', '공개', '등록일', '보존', '관련', '편철일', '열람구간', '열람기'];
+const 종류칸 = {
+  기록: ['구분', '관련 사상체', '인가', '일시', '기간', '장소', '변칙 재해', '담당', '결재'],
+  지침: ['대상', '인원', '인가', '목표 상태', '담당'],
+  게시판: ['게시 부서', '게시일', '구분', '관련 기록'],
+};
 
 /** '2001-02-05' → '2001. 2. 5.' */
 export function 날짜글(날짜: string): string {
@@ -55,9 +60,9 @@ export function 글자만(parts: RawInline[]): string {
   }).join('');
 }
 
-/** 본문 전체가 지침인 문서: 사상체 탐사 · 통제 지침, 편람 2-4-x. */
+/** 본문 전체가 지침인 문서: 사상체 탐사 · 통제 지침. 편람 2-4-x는 원판 w5처럼 보통 문서 + '::: 지침' 상자. */
 export function 지침문서(위치: 논리문서['위치']): boolean {
-  return 위치.종류 === '사상체' ? 위치.순번 === 3 || 위치.순번 === 4 : 위치.종류 === '편람' && 위치.번호.startsWith('2-4-');
+  return 위치.종류 === '사상체' && (위치.순번 === 3 || 위치.순번 === 4);
 }
 
 export function 문서조립(file: SourceFile, ctx: { 설정: 설정; 묶음: 묶음들 }): ParseResult<논리문서> {
@@ -75,17 +80,27 @@ export function 문서조립(file: SourceFile, ctx: { 설정: 설정; 묶음: �
   const fail = (source: Source, code: string, message: string) => diagnostics.push({ severity: '오류', code, source, message });
 
   // 칸 읽기 도우미
-  const has = (key: string) => fields[key] !== undefined && fields[key].value != null && fields[key].value !== '';
+  const 원문 = 줄나누기(file.text);
   const at = (key: string) => fields[key]?.source ?? 문서줄;
+  /** YAML이 '#표식'을 주석으로, '{검열: …}'을 맵으로 읽은 칸은 그 줄의 원문에서 값을 되살린다. */
+  const 줄값 = (key: string): string | undefined => {
+    const line = fields[key] ? 원문[fields[key].source.line - 1]?.text : undefined;
+    const m = line === undefined ? null : /^\s*([^:]+?)\s*:\s*(.*?)\s*$/u.exec(line);
+    return m && m[1] === key && m[2] !== '' ? m[2] : undefined;
+  };
   const text = (key: string): string | undefined => {
     const v = fields[key]?.value;
-    return typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : undefined;
+    if (typeof v === 'string') return v.trim();
+    if (typeof v === 'number') return String(v);
+    return v === null || (typeof v === 'object' && !Array.isArray(v)) ? 줄값(key) : undefined;
   };
+  const has = (key: string) => fields[key] !== undefined && (Array.isArray(fields[key].value) || (text(key) ?? '') !== '');
   const required = (key: string): string | undefined => {
     if (!has(key)) { fail(문서줄, 'MISSING_FIELD', `머리('---')에 '${key}' 칸이 있어야 합니다`); return undefined; }
     return text(key);
   };
-  const invalid = (key: string, 바른꼴: string) => fail(at(key), 'FIELD_VALUE_INVALID', `'${key}' 값이 틀립니다 — ${바른꼴}: ${JSON.stringify(fields[key].value)}`);
+  // 값은 메시지에 옮기지 않는다 — 가린 원문이 진단으로 새지 않게
+  const invalid = (key: string, 바른꼴: string) => fail(at(key), 'FIELD_VALUE_INVALID', `'${key}' 값이 틀립니다 — ${바른꼴}`);
   const 날짜칸 = (key: string): string | undefined => {
     if (!has(key)) return undefined;
     const v = text(key);
@@ -102,9 +117,13 @@ export function 문서조립(file: SourceFile, ctx: { 설정: 설정; 묶음: �
   };
   const 글칸 = (s: string): RawInline[] => [{ kind: 'text', text: s }];
 
-  // 옛 칸
+  // 옛 칸 · 모르는 칸
   for (const [key, 대신] of Object.entries(옛칸)) {
     if (fields[key] !== undefined) fail(at(key), 'OLD_SYMBOL', `'${key}' 칸은 없어졌습니다 — ${대신}`);
+  }
+  const 쓸칸 = [...공통칸, ...(위치.종류 === '기록' ? 종류칸.기록 : 위치.종류 === '게시판' ? 종류칸.게시판 : 지침문서(위치) ? 종류칸.지침 : [])];
+  for (const key of Object.keys(fields)) {
+    if (!쓸칸.includes(key) && !(key in 옛칸)) fail(at(key), 'FIELD_UNKNOWN', `모르는 머리 칸입니다: '${key}' — 쓸 수 있는 칸: ${쓸칸.join(' · ')}`);
   }
   let 열람구간: string | undefined;
   if (has('열람구간')) {
@@ -185,11 +204,6 @@ export function 문서조립(file: SourceFile, ctx: { 설정: 설정; 묶음: �
         ? [...메뉴.조상.map((m): 경로칸 => (m.번호.includes('-') ? { 번호: m.번호, 이름: m.이름, 링크: m.페이지 === '본문' } : { 이름: m.이름, 링크: false })),
           { 번호: 위치.번호, 이름: 메뉴.항목.이름, 링크: false }]
         : [{ 번호: 위치.번호, 이름: 제목, 링크: false }];
-      if (지침) {
-        const 대상 = 칸값('대상');
-        if (대상) 머리칸.push({ 칸: '대상', 값: 대상 }); else required('대상');
-        있으면칸(지침칸);
-      }
       break;
     }
     case '사상체': {
@@ -292,7 +306,7 @@ export function 문서조립(file: SourceFile, ctx: { 설정: 설정; 묶음: �
 
   return {
     value: {
-      위치, source: { file: file.path, line: 1 }, fields, 이름: 위치.이름, 번호, 제목,
+      위치, source: { file: file.path, line: 1 }, 이름: 위치.이름, 번호, 제목,
       ...(상태 ? { 상태 } : {}), 공개, 등록일, 보존, 관련,
       ...(편철일 ? { 편철일 } : {}), ...(열람구간 ? { 열람구간 } : {}),
       ...(기록번호 ? { 기록번호 } : {}), ...(구분 ? { 구분 } : {}),
