@@ -6,7 +6,7 @@ import { 오늘글 } from '../../공통/오늘';
 import { 메뉴설정, type 메뉴항목 } from '../메뉴/메뉴설정';
 import { 경로 } from '../메뉴/이동';
 import { 견본문서 } from './견본';
-import type { 글조각, 전산본블록, 전산본문서 } from './견본모양';
+import type { 글조각, 전산본블록, 전산본문서 } from '../../공통/문서데이터';
 import './문서페이지.css';
 
 const 막기 = (e: MouseEvent) => e.preventDefault();
@@ -15,9 +15,9 @@ function 글({ 조각 }: { 조각: 글조각[] }) {
   const 이동 = use관리국((s) => s.이동);
   return <>{조각.map((c, i) => {
     if (typeof c === 'string') return <Fragment key={i}>{c}</Fragment>;
-    if ('미상' in c) return <Fragment key={i}>미상</Fragment>;
     if ('검열' in c) return <span key={i} className="문-검열" role="img" aria-label={`검열 ${c.검열}자`} style={{ width: `${c.검열}em` }} />;
     if ('굵게' in c) return <b key={i}><글 조각={c.굵게} /></b>;
+    if ('각주' in c) return <sup key={i} className="문-각주표">주)</sup>;
     return <a key={i} href="#" onClick={(e) => { e.preventDefault(); 이동(c.링크); }}>{c.글}</a>;
   })}</>;
 }
@@ -29,7 +29,7 @@ function 블록({ b }: { b: Exclude<전산본블록, { 종류: '소제목' | '�
     case '목록': return <>{b.항목.map((h, i) => <div key={i} className="문-항목"><span>{h.표지}</span><span><글 조각={h.글} /></span></div>)}</>;
     case '표': return <>
       <table className="문-표">
-        <thead><tr>{b.머리.map((m, i) => <th key={i} style={b.칸모양?.[i]?.폭 ? { width: b.칸모양[i].폭 } : undefined}>{m}</th>)}</tr></thead>
+        <thead><tr>{b.머리.map((m, i) => <th key={i} style={b.칸모양?.[i]?.폭 ? { width: b.칸모양[i].폭 } : undefined}><글 조각={m} /></th>)}</tr></thead>
         <tbody>{b.줄.map((줄, r) => <tr key={r}>{줄.map((칸, i) => <td key={i} className={b.칸모양?.[i]?.꼴 === '부호' ? '부호' : undefined}><글 조각={칸} /></td>)}</tr>)}</tbody>
       </table>
       {b.번호 && <div className="문-표번호">{b.번호}</div>}
@@ -46,7 +46,7 @@ function 본문(블록들: 전산본블록[]) {
   블록들.forEach((b, i) => {
     if (b.종류 === '소제목') {
       닫기(); 절안 = true;
-      나옴.push(<h2 key={`h${i}`} className="문-소제목"><span>{b.번호}</span><span>{b.글}</span></h2>);
+      나옴.push(<h2 key={`h${i}`} className="문-소제목"><span>{b.번호}</span><span><글 조각={b.글} /></span></h2>);
     } else if (b.종류 === '원본쪽') {
       닫기();
       나옴.push(<div key={`f${i}`} className="문-원본쪽" role="separator"><a href="#" onClick={막기}>원본 {b.프레임} ▸</a></div>);
@@ -82,8 +82,9 @@ function 문서경로({ 경로: 칸들 }: { 경로: { 번호?: string; 이름: s
 }
 
 function 머리({ 문서 }: { 문서: 전산본문서 }) {
+  const 원본 = 문서.원본;
   const 끝쪽 = 문서.본문.filter((b) => b.종류 === '원본쪽').at(-1);
-  const 프레임 = 문서.원본.입력구간 ?? (끝쪽 ? `${문서.원본.첫프레임}–${끝쪽.프레임}` : 문서.원본.첫프레임);
+  const 프레임 = 원본 && (원본.입력구간 ?? (끝쪽 ? `${원본.첫프레임}–${끝쪽.프레임}` : 원본.첫프레임));
   return <>
     <문서경로 경로={문서.경로} />
     <div className="문-제호">
@@ -91,13 +92,13 @@ function 머리({ 문서 }: { 문서: 전산본문서 }) {
       <h1>{문서.제목}</h1>
       <div className="등록">{문서.등록}</div>
     </div>
-    <div className="문-원본띠">
+    {원본 && <div className="문-원본띠">
       <b>[전산본]</b>
       <span className="사이">│</span>
-      <span>원본 필름 릴 <span className="고정폭">{문서.원본.릴}</span> · 프레임 <span className="고정폭">{프레임}</span></span>
+      <span>원본 필름 릴 <span className="고정폭">{원본.릴}</span> · 프레임 <span className="고정폭">{프레임}</span></span>
       {/* 열람기는 9번 작업 — 지금은 누르면 아무것도 하지 않는다 */}
       <span className="오른"><a href="#" onClick={막기}>[원본 필름] 열람 ▸</a></span>
-    </div>
+    </div>}
   </>;
 }
 
