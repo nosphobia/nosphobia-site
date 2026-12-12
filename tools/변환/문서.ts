@@ -42,8 +42,8 @@ export function 날짜글(날짜: string): string {
   return `${y}. ${Number(m)}. ${Number(d)}.`;
 }
 
-/** 제목 줄의 글자만(검열은 █로). 원문이 남지 않게 조각에서 만든다. */
-function 글자만(parts: RawInline[]): string {
+/** 조각의 글자만(검열은 █로). 원문이 남지 않게 조각에서 만든다 — 제목 줄 · 표 번호 · 머리칸 이름. */
+export function 글자만(parts: RawInline[]): string {
   return parts.map((p) => {
     switch (p.kind) {
       case 'text': return p.text;
@@ -53,6 +53,11 @@ function 글자만(parts: RawInline[]): string {
       case 'mark': case 'footnote': return '';
     }
   }).join('');
+}
+
+/** 본문 전체가 지침인 문서: 사상체 탐사 · 통제 지침, 편람 2-4-x. */
+export function 지침문서(위치: 논리문서['위치']): boolean {
+  return 위치.종류 === '사상체' ? 위치.순번 === 3 || 위치.순번 === 4 : 위치.종류 === '편람' && 위치.번호.startsWith('2-4-');
 }
 
 export function 문서조립(file: SourceFile, ctx: { 설정: 설정; 묶음: 묶음들 }): ParseResult<논리문서> {
@@ -153,7 +158,7 @@ export function 문서조립(file: SourceFile, ctx: { 설정: 설정; 묶음: �
   const 모음 = 묶음고르기(ctx.묶음, 위치.예시);
   const 묶음없음 = (message: string) => fail(문서줄, 'BUNDLE_CONFIG_MISSING', message);
   const 메뉴이름 = (번호: string, 기본: string) => 메뉴찾기(ctx.설정.메뉴, 번호)?.항목.이름 ?? 기본;
-  const 지침 = 위치.종류 === '사상체' ? 위치.순번 === 3 || 위치.순번 === 4 : 위치.종류 === '편람' && 위치.번호.startsWith('2-4-');
+  const 지침 = 지침문서(위치);
 
   let 번호 = '', 등록일 = 머리등록일 ?? '', 기준일 = '';
   let 기록번호: string | undefined, 구분: '사건' | '연구' | undefined, 표제글: string | undefined, 절번호: string | undefined;
